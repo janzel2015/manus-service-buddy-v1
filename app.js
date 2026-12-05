@@ -166,8 +166,8 @@ let posterDataUrl = "";
 let posterBlobUrl = "";
 function dataUrlToBlobUrl(dataUrl) {
   const comma = dataUrl.indexOf(",");
-  const meta = dataUrl.slice(5, comma);
-  const mime = meta.split(";")[0] || "image/webp";
+  const metaInfo = dataUrl.slice(5, comma);
+  const mime = metaInfo.split(";")[0] || "image/webp";
   const bin = atob(dataUrl.slice(comma + 1));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);

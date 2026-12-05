@@ -81,23 +81,53 @@ const homeView = document.querySelector(".dashboard");
 const marketingView = document.querySelector("#marketingView");
 const drawerBackdrop = document.querySelector(".drawer-backdrop");
 const closeButton = document.querySelector(".drawer-close");
+
 function setDrawerOpen(open) {
+  console.log("setDrawerOpen called, open=", open);
+  if (!menu || !drawerBackdrop || !menuButton) return;
+  
   menu.classList.toggle("open", open);
   menu.setAttribute("aria-hidden", String(!open));
-  menu.inert = !open;
+  // Fix inert handling - use attribute properly
+  if (open) {
+    menu.removeAttribute("inert");
+  } else {
+    menu.setAttribute("inert", "");
+  }
   menuButton.setAttribute("aria-expanded", String(open));
-  drawerBackdrop.hidden = !open;
   document.body.classList.toggle("drawer-open", open);
-  if (open) requestAnimationFrame(() => drawerBackdrop.classList.add("visible"));
-  else drawerBackdrop.classList.remove("visible");
-  if (open) closeButton.focus();
-  else menuButton.focus();
+  
+  if (open) {
+    drawerBackdrop.hidden = false;
+    // force reflow then animate
+    void drawerBackdrop.offsetWidth;
+    requestAnimationFrame(() => drawerBackdrop.classList.add("visible"));
+    closeButton?.focus();
+  } else {
+    drawerBackdrop.classList.remove("visible");
+    // hide after animation finishes
+    setTimeout(() => {
+      if (!menu.classList.contains("open")) {
+        drawerBackdrop.hidden = true;
+      }
+    }, 280);
+    menuButton.focus();
+  }
 }
-menuButton.addEventListener("click", () => setDrawerOpen(!menu.classList.contains("open"))); console.log("menuButton clicked, open=", menu.classList.contains("open"));
-closeButton.addEventListener("click", () => setDrawerOpen(false));
-drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
+if (menuButton && menu) {
+  menuButton.addEventListener("click", () => {
+    console.log("menuButton clicked, current open=", menu.classList.contains("open"));
+    setDrawerOpen(!menu.classList.contains("open"));
+  });
+} else {
+  console.error("menuButton or menuDrawer not found!");
+}
+
+closeButton?.addEventListener("click", () => setDrawerOpen(false));
+drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menu.classList.contains("open")) setDrawerOpen(false);
+  if (event.key === "Escape" && menu?.classList.contains("open")) setDrawerOpen(false);
 });
 menu.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
   menu.querySelector(".drawer-link.selected")?.classList.remove("selected");

@@ -182,73 +182,91 @@ button, select, textarea, input { -webkit-tap-highlight-color: transparent; touc
   .menu-drawer { width: min(70vw, 320px); }
   .category-page { grid-template-rows: repeat(2, 80px); }
 }
-/* ===== HAMBURGER DRAWER FIX ===== */
+/* ===== HAMBURGER DRAWER FIX - CLEANED ===== */
 .phone-shell { position: relative; overflow: clip; }
 
-/* Drawer now lives INSIDE the phone, not fixed to the browser window */
+/* Drawer lives INSIDE the phone, not fixed */
 .menu-drawer {
-  position: absolute !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  width: min(82%, 320px) !important;
-  transform: translateX(-105%) !important;
-  padding: 0 0 18px !important;
-  background: #0f1538 !important;
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(82%, 320px);
+  padding: 0 0 18px;
+  background: #0f1538;
   border-right: 1px solid rgba(255,255,255,.10);
   border-radius: 0 22px 22px 0;
-  box-shadow: 12px 0 40px rgba(0,0,0,.45) !important;
+  box-shadow: 12px 0 40px rgba(0,0,0,.45);
   overflow-y: auto;
+  transform: translateX(-100%);
+  visibility: hidden;
+  opacity: 0;
+  transition: transform .28s cubic-bezier(.2,.75,.25,1), visibility .28s, opacity .28s;
+  pointer-events: none;
 }
-.menu-drawer.open { transform: translateX(0) !important; }
+.menu-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
 
-/* Backdrop also inside the phone */
+/* Backdrop inside the phone */
 .drawer-backdrop {
-  position: absolute !important;
-  inset: 0 !important;
-  background: rgba(3,6,28,.60) !important;
+  position: absolute;
+  z-index: 29;
+  inset: 0;
+  background: rgba(3,6,28,.60);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity .24s ease;
+  pointer-events: none;
 }
+.drawer-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer-backdrop[hidden] { display: none !important; }
 
-/* Header: compact, matches welcome card */
+/* Header */
 .drawer-brand {
-  padding: 18px 16px 16px !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  text-align: left !important;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
   gap: 12px;
   background: linear-gradient(120deg, #142875, #111641);
   border-radius: 0 22px 0 0;
 }
-.drawer-house { width: 44px !important; height: 44px !important; margin-bottom: 0 !important; flex: 0 0 44px; }
-.drawer-brand h2 { font-size: 19px !important; line-height: 1.1 !important; text-align: left !important; }
+.drawer-house { width: 44px; height: 44px; margin-bottom: 0; flex: 0 0 44px; }
+.drawer-house svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.drawer-brand h2 { font-size: 19px; line-height: 1.1; text-align: left; margin: 0; color: white; font-weight: 800; letter-spacing: -.7px; }
 .drawer-brand h2 br { display: none; }
-.drawer-brand p { font-size: 12px !important; margin-top: 2px !important; text-align: left !important; }
-
-/* Close button: proper pill, not floating X */
+.drawer-brand p { font-size: 12px; margin-top: 2px; text-align: left; color: #e2ddff; }
 .drawer-close {
-  top: 14px !important; right: 12px !important;
-  width: 32px !important; height: 32px !important;
-  border-radius: 50% !important;
-  background: rgba(255,255,255,.12) !important;
-  font-size: 22px !important; line-height: 1 !important;
+  position: absolute;
+  top: 14px; right: 12px;
+  width: 32px; height: 32px;
+  border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  color: #fff; font-size: 22px; line-height: 1;
+  cursor: pointer;
 }
-
-/* Links: tighter, cleaner */
-.drawer-links { padding: 12px 10px 0 !important; gap: 2px !important; }
+.drawer-links { padding: 12px 10px 0; display: flex; flex-direction: column; gap: 2px; }
 .drawer-link {
-  min-height: 46px !important;
-  padding: 8px 12px !important;
-  border-radius: 12px !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
+  width: 100%; min-height: 46px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border: 0; border-radius: 12px;
+  color: #faf9ff; background: transparent; text-align: left;
+  font-size: 15px; font-weight: 600; line-height: 1.15;
+  cursor: pointer;
 }
-.drawer-link span { width: 24px !important; flex-basis: 24px !important; font-size: 17px !important; }
-.drawer-link.selected {
-  background: linear-gradient(100deg, #f66a1b, #f75a14) !important;
-  box-shadow: none !important;
-}
-.drawer-link:hover:not(.selected) { background: rgba(255,255,255,.07) !important; }
+.drawer-link span { width: 24px; flex: 0 0 24px; font-size: 17px; text-align: center; }
+.drawer-link.selected { background: linear-gradient(100deg, #f66a1b, #f75a14); box-shadow: none; }
+.drawer-link:hover:not(.selected) { background: rgba(255,255,255,.07); }
+
 .poster-download{display:block;text-align:center;margin:0 0 10px;padding:12px;border-radius:14px;background:#11133f;border:1px solid rgba(255,255,255,.18);color:#ffd38f;font-size:13px;font-weight:800;text-decoration:none}
 .poster-download[hidden]{display:none}
 
-.menu-drawer{transform:translateX(-100%) !important;visibility:hidden !important}.menu-drawer.open{transform:translateX(0) !important;visibility:visible !important}.drawer-backdrop.visible{opacity:1 !important;pointer-events:auto !important}

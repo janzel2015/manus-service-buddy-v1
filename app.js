@@ -1,0 +1,265 @@
+const categories = [
+  ["Appliance Repair", "🔌", "#71839e"], ["Gardening / Gardener", "🌿", "#19c861"], ["Laundry", "👕", "#b497f7"], ["Nail Technician", "💅", "#eb69b2"],
+  ["Makeup Artist", "💄", "#dc2074"], ["Driver", "🚗", "#ef86bf"], ["Laundry Services", "👕", "#377deb"], ["Cook / Chef", "🍳", "#ffca48"],
+  ["Carpenter", "🪚", "#ed9b46"], ["Plumber", "🔧", "#48b9db"], ["Electrician", "💡", "#f4c644"], ["Painter", "🖌️", "#e9785b"],
+  ["House Cleaning", "🧹", "#47c4b4"], ["AC Repair", "❄️", "#68a8eb"], ["Hair Stylist", "💇", "#da79bf"], ["Barber", "💈", "#6f87d8"],
+  ["Mason", "🧱", "#d77c51"], ["Welder", "🧑‍🏭", "#6484a1"], ["Roofer", "🏠", "#dc8152"], ["Pest Control", "🐜", "#83bd61"],
+  ["Moving Service", "📦", "#d7a845"], ["Car Wash", "🚿", "#43b6e4"], ["Phone Repair", "📱", "#8e83dc"], ["Computer Repair", "💻", "#6888d6"],
+  ["Tutor", "📚", "#e4b34d"], ["Photographer", "📷", "#8a9ab3"], ["Event Planner", "🎉", "#dd77a6"], ["Tailor", "🧵", "#a87acb"],
+  ["Pet Groomer", "🐩", "#d59660"], ["Babysitter", "🧸", "#eb8a9b"], ["Massage Therapist", "💆", "#84bd96"], ["Fitness Trainer", "🏋️", "#e67363"],
+  ["Locksmith", "🔐", "#9a9eac"], ["Handyman", "🛠️", "#d99041"], ["Flooring", "🪵", "#bb905d"], ["Window Cleaning", "🪟", "#64c4d2"],
+  ["Pool Service", "🏊", "#43acd1"], ["Car Mechanic", "🚘", "#d4755c"], ["Delivery", "🛵", "#e5ad53"], ["Dry Cleaning", "🧥", "#9a86d5"],
+  ["Interior Design", "🛋️", "#da9f73"], ["Plastering", "🧱", "#ab927e"], ["Gardener", "🪴", "#73bd61"], ["Floor Repair", "🪚", "#d99a55"],
+  ["Roof Repair", "🪜", "#d87b57"], ["Appliance Install", "🔌", "#7a91b5"], ["Shoe Repair", "👞", "#a98562"], ["Catering", "🥘", "#e47b52"],
+  ["Elder Care", "🤝", "#79b6a3"], ["Other Services", "＋", "#7681ba"]
+];
+
+const track = document.querySelector("#categoryTrack");
+const viewport = document.querySelector(".category-viewport");
+const pagination = document.querySelector("#pagination");
+const perPage = 8;
+const pageCount = Math.ceil(categories.length / perPage);
+let currentPage = 0;
+let toastTimer;
+
+function showToast(message) {
+  const toast = document.querySelector(".toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function setCurrentPage(index, shouldScroll = false) {
+  currentPage = Math.max(0, Math.min(pageCount - 1, index));
+  [...pagination.children].forEach((dot, i) => {
+    const active = i === currentPage;
+    dot.classList.toggle("active", active);
+    dot.setAttribute("aria-current", active ? "page" : "false");
+  });
+  if (shouldScroll) viewport.scrollTo({ left: currentPage * viewport.clientWidth, behavior: "smooth" });
+}
+
+for (let page = 0; page < pageCount; page += 1) {
+  const pageElement = document.createElement("div");
+  pageElement.className = "category-page";
+  pageElement.setAttribute("role", "group");
+  pageElement.setAttribute("aria-label", `Category page ${page + 1} of ${pageCount}`);
+  categories.slice(page * perPage, (page + 1) * perPage).forEach(([name, emoji, color]) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "category-card";
+    card.style.backgroundColor = color;
+    card.setAttribute("aria-label", name);
+    card.innerHTML = `<span class="category-emoji" aria-hidden="true">${emoji}</span><span class="category-name">${name}</span>`;
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".category-card.selected").forEach((selected) => selected.classList.remove("selected"));
+      card.classList.add("selected");
+      showToast(`${name} selected`);
+    });
+    pageElement.append(card);
+  });
+  track.append(pageElement);
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.className = "page-dot";
+  dot.setAttribute("aria-label", `Go to category page ${page + 1}`);
+  dot.addEventListener("click", () => setCurrentPage(page, true));
+  pagination.append(dot);
+}
+
+viewport.addEventListener("scroll", () => {
+  const nextPage = Math.round(viewport.scrollLeft / viewport.clientWidth);
+  if (nextPage !== currentPage) setCurrentPage(nextPage);
+}, { passive: true });
+window.addEventListener("resize", () => setCurrentPage(Math.round(viewport.scrollLeft / viewport.clientWidth)));
+setCurrentPage(0);
+
+const menuButton = document.querySelector(".menu-button");
+const menu = document.querySelector("#menuDrawer");
+const homeView = document.querySelector(".dashboard");
+const marketingView = document.querySelector("#marketingView");
+const drawerBackdrop = document.querySelector(".drawer-backdrop");
+const closeButton = document.querySelector(".drawer-close");
+function setDrawerOpen(open) {
+  menu.classList.toggle("open", open);
+  menu.setAttribute("aria-hidden", String(!open));
+  menu.inert = !open;
+  menuButton.setAttribute("aria-expanded", String(open));
+  drawerBackdrop.hidden = !open;
+  document.body.classList.toggle("drawer-open", open);
+  if (open) requestAnimationFrame(() => drawerBackdrop.classList.add("visible"));
+  else drawerBackdrop.classList.remove("visible");
+  if (open) closeButton.focus();
+  else menuButton.focus();
+}
+menuButton.addEventListener("click", () => setDrawerOpen(!menu.classList.contains("open"))); console.log("menuButton clicked, open=", menu.classList.contains("open"));
+closeButton.addEventListener("click", () => setDrawerOpen(false));
+drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.classList.contains("open")) setDrawerOpen(false);
+});
+menu.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
+  menu.querySelector(".drawer-link.selected")?.classList.remove("selected");
+  item.classList.add("selected");
+  const tab = document.querySelector(`.nav-item[data-tab="${item.dataset.drawerItem}"]`);
+  if (tab) {
+    document.querySelector(".nav-item.active")?.classList.remove("active");
+    tab.classList.add("active");
+  }
+  homeView.hidden = item.dataset.drawerItem === "AI Marketing";
+  marketingView.hidden = item.dataset.drawerItem !== "AI Marketing";
+  setDrawerOpen(false);
+  if (item.dataset.drawerItem !== "Home" && item.dataset.drawerItem !== "AI Marketing") showToast(`${item.dataset.drawerItem} selected`);
+}));
+document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => {
+  document.querySelector(".nav-item.active")?.classList.remove("active");
+  item.classList.add("active");
+  homeView.hidden = false;
+  marketingView.hidden = true;
+  if (item.dataset.tab !== "Home") showToast(`${item.dataset.tab} is ready`);
+}));
+document.querySelector(".see-all").addEventListener("click", () => showToast("No bookings to show yet"));
+
+const marketingStatus = document.querySelector("#marketingStatus");
+const captionButton = document.querySelector(".caption-button");
+const posterButton = document.querySelector(".create-poster");
+const videoButton = document.querySelector(".create-video");
+const serviceSelect = document.querySelector("#serviceSelect");
+const promptField = document.querySelector("#posterPrompt");
+const generatedPoster = document.querySelector("#generatedPoster");
+const generatedVideo = document.querySelector("#generatedVideo");
+const captionOutput = document.querySelector("#captionOutput");
+const videoDownload = document.querySelector("#videoDownload");
+const posterDownload = document.querySelector("#posterDownload");
+let posterDataUrl = "";
+let posterBlobUrl = "";
+function dataUrlToBlobUrl(dataUrl) {
+  const comma = dataUrl.indexOf(",");
+  const 【entity-meta¦canonical_name=Meta】 = dataUrl.slice(5, comma);
+  const mime = 【entity-meta¦canonical_name=Meta】.split(";")[0] || "image/webp";
+  const bin = atob(dataUrl.slice(comma + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: mime }));
+}
+let videoObjectUrl = "";
+
+function setMarketingStatus(message, state = "info") {
+  marketingStatus.textContent = message;
+  marketingStatus.dataset.state = state;
+  marketingStatus.hidden = !message;
+}
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  button.dataset.originalLabel ||= button.textContent;
+  button.textContent = busy ? label : button.dataset.originalLabel;
+}
+
+async function requestJson(url, payload) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+  return data;
+}
+
+function getCampaignPayload() {
+  const prompt = promptField.value.trim();
+  if (!prompt) throw new Error("Add a short campaign brief first.");
+  return { service: serviceSelect.value, prompt };
+}
+
+captionButton.addEventListener("click", async () => {
+  setBusy(captionButton, true, "Writing caption…");
+  captionOutput.hidden = true;
+  if (posterDownload) posterDownload.hidden = true;
+  setMarketingStatus("Generating your caption and hashtags…");
+  try {
+    const result = await requestJson("/api/marketing/caption", getCampaignPayload());
+    captionOutput.textContent = result.caption;
+    captionOutput.hidden = false;
+    setMarketingStatus("Caption and hashtags are ready.", "success");
+  } catch (error) {
+    setMarketingStatus(error.message || "Caption generation failed. Please try again.", "error");
+  } finally {
+    setBusy(captionButton, false, "Writing caption…");
+  }
+});
+
+posterButton.addEventListener("click", async () => {
+  setBusy(posterButton, true, "Creating poster…");
+  videoButton.disabled = true;
+  captionOutput.hidden = true;
+  if (posterDownload) posterDownload.hidden = true;
+  setMarketingStatus("Creating your poster with Meta AI…");
+  try {
+    const result = await requestJson("/api/marketing/poster", getCampaignPayload());
+    if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) throw new Error("Meta returned an unsupported image format.");
+    posterDataUrl = result.imageDataUrl;
+    generatedPoster.src = posterDataUrl;
+    generatedPoster.hidden = false;
+    generatedVideo.pause();
+    generatedVideo.hidden = true;
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = "";
+    videoDownload.hidden = true;
+    if (posterBlobUrl) URL.revokeObjectURL(posterBlobUrl);
+    posterBlobUrl = dataUrlToBlobUrl(posterDataUrl);
+    posterDownload.href = posterBlobUrl;
+    posterDownload.hidden = false;
+    videoButton.disabled = false;
+    setMarketingStatus("Poster is ready. You can now animate it into a video.", "success");
+  } catch (error) {
+    setMarketingStatus(error.message || "Poster generation failed. Please try again.", "error");
+  } finally {
+    setBusy(posterButton, false, "Creating poster…");
+  }
+});
+
+videoButton.addEventListener("click", async () => {
+  if (!posterDataUrl) {
+    setMarketingStatus("Create a poster before generating a video.", "error");
+    return;
+  }
+  setBusy(videoButton, true, "Creating video…");
+  setMarketingStatus("Animating your poster with Hugging Face. This can take a little while…");
+  try {
+    const response = await fetch("/api/marketing/video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...getCampaignPayload(), imageDataUrl: posterDataUrl })
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || `Video request failed (${response.status}).`);
+    }
+    const blob = await response.blob();
+    if (!blob.size) throw new Error("Hugging Face returned an empty video.");
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = URL.createObjectURL(blob);
+    generatedVideo.src = videoObjectUrl;
+    generatedVideo.hidden = false;
+    generatedPoster.hidden = true;
+    videoDownload.href = videoObjectUrl;
+    videoDownload.hidden = false;
+    generatedVideo.play().catch(() => {});
+    setMarketingStatus("Your video ad is ready to preview or download.", "success");
+  } catch (error) {
+    setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
+  } finally {
+    setBusy(videoButton, false, "Creating video…");
+  }
+});
+
+generatedVideo.addEventListener("ended", () => {
+  generatedVideo.hidden = true;
+  generatedPoster.hidden = false;
+});
+document.querySelector(".marketing-add").addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
+
+posterDownload.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });

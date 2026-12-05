@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1028">
+  <meta name="description" content="Kap Carpentry service-provider dashboard with swipeable service categories and recent bookings.">
+  <title>Kap Carpentry — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="phone-shell">
+    <main class="dashboard">
+      <section class="welcome-card" aria-label="Merchant profile">
+        <div class="welcome-top">
+          <img class="brand-logo" src="/assets/kap-logo.jpg" alt="Kap Carpentry KC logo">
+          <div class="welcome-copy"><p>Welcome back,</p><h1>Kap Carpentry!</h1></div>
+          <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        </div>
+        <div class="merchant-tag">Merchant id : 1007</div>
+      </section>
+
+      <section class="categories-section" aria-labelledby="categories-title">
+        <h2 id="categories-title">Categories</h2>
+        <div class="category-viewport" tabindex="0" aria-label="Swipe horizontally to browse all 50 service categories">
+          <div class="category-track" id="categoryTrack"></div>
+        </div>
+        <div class="pagination" id="pagination" aria-label="Category pages"></div>
+      </section>
+
+      <section class="bookings-section" aria-labelledby="bookings-title">
+        <div class="section-heading">
+          <h2 id="bookings-title"><span class="clock-icon" aria-hidden="true">◷</span>Recent Bookings</h2>
+          <button class="see-all" type="button">See all <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="empty-state">No bookings yet. They appear here when<br class="desktop-break"> customers book you.</p>
+      </section>
+    </main>
+
+    <main class="marketing-view" id="marketingView" aria-label="AI Marketing" hidden>
+      <header class="marketing-header">
+        <span class="marketing-sparkle" aria-hidden="true">✧</span>
+        <div><h1>AI Marketing</h1><p>Service Buddy AI</p></div>
+        <button class="marketing-add" type="button" aria-label="More AI marketing options">+</button>
+      </header>
+      <div class="usage-counters">
+        <div class="usage-counter"><span>🎬 Videos left</span><strong>4</strong></div>
+        <div class="usage-counter"><span>🖼️ Posters left</span><strong>8</strong></div>
+      </div>
+      <label class="service-picker"><span>Service to promote</span><select aria-label="Service to promote" id="serviceSelect"><option>Home Cleaning</option><option>Carpentry</option><option>Gardening</option><option>Appliance Repair</option><option>Painting</option></select></label>
+      <label class="prompt-label" for="posterPrompt">Campaign brief</label>
+      <textarea class="marketing-prompt" id="posterPrompt" maxlength="2400" rows="2">Bright, friendly home-service ad with a welcoming weekend feel. Leave space for a short offer headline.</textarea>
+      <article class="promo-preview" aria-label="Promotional poster preview">
+        <img class="generated-poster" id="generatedPoster" alt="AI-generated promotional poster" hidden>
+        <video class="generated-video" id="generatedVideo" controls playsinline hidden></video>
+        <div class="promo-copy"><h2 id="promoHeadline">Spotless home.<br>Happy weekend.</h2><p id="promoSubhead">BOOK TODAY · 20% OFF</p></div>
+        <span class="promo-glitter" aria-hidden="true">✨<br>✦</span>
+      </article>
+      <a class="poster-download" id="posterDownload" download="kap-marketing-poster.webp" hidden>⬇ Download poster</a>
+      <p class="marketing-status" id="marketingStatus" role="status" aria-live="polite" hidden></p>
+      <button class="caption-button" type="button">✨ Generate caption &amp; hashtags</button>
+      <output class="caption-output" id="captionOutput" hidden></output>
+      <div class="creation-buttons"><button type="button" class="create-poster">Create poster</button><button type="button" class="create-video" disabled>Create video</button></div>
+      <a class="video-download" id="videoDownload" download="kap-marketing-video.mp4" hidden>Download generated video</a>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" type="button" data-tab="Home"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></button>
+      <button class="nav-item" type="button" data-tab="Bookings"><span class="nav-icon calendar-icon" aria-hidden="true">▢</span><span>Bookings</span></button>
+      <button class="nav-item" type="button" data-tab="Services"><span class="nav-icon tool-icon" aria-hidden="true">⚒</span><span>Services</span></button>
+      <button class="nav-item" type="button" data-tab="Inbox"><span class="nav-icon inbox-icon" aria-hidden="true">▱</span><span>Inbox</span></button>
+      <button class="nav-item" type="button" data-tab="Profile"><span class="nav-icon profile-icon" aria-hidden="true">◎</span><span>Profile</span></button>
+    </nav>
+    <div class="drawer-backdrop" hidden></div>
+    <aside class="menu-drawer" id="menuDrawer" aria-label="Main menu" aria-hidden="true" inert>
+      <button class="drawer-close" type="button" aria-label="Close menu">×</button>
+      <div class="drawer-brand" aria-label="Service Buddy AI">
+        <span class="drawer-house" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M7 28 32 7l25 21M15 24v32h34V24M25 37l6 6 11-12"/></svg></span>
+        <h2>Service<br>Buddy AI</h2>
+        <p>Find. Book. Grow.</p>
+      </div>
+      <nav class="drawer-links" aria-label="More options">
+        <button type="button" class="drawer-link selected" data-drawer-item="Home"><span>🏠</span>Home</button>
+        <button type="button" class="drawer-link" data-drawer-item="Bookings"><span>📅</span>Bookings</button>
+        <button type="button" class="drawer-link" data-drawer-item="Services"><span>🛠️</span>Services</button>
+        <button type="button" class="drawer-link" data-drawer-item="Inbox"><span>💬</span>Inbox</button>
+        <button type="button" class="drawer-link" data-drawer-item="Profile"><span>👤</span>Profile</button>
+        <button type="button" class="drawer-link" data-drawer-item="AI Marketing"><span>✨</span>AI Marketing</button>
+        <button type="button" class="drawer-link" data-drawer-item="Reviews"><span>⭐</span>Reviews</button>
+        <button type="button" class="drawer-link" data-drawer-item="Subscription"><span>💎</span>Subscription</button>
+        <button type="button" class="drawer-link" data-drawer-item="Settings"><span>⚙️</span>Settings</button>
+        <button type="button" class="drawer-link" data-drawer-item="Contact Admin"><span>📩</span>Contact Admin</button>
+      </nav>
+    </aside>
+    <div class="system-nav" aria-hidden="true"><span class="sys-menu">☰</span><span class="sys-home"></span><span class="sys-back"></span></div>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

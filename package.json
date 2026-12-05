@@ -1,0 +1,17 @@
+{
+  "name": "kap-carpentry-marketing-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --check lib/marketing.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@huggingface/inference": "4.14.2"
+  }
+}

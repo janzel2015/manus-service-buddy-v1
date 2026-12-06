@@ -487,6 +487,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin: 0 14px 14px;
+      align-items: center;
     }
     .mk-suggestions[hidden] { display: none; }
     .mk-chip {
@@ -500,21 +501,74 @@
       cursor: pointer;
       line-height: 1.25;
       transition: background .15s, border-color .15s;
+      max-width: 100%;
+      text-align: left;
     }
     .mk-chip:hover, .mk-chip:focus {
       background: #e8f7f5;
       border-color: #0a9a94;
       outline: none;
     }
-    .mk-suggestions-label {
+    .mk-chip.is-ai {
+      border-color: #c4b5fd;
+      background: linear-gradient(180deg, #faf5ff, #f3e8ff);
+    }
+    .mk-chip.is-ai:hover, .mk-chip.is-ai:focus {
+      border-color: #8b5cf6;
+      background: #ede9fe;
+    }
+    .mk-suggestions-head {
       width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 2px;
+    }
+    .mk-suggestions-label {
       font-size: 12px;
       font-weight: 700;
       color: #6b7280;
-      margin: 0 0 2px;
       letter-spacing: .02em;
       text-transform: uppercase;
+      margin: 0;
     }
+    .mk-ai-suggest-btn {
+      border: none;
+      background: linear-gradient(90deg, #7c3aed, #0a9a94);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .mk-ai-suggest-btn:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+    .mk-ai-suggest-btn .spin {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: mk-spin .7s linear infinite;
+      display: none;
+    }
+    .mk-ai-suggest-btn.is-loading .spin { display: inline-block; }
+    .mk-ai-suggest-btn.is-loading .ai-label { opacity: .85; }
+    .mk-suggestions-status {
+      width: 100%;
+      font-size: 12px;
+      color: #6b7280;
+      margin: 0;
+    }
+    .mk-suggestions-status.is-error { color: #b45309; }
 
     /* ===== Loading overlay on poster area ===== */
     .mk-loading {
@@ -690,13 +744,17 @@
         <span class="mk-char" id="posterCharCount">64/200</span>
       </div>
 
-      <!-- Quick prompt suggestions -->
+      <!-- AI + service-aware prompt suggestions -->
       <div class="mk-suggestions" id="promptSuggestions" aria-label="Suggested ad prompts">
-        <span class="mk-suggestions-label">Try a suggestion</span>
-        <button type="button" class="mk-chip" data-prompt="Custom cabinets &amp; home repairs. Free estimates — message us today!">Custom cabinets · free estimate</button>
-        <button type="button" class="mk-chip" data-prompt="Kitchen remodel specialists. Quality woodwork, on time. Book a free consult.">Kitchen remodel specialists</button>
-        <button type="button" class="mk-chip" data-prompt="Built-in wardrobes &amp; storage solutions. Transform your space this week.">Built-in wardrobes &amp; storage</button>
-        <button type="button" class="mk-chip" data-prompt="Deck &amp; outdoor carpentry. Summer-ready builds. Call for a quote.">Deck &amp; outdoor carpentry</button>
+        <div class="mk-suggestions-head">
+          <p class="mk-suggestions-label">Try a suggestion</p>
+          <button type="button" class="mk-ai-suggest-btn" id="aiSuggestBtn" title="Generate prompts with AI (includes service name)">
+            <span class="spin" aria-hidden="true"></span>
+            <span class="ai-label">✨ AI suggest</span>
+          </button>
+        </div>
+        <p class="mk-suggestions-status" id="suggestStatus" hidden></p>
+        <!-- chips injected by JS (service name + optional Modal AI) -->
       </div>
 
       <button class="mk-generate create-poster" id="generateBtn" type="button">
@@ -801,6 +859,11 @@
 
   <script>
   (function () {
+    // Config: point this at your Modal / backend endpoint that uses MODAL_API_KEY
+    // Example: '/api/ai-suggest' or a Modal web endpoint URL
+    var AI_SUGGEST_URL = window.AI_SUGGEST_URL || '/api/ai-suggest';
+    var BUSINESS_NAME = 'Kap Carpentry';
+
     var generateBtn = document.getElementById('generateBtn');
     var loadingEl = document.getElementById('posterLoading');
     var loadingSub = document.getElementById('loadingSub');
@@ -815,8 +878,12 @@
     var captionBtn = document.getElementById('captionBtn');
     var captionOut = document.getElementById('captionOutput');
     var suggestions = document.getElementById('promptSuggestions');
+    var serviceSelect = document.getElementById('serviceSelect');
+    var aiSuggestBtn = document.getElementById('aiSuggestBtn');
+    var suggestStatus = document.getElementById('suggestStatus');
     var labelEl = generateBtn && generateBtn.querySelector('.mk-generate-label');
     var generating = false;
+    var suggestBusy = false;
 
     var LOADING_MESSAGES = [
       'Designing layout, colors & copy for Kap Carpentry',
@@ -824,6 +891,10 @@
       'Adding your brand logo & call-to-action…',
       'Almost done — polishing the final poster…'
     ];
+
+    function getService() {
+      return (serviceSelect && serviceSelect.value) || 'Carpentry';
+    }
 
     function setBusy(on) {
       generating = on;
@@ -859,7 +930,6 @@
         statusEl.hidden = false;
         statusEl.textContent = 'Poster & video ready — download or get captions below.';
       }
-      // Decrement credits (demo)
       if (postersLeftEl) {
         var p = parseInt(postersLeftEl.textContent, 10);
         if (!isNaN(p) && p > 0) postersLeftEl.textContent = String(p - 1);
@@ -876,7 +946,156 @@
       charCount.textContent = promptTa.value.length + '/' + max;
     }
 
-    // Suggestion chips fill the textarea
+    /** Local templates — always inject service + business name */
+    function localSuggestions(service) {
+      var s = service || 'Carpentry';
+      var b = BUSINESS_NAME;
+      return [
+        {
+          label: s + ' · free estimate',
+          prompt: b + ' — expert ' + s.toLowerCase() + '. Free estimates. Message us today!'
+        },
+        {
+          label: 'Quality ' + s,
+          prompt: 'Quality ' + s.toLowerCase() + ' by ' + b + '. On time, fair prices. Book a free consult.'
+        },
+        {
+          label: 'Transform your space',
+          prompt: b + ' ' + s + ': transform your space this week. Message for a quote.'
+        },
+        {
+          label: 'Book ' + b,
+          prompt: 'Need ' + s.toLowerCase() + '? Book ' + b + ' today — free on-site estimate.'
+        }
+      ];
+    }
+
+    function clearChips() {
+      if (!suggestions) return;
+      var chips = suggestions.querySelectorAll('.mk-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].remove();
+    }
+
+    function renderChips(list, fromAi) {
+      clearChips();
+      if (!suggestions || !list || !list.length) return;
+      list.forEach(function (item) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mk-chip' + (fromAi ? ' is-ai' : '');
+        btn.setAttribute('data-prompt', item.prompt);
+        btn.textContent = item.label || item.prompt;
+        suggestions.appendChild(btn);
+      });
+    }
+
+    function setSuggestStatus(msg, isError) {
+      if (!suggestStatus) return;
+      if (!msg) {
+        suggestStatus.hidden = true;
+        suggestStatus.textContent = '';
+        suggestStatus.classList.remove('is-error');
+        return;
+      }
+      suggestStatus.hidden = false;
+      suggestStatus.textContent = msg;
+      suggestStatus.classList.toggle('is-error', !!isError);
+    }
+
+    /**
+     * Call backend that uses MODAL_API_KEY (never expose the key in the browser).
+     * Expected response: { suggestions: [ { label, prompt } ] }
+     * or { prompts: ["..."] }
+     */
+    function fetchAiSuggestions(service) {
+      return fetch(AI_SUGGEST_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service: service,
+          business: BUSINESS_NAME,
+          count: 4,
+          maxLen: 160
+        })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('AI suggest HTTP ' + res.status);
+        return res.json();
+      }).then(function (data) {
+        var raw = data.suggestions || data.prompts || data.items || [];
+        return raw.map(function (item) {
+          if (typeof item === 'string') {
+            var t = item.trim();
+            // ensure service / business appear
+            if (t.toLowerCase().indexOf(service.toLowerCase()) === -1) {
+              t = service + ': ' + t;
+            }
+            if (t.toLowerCase().indexOf(BUSINESS_NAME.toLowerCase()) === -1) {
+              t = BUSINESS_NAME + ' — ' + t;
+            }
+            return {
+              label: t.length > 42 ? t.slice(0, 40) + '…' : t,
+              prompt: t.slice(0, 200)
+            };
+          }
+          var prompt = (item.prompt || item.text || '').trim();
+          var label = (item.label || prompt).trim();
+          if (prompt && prompt.toLowerCase().indexOf(service.toLowerCase()) === -1) {
+            prompt = service + ': ' + prompt;
+          }
+          if (prompt && prompt.toLowerCase().indexOf(BUSINESS_NAME.toLowerCase()) === -1) {
+            prompt = BUSINESS_NAME + ' — ' + prompt;
+          }
+          return {
+            label: label.length > 42 ? label.slice(0, 40) + '…' : label,
+            prompt: prompt.slice(0, 200)
+          };
+        }).filter(function (x) { return x.prompt; });
+      });
+    }
+
+    function loadSuggestions(preferAi) {
+      var service = getService();
+      // Always show local first (instant, includes service name)
+      renderChips(localSuggestions(service), false);
+
+      if (!preferAi) {
+        setSuggestStatus('Includes “' + service + '” · tap ✨ AI suggest for Muse/Modal');
+        return Promise.resolve();
+      }
+
+      if (suggestBusy) return Promise.resolve();
+      suggestBusy = true;
+      if (aiSuggestBtn) {
+        aiSuggestBtn.disabled = true;
+        aiSuggestBtn.classList.add('is-loading');
+      }
+      setSuggestStatus('Asking AI for ' + service + ' prompts…');
+
+      return fetchAiSuggestions(service)
+        .then(function (list) {
+          if (list && list.length) {
+            renderChips(list, true);
+            setSuggestStatus('AI suggestions for ' + service + ' · includes business name');
+          } else {
+            renderChips(localSuggestions(service), false);
+            setSuggestStatus('AI returned empty — showing local tips for ' + service, true);
+          }
+        })
+        .catch(function () {
+          // Fallback: local templates with service name (no key / offline)
+          renderChips(localSuggestions(service), false);
+          setSuggestStatus('AI offline — local tips for ' + service + ' (wire /api/ai-suggest + MODAL_API_KEY)', true);
+        })
+        .finally(function () {
+          suggestBusy = false;
+          if (aiSuggestBtn) {
+            aiSuggestBtn.disabled = false;
+            aiSuggestBtn.classList.remove('is-loading');
+          }
+        });
+    }
+
+    // Chips → textarea
     if (suggestions) {
       suggestions.addEventListener('click', function (e) {
         var chip = e.target.closest('.mk-chip');
@@ -887,10 +1106,36 @@
       });
     }
 
+    if (aiSuggestBtn) {
+      aiSuggestBtn.addEventListener('click', function () {
+        loadSuggestions(true);
+      });
+    }
+
+    // Auto-refresh chips when service changes (always inject service name)
+    if (serviceSelect) {
+      serviceSelect.addEventListener('change', function () {
+        loadSuggestions(false);
+        // Optional: auto-fill textarea with first suggestion
+        var first = localSuggestions(getService())[0];
+        if (first && promptTa && (!promptTa.value || promptTa.dataset.autoFilled === '1')) {
+          promptTa.value = first.prompt;
+          promptTa.dataset.autoFilled = '1';
+          updateCharCount();
+        }
+      });
+    }
+
     if (promptTa) {
-      promptTa.addEventListener('input', updateCharCount);
+      promptTa.addEventListener('input', function () {
+        promptTa.dataset.autoFilled = '0';
+        updateCharCount();
+      });
       updateCharCount();
     }
+
+    // Initial chips with current service name
+    loadSuggestions(false);
 
     // Generate flow with loading screen
     if (generateBtn) {
@@ -919,10 +1164,8 @@
           }
         }, 700);
 
-        // Simulate AI generation (~2.6s), then reveal poster + video
         setTimeout(function () {
           clearInterval(msgTimer);
-          // Optional: tweak poster body line from prompt
           var bodyLine = document.getElementById('posterBodyLine');
           if (bodyLine && text) {
             var short = text.length > 48 ? text.slice(0, 45) + '…' : text;
@@ -934,17 +1177,16 @@
       });
     }
 
-    // Caption & hashtags demo
     if (captionBtn && captionOut) {
       captionBtn.addEventListener('click', function () {
-        var service = (document.getElementById('serviceSelect') || {}).value || 'Carpentry';
+        var service = getService();
         var ad = (promptTa && promptTa.value.trim()) || 'Quality work, free estimates.';
         captionOut.hidden = false;
         captionOut.innerHTML =
           '<strong>Caption</strong><br>' +
-          ad + ' 🔨 Book Kap Carpentry today.<br><br>' +
+          ad + ' 🔨 Book ' + BUSINESS_NAME + ' today.<br><br>' +
           '<strong>Hashtags</strong><br>' +
-          '#KapCarpentry #' + service.replace(/\s+/g, '') + ' #HomeImprovement #CustomCabinets #FreeEstimate #LocalTrades';
+          '#KapCarpentry #' + service.replace(/\s+/g, '') + ' #HomeImprovement #FreeEstimate #LocalTrades';
       });
     }
   })();

@@ -1050,6 +1050,7 @@
           };
         }).filter(function (x) { return x.prompt; });
         mapped._source = data.source || 'muse';
+          mapped._warning = data.warning || data.error || '';
         return mapped;
       });
     }
@@ -1078,7 +1079,7 @@
             var fromAi = !list._source || list._source === 'muse';
             renderChips(list, fromAi);
             if (list._source === 'local') {
-              setSuggestStatus('Local tips for ' + service + ' (set MODEL_API_KEY or MODAL_API_KEY)', true);
+              setSuggestStatus((list._warning || 'AI suggest unavailable — check Vercel env MODEL_API_KEY and redeploy'), true);
             } else {
               setSuggestStatus('AI suggestions for ' + service + ' · includes business name');
             }

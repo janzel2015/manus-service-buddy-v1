@@ -808,7 +808,7 @@
           </div>
           <div style="flex:1 1 auto;min-width:0">
             <p class="mk-video-ready">Your promotional video is ready!</p>
-            <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.mp4" href="#">⬇ Download Video</a>
+        <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.webm" href="#">⬇ Download Video</a>
           </div>
         </div>
       </section>
@@ -1036,9 +1036,9 @@
       return canvas.toDataURL('image/jpeg', 0.84);
     }
 
-    // Creates a short poster-animation locally, then converts it to H.264 MP4.
-    // This is the fallback when the server video provider is unavailable.
-    async function createAnimatedMp4(posterDataUrl) {
+    // Creates a short poster-animation locally as WebM.
+    // This avoids cross-origin FFmpeg workers when the server provider is unavailable.
+    async function createAnimatedVideo(posterDataUrl) {
       if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
         throw new Error('This browser cannot record canvas video. Please use an updated Chrome browser.');
       }
@@ -1095,29 +1095,7 @@
       var webmBlob = new Blob(chunks, { type: 'video/webm' });
       if (!webmBlob.size) throw new Error('The browser produced an empty video recording.');
 
-      setLoadingMessage('Converting your animation to MP4… keep this page open.');
-      // FFmpeg.wasm runs on the device; the core is downloaded from its public CDN.
-      var ffmpegModule = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
-      var utilModule = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
-      var FFmpeg = ffmpegModule.FFmpeg;
-      var fetchFile = utilModule.fetchFile;
-      var ffmpeg = new FFmpeg();
-      await ffmpeg.load({
-        coreURL: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
-        wasmURL: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
-      });
-      await ffmpeg.writeFile('poster-animation.webm', await fetchFile(webmBlob));
-      await ffmpeg.exec([
-        '-i', 'poster-animation.webm',
-        '-an', '-c:v', 'libx264', '-preset', 'ultrafast',
-        '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-        '-r', '24', 'service-buddy-promo.mp4'
-      ]);
-      var mp4Data = await ffmpeg.readFile('service-buddy-promo.mp4');
-      if (ffmpeg.terminate) ffmpeg.terminate();
-      var mp4Blob = new Blob([mp4Data], { type: 'video/mp4' });
-      if (!mp4Blob.size) throw new Error('MP4 conversion returned an empty file.');
-      return mp4Blob;
+      return webmBlob;
     }
 
     async function generatePosterAndVideo(adText) {
@@ -1165,7 +1143,7 @@
         if (!videoBlob.size) throw new Error('Hugging Face returned an empty video.');
       } catch (serverVideoError) {
         console.warn('Server video rendering unavailable; using browser fallback.', serverVideoError);
-        videoBlob = await createAnimatedMp4(finalPoster);
+        videoBlob = await createAnimatedVideo(finalPoster);
       }
 
       var videoUrl = URL.createObjectURL(videoBlob);
@@ -1178,7 +1156,7 @@
       var videoDownload = document.getElementById('videoDownload');
       if (videoDownload) {
         videoDownload.href = videoUrl;
-        videoDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-promo.mp4';
+        videoDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-promo.webm';
       }
       var thumb = document.getElementById('videoThumbImg');
       if (thumb) thumb.src = finalPoster;
@@ -1390,7 +1368,7 @@
     // Initial chips with current service name
     loadSuggestions(false);
 
-    // Real API flow: generate the poster, then automatically request an MP4.
+    // Real API flow: generate the poster, then automatically request a video.
     if (generateBtn) {
       generateBtn.addEventListener('click', async function () {
         if (generating) return;

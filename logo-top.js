@@ -1,11 +1,6 @@
 // logo-top.js - AI Marketing: top logo from an image URL.
-// HOW TO CHANGE THE LOGO: edit ONLY the URL on the next line, nothing else.
-// Paste a direct image URL here (must end in .png / .jpg / .jpeg / .webp, and must be public).
-// Example: https://your-site.com/logo.png  or a Supabase Storage public URL.
+// To change logo: replace ONLY the URL between the quotes on line 5. Do NOT paste the whole line again.
 var TOP_LOGO_URL = "https://manus-service-buddy-v1-sandy.vercel.app/assets/logo.png";
-
-// Merchant logo in the Kap Carpentry card (second logo on the page).
-// Leave empty ("") to keep the current merchant logo. Paste a URL to replace it.
 var MERCHANT_LOGO_URL = "";
 
 (function () {
@@ -28,7 +23,6 @@ var MERCHANT_LOGO_URL = "";
       img.style.height = "100%";
       return;
     }
-    // No <img> yet (emoji / CSS icon): replace contents with an <img>.
     el.textContent = "";
     img = document.createElement("img");
     img.src = url;
@@ -39,10 +33,7 @@ var MERCHANT_LOGO_URL = "";
     img.style.display = "block";
     el.appendChild(img);
   }
-
   function apply() {
-    // 1) TOP header logo: first logo in the header / top bar.
-    // Tries common selectors first, then falls back to first header image.
     var topLogo =
       document.querySelector('[data-top-logo]') ||
       document.querySelector('header .logo img') ||
@@ -50,10 +41,7 @@ var MERCHANT_LOGO_URL = "";
       document.querySelector('.topbar .logo img') ||
       document.querySelector('.topbar .logo') ||
       document.querySelector('header img');
-
     setImg(topLogo, TOP_LOGO_URL, "Service Buddy AI");
-
-    // 2) Merchant card logo (Kap Carpentry circle) - only if MERCHANT_LOGO_URL is set.
     if (MERCHANT_LOGO_URL) {
       var merchantLogo =
         document.querySelector('[data-merchant-logo]') ||
@@ -62,13 +50,11 @@ var MERCHANT_LOGO_URL = "";
       setImg(merchantLogo, MERCHANT_LOGO_URL, "Merchant logo");
     }
   }
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", apply);
   } else {
     apply();
   }
-  // Re-apply after app.js re-renders the AI Marketing page.
   document.addEventListener("sb-page-rendered", apply);
   setTimeout(apply, 500);
   setTimeout(apply, 1500);

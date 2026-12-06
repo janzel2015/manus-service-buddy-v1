@@ -11,58 +11,483 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .marketing-header { display: flex; align-items: center; gap: 10px; }
-    .top-logo-icon { width: 64px; height: 64px; object-fit: contain; flex: 0 0 auto; }
-    .top-logo-word-wrap { flex: 1 1 auto; min-width: 0; line-height: 1.1; }
-    .top-logo-word { height: 34px; max-width: 100%; object-fit: contain; display: block; }
+    /* ===== AI Marketing page — exact UI from design ===== */
+    .marketing-view {
+      background: #ffffff;
+      padding-bottom: 24px;
+      min-height: 100%;
+    }
+
+    /* Header — teal wave */
+    .marketing-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #0d6b75 0%, #0a4f58 45%, #083b42 100%);
+      border-radius: 0 0 22px 22px;
+      padding: 16px 16px 20px;
+      margin: 0 0 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .marketing-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 90% -10%, rgba(255,255,255,.18), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 10% 100%, rgba(0,0,0,.12), transparent 50%);
+      pointer-events: none;
+    }
+    .top-logo-icon {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .top-logo-word-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1;
+    }
+    .top-logo-word {
+      height: 28px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      filter: none;
+    }
     .top-logo-word.is-hidden { display: none; }
-    .top-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
+    .top-logo-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,.9);
+      margin: 3px 0 0;
+      letter-spacing: 0.01em;
+    }
     .top-logo-icon.is-hidden { display: none; }
+    .marketing-header .menu-button {
+      position: relative;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .marketing-header .menu-button span {
+      display: block;
+      width: 20px;
+      height: 2.5px;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    /* Fallback text logo if wordmark image fails */
+    .brand-text-logo {
+      display: none;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .brand-text-logo .buddy { color: #ff9a2e; }
+    .top-logo-word-wrap.has-fallback .brand-text-logo { display: block; }
+    .top-logo-word-wrap.has-fallback .top-logo-word { display: none; }
+
+    /* Merchant card */
+    .mk-merchant {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fffaf6;
+      border: 1px solid #f0e0d4;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin: 0 14px 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .mk-merchant-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+      flex: 0 0 auto;
+    }
+    .mk-merchant-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .mk-merchant-pill {
+      display: inline-block;
+      background: #0fb5a6;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 5px;
+    }
+    .mk-merchant-divider {
+      width: 1px;
+      align-self: stretch;
+      background: #e0e0e8;
+      margin: 2px 4px;
+      flex: 0 0 auto;
+    }
+    .mk-merchant-counts {
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      line-height: 1.85;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .mk-merchant-counts .count-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mk-merchant-counts .icon-crown { color: #e6a817; font-size: 15px; }
+    .mk-merchant-counts .icon-play { color: #0a8a86; font-size: 13px; }
+
+    /* Steps */
+    .mk-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 14px 10px;
+    }
+    .mk-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0a9a94;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+    .mk-step h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      color: #141428;
+    }
+
+    /* Service select */
+    .mk-select-wrap {
+      display: block;
+      margin: 0 14px 16px;
+    }
+    .mk-select-box { position: relative; }
+    .mk-select-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .mk-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1.5px solid #d0d5e0;
+      border-radius: 14px;
+      padding: 13px 40px 13px 44px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #111;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2 5l6 6 6-6' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .mk-select:focus {
+      outline: none;
+      border-color: #0a9a94;
+      box-shadow: 0 0 0 3px rgba(10,154,148,.15);
+    }
+
+    /* Textarea */
+    .mk-textarea-wrap {
+      position: relative;
+      margin: 0 14px 16px;
+    }
+    .mk-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1.5px solid #d0d5e0;
+      border-radius: 14px;
+      padding: 14px 14px 28px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #111;
+      resize: vertical;
+      min-height: 84px;
+      font-family: inherit;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .mk-textarea:focus {
+      outline: none;
+      border-color: #0a9a94;
+      box-shadow: 0 0 0 3px rgba(10,154,148,.15);
+    }
+    .mk-char {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      font-size: 13px;
+      color: #8a919c;
+      pointer-events: none;
+    }
+
+    /* Generate button */
+    .mk-generate {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: calc(100% - 28px);
+      margin: 4px 14px 20px;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #ff3b3b 0%, #ff6b1a 50%, #ff8a00 100%);
+      box-shadow: 0 8px 22px rgba(255,80,40,.38);
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .mk-generate:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 12px rgba(255,80,40,.3);
+    }
+    .mk-generate .spark {
+      font-size: 18px;
+      filter: drop-shadow(0 0 4px rgba(255,255,255,.5));
+    }
+
+    /* Poster preview */
+    .promo-preview {
+      margin: 0 14px 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      background: #1a1a2e;
+      min-height: 160px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    }
+    .promo-preview .generated-poster {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .promo-preview .generated-video {
+      width: 100%;
+      display: block;
+    }
+    .promo-copy {
+      display: none; /* hidden when real poster image is shown */
+      position: absolute;
+      inset: 0;
+      padding: 20px;
+      color: #fff;
+      background: linear-gradient(135deg, #1a3a5c 0%, #0d5a63 100%);
+    }
+    .promo-glitter { display: none; }
+
+    /* Video card */
+    .mk-video-card {
+      background: #eafff3;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 0 14px 16px;
+      border: 1px solid #c8f0d8;
+    }
+    .mk-video-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .mk-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #22c55e;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+    .mk-video-head strong {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+    .mk-auto {
+      background: #d6f5df;
+      border: 1px solid #8fd6a0;
+      color: #1a7a3a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .mk-video-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .mk-video-thumb {
+      position: relative;
+      flex: 0 0 42%;
+      max-width: 160px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111;
+      aspect-ratio: 16/10;
+    }
+    .mk-video-thumb img,
+    .mk-video-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mk-play {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .mk-duration {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0,0,0,.75);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .mk-video-ready {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin: 0 0 10px;
+      line-height: 1.3;
+    }
+    .mk-download-video {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #0a8a86;
+      color: #fff;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(10,138,134,.25);
+    }
+
+    /* Bottom actions */
+    .mk-bottom-actions {
+      display: flex;
+      gap: 10px;
+      margin: 0 14px 12px;
+      align-items: stretch;
+    }
+    .mk-download-poster {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #0a8a86;
+      color: #fff;
+      border-radius: 999px;
+      padding: 13px 10px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 14px;
+      box-shadow: 0 3px 10px rgba(10,138,134,.22);
+    }
+    .mk-caption-btn {
+      flex: 1;
+      background: #fff;
+      border: 1.5px solid #c3c8d8;
+      border-radius: 999px;
+      padding: 13px 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mk-caption-btn:active {
+      background: #f5f6fa;
+    }
+
+    .marketing-status {
+      margin: 0 14px 10px;
+      font-size: 14px;
+      color: #0a8a86;
+      font-weight: 600;
+    }
+
+    /* Shared brand / drawer logo helpers (kept from original) */
     .brand-logo-new { width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
     .drawer-brand-new { display: flex; align-items: center; gap: 10px; }
     .drawer-brand-new .drawer-logo-icon { width: 56px; height: 56px; object-fit: contain; flex: 0 0 auto; }
     .drawer-brand-new .drawer-logo-word { height: 30px; max-width: 150px; object-fit: contain; display: block; }
     .drawer-brand-new .drawer-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
     .drawer-logo-icon.is-hidden, .drawer-logo-word.is-hidden { display: none; }
-    .marketing-view { background: #ffffff; padding-bottom: 16px; }
-    .marketing-header { background: #0a4a52; background: linear-gradient(180deg,#0d5a63,#083b42); border-radius: 0 0 22px 22px; padding: 14px 14px 18px; margin: -0px -0px 14px; }
-    .marketing-header .top-logo-word { filter: none; }
-    .marketing-header .top-logo-sub { color: #ffffff; }
-    .marketing-header .menu-button span { background: #ffffff; }
-    .mk-merchant { display: flex; align-items: center; gap: 12px; background: #fdf3ec; border: 1px solid #f3ddd0; border-radius: 16px; padding: 12px; margin: 0 14px 16px; }
-    .mk-merchant-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); flex: 0 0 auto; }
-    .mk-merchant-name { font-size: 20px; font-weight: 800; color: #1a1a2e; margin: 0; }
-    .mk-merchant-pill { display: inline-block; background: #0fb5a6; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-top: 6px; }
-    .mk-merchant-divider { width: 1px; align-self: stretch; background: #c9c9d4; margin: 0 2px; }
-    .mk-merchant-counts { font-size: 15px; font-weight: 600; color: #222; line-height: 1.9; white-space: nowrap; }
-    .mk-step { display: flex; align-items: center; gap: 10px; margin: 0 14px 10px; }
-    .mk-num { width: 30px; height: 30px; border-radius: 50%; background: #0a9a94; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: 0 0 auto; }
-    .mk-step h3 { font-size: 19px; font-weight: 800; margin: 0; color: #141428; }
-    .mk-select-wrap { display: block; margin: 0 14px 16px; }
-    .mk-select { width: 100%; appearance: none; border: 1.5px solid #c3c8d8; border-radius: 14px; padding: 13px 40px 13px 44px; font-size: 18px; font-weight: 600; color: #111; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2 5l6 6 6-6' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
-    .mk-select-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 20px; }
-    .mk-select-box { position: relative; }
-    .mk-textarea-wrap { position: relative; margin: 0 14px 16px; }
-    .mk-textarea { width: 100%; box-sizing: border-box; border: 1.5px solid #c3c8d8; border-radius: 14px; padding: 14px; font-size: 17px; line-height: 1.45; color: #111; resize: vertical; min-height: 88px; }
-    .mk-char { position: absolute; right: 12px; bottom: 10px; font-size: 14px; color: #5b6270; }
-    .mk-generate { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 28px); margin: 4px 14px 18px; border: none; border-radius: 999px; padding: 15px; font-size: 20px; font-weight: 800; color: #fff; background: linear-gradient(90deg,#ff3b3b,#ff8a00); box-shadow: 0 8px 20px rgba(255,80,40,.35); cursor: pointer; }
-    .mk-video-card { background: #eafff3; border-radius: 16px; padding: 14px; margin: 0 14px 16px; }
-    .mk-video-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .mk-check { width: 28px; height: 28px; border-radius: 50%; background: #22c55e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; }
-    .mk-video-head strong { font-size: 18px; }
-    .mk-auto { background: #d6f5df; border: 1px solid #8fd6a0; color: #1a7a3a; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
-    .mk-video-row { display: flex; gap: 12px; align-items: center; }
-    .mk-video-thumb { position: relative; flex: 0 0 48%; border-radius: 12px; overflow: hidden; background: #000; min-height: 96px; }
-    .mk-video-thumb img, .mk-video-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .mk-play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
-    .mk-duration { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.7); color: #fff; font-size: 13px; padding: 3px 8px; border-radius: 8px; }
-    .mk-video-ready { font-size: 17px; font-weight: 600; color: #1a1a2e; margin: 0 0 12px; }
-    .mk-download-video { display: flex; align-items: center; justify-content: center; gap: 8px; background: #0a8a86; color: #fff; border-radius: 999px; padding: 12px 10px; font-weight: 800; text-decoration: none; font-size: 15px; }
-    .mk-bottom-actions { display: flex; gap: 12px; margin: 0 14px 8px; align-items: stretch; }
-    .mk-download-poster { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: #0a8a86; color: #fff; border-radius: 999px; padding: 14px 8px; font-weight: 800; text-decoration: none; font-size: 16px; }
-    .mk-caption-btn { flex: 1; background: #fff; border: 1.5px solid #c3c8d8; border-radius: 999px; padding: 14px 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .promo-preview { margin: 0 14px 16px; border-radius: 16px; overflow: hidden; }
-
   </style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>
@@ -96,14 +521,18 @@
       </section>
     </main>
 
+    <!-- ========== AI Marketing (exact UI from design) ========== -->
     <main class="marketing-view" id="marketingView" aria-label="AI Marketing" hidden>
       <header class="marketing-header">
         <img id="topLogoIcon" class="top-logo-icon" src="/assets/logo.png" alt="Service Buddy AI icon">
         <div class="top-logo-word-wrap">
           <img id="topLogoWord" class="top-logo-word" src="/assets/logo-02.png" alt="Service Buddy AI">
-          <p class="top-logo-sub">Text to Poster &bull; Poster to Video</p>
+          <p class="brand-text-logo">Service <span class="buddy">Buddy</span> AI</p>
+          <p class="top-logo-sub">Text to Poster • Poster to Video</p>
         </div>
-        <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </header>
 
       <section class="mk-merchant" aria-label="Merchant">
@@ -114,14 +543,23 @@
         </div>
         <div class="mk-merchant-divider" aria-hidden="true"></div>
         <div class="mk-merchant-counts" aria-label="Credits left">
-          <div>&#128081; <span id="postersLeft">8</span> posters left</div>
-          <div>&#9654; <span id="videosLeft">4</span> videos left</div>
+          <div class="count-row"><span class="icon-crown" aria-hidden="true">👑</span> <span id="postersLeft">8</span> posters left</div>
+          <div class="count-row"><span class="icon-play" aria-hidden="true">▶</span> <span id="videosLeft">4</span> videos left</div>
         </div>
       </section>
 
       <div class="mk-step"><span class="mk-num">1</span><h3>Your service</h3></div>
       <label class="mk-select-wrap" aria-label="Your service">
-        <span class="mk-select-box"><span class="mk-select-icon" aria-hidden="true">&#128296;</span><select class="mk-select" id="serviceSelect"><option>Carpentry</option><option>Home Cleaning</option><option>Gardening</option><option>Appliance Repair</option><option>Painting</option></select></span>
+        <span class="mk-select-box">
+          <span class="mk-select-icon" aria-hidden="true">🔨</span>
+          <select class="mk-select" id="serviceSelect">
+            <option>Carpentry</option>
+            <option>Home Cleaning</option>
+            <option>Gardening</option>
+            <option>Appliance Repair</option>
+            <option>Painting</option>
+          </select>
+        </span>
       </label>
 
       <div class="mk-step"><span class="mk-num">2</span><h3>Write your ad</h3></div>
@@ -130,34 +568,56 @@
         <span class="mk-char" id="posterCharCount">64/200</span>
       </div>
 
-      <button class="mk-generate create-poster" type="button">&#10024; Generate my ad &#8594;</button>
+      <button class="mk-generate create-poster" type="button">
+        <span class="spark" aria-hidden="true">✨</span> Generate my ad →
+      </button>
 
       <article class="promo-preview" aria-label="Promotional poster preview">
+        <!-- When a poster is generated, set src on #generatedPoster and remove hidden -->
         <img class="generated-poster" id="generatedPoster" alt="AI-generated promotional poster" hidden>
         <video class="generated-video" id="generatedVideo" controls playsinline hidden></video>
-        <div class="promo-copy"><h2 id="promoHeadline">Spotless home.<br>Happy weekend.</h2><p id="promoSubhead">BOOK TODAY &middot; 20% OFF</p></div>
-        <span class="promo-glitter" aria-hidden="true">&#10024;<br>&#10022;</span>
+        <!-- Placeholder / fallback design that matches the screenshot look -->
+        <div class="promo-copy" id="promoFallback" style="display:block;padding:0;min-height:170px;position:relative;overflow:hidden;border-radius:16px;">
+          <div style="position:absolute;inset:0;background:linear-gradient(105deg,#0d3a4a 0%,#1a5a6a 40%,transparent 70%),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect fill=%22%231a3a4a%22 width=%22400%22 height=%22200%22/%3E%3C/svg%3E') center/cover;display:flex;flex-direction:column;justify-content:center;padding:18px 16px;">
+            <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:.04em;text-transform:uppercase;opacity:.9;">MAKE YOUR</div>
+            <div style="font-size:28px;font-weight:900;line-height:1;margin:2px 0 4px;">
+              <span style="color:#ff8a00;">HOME</span>
+            </div>
+            <div style="font-size:22px;font-weight:900;color:#0a9a94;line-height:1.05;margin-bottom:8px;">WORK BETTER</div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:10px;">Custom Cabinets<br>&amp; Home Repairs</div>
+            <div style="display:inline-flex;align-items:center;gap:6px;background:#0a8a86;color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;width:fit-content;">
+              <span>📞</span> Message Us Today!
+            </div>
+          </div>
+          <div style="position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:10px;font-weight:800;color:#0a4a52;text-align:center;line-height:1.1;">KAP<br>CARPENTRY</div>
+        </div>
+        <span class="promo-glitter" aria-hidden="true">✨<br>✦</span>
       </article>
 
       <section class="mk-video-card" aria-label="Poster to video">
-        <div class="mk-video-head"><span class="mk-check">&#10003;</span><strong>Poster &rarr; Video</strong><span class="mk-auto">Automatically created</span></div>
+        <div class="mk-video-head">
+          <span class="mk-check">✓</span>
+          <strong>Poster → Video</strong>
+          <span class="mk-auto">Automatically created</span>
+        </div>
         <div class="mk-video-row">
           <div class="mk-video-thumb" id="videoThumb">
-            <img id="videoThumbImg" src="/assets/kap-logo.jpg" alt="Promotional video preview" hidden>
-            <span class="mk-play" aria-hidden="true">&#9654;</span>
+            <img id="videoThumbImg" src="/assets/kap-logo.jpg" alt="Promotional video preview" style="opacity:.85">
+            <span class="mk-play" aria-hidden="true">▶</span>
             <span class="mk-duration">0:15</span>
           </div>
           <div style="flex:1 1 auto;min-width:0">
             <p class="mk-video-ready">Your promotional video is ready!</p>
-            <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.mp4" href="#">&#11015; Download Video</a>
+            <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.mp4" href="#">⬇ Download Video</a>
           </div>
         </div>
       </section>
 
       <p class="marketing-status" id="marketingStatus" role="status" aria-live="polite" hidden></p>
+
       <div class="mk-bottom-actions">
-        <a class="mk-download-poster" id="posterDownload" download="kap-marketing-poster.webp" href="#">&#11015; Download Poster</a>
-        <button class="caption-button mk-caption-btn" type="button">&#128203; Get Caption &amp; Hashtags</button>
+        <a class="mk-download-poster" id="posterDownload" download="kap-marketing-poster.webp" href="#">⬇ Download Poster</a>
+        <button class="caption-button mk-caption-btn" type="button">📋 Get Caption &amp; Hashtags</button>
       </div>
       <output class="caption-output" id="captionOutput" hidden></output>
       <button type="button" class="create-video" hidden disabled>Create video</button>

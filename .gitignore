@@ -5,3 +5,5 @@ dist/
 .env.*
 !.env.example
 desktop.ini
+
+public/config.js

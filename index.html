@@ -1150,15 +1150,17 @@
       }
       decrementCounter(postersLeftEl);
 
-      // Render an animated MP4 locally in the browser; no video API call is made.
-      var videoBlob;
-      try {
-        videoBlob = await createAnimatedMp4(finalPoster);
-      } catch (error) {
-        showResult(false);
-        if (statusEl) statusEl.textContent = 'Poster is ready, but MP4 export failed: ' + (error && error.message ? error.message : 'Please retry in Chrome.');
-        return;
-      }
+      // Render the poster on the server through Hugging Face so the result is
+      // consistent on mobile browsers and does not depend on FFmpeg.wasm/CDN.
+      setLoadingMessage('Animating your poster with Hugging Face…');
+      var videoResponse = await fetch('/api/marketing/video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service: service, prompt: adText, imageDataUrl: finalPoster })
+      });
+      if (!videoResponse.ok) throw new Error(await readApiError(videoResponse));
+      var videoBlob = await videoResponse.blob();
+      if (!videoBlob.size) throw new Error('Hugging Face returned an empty video.');
 
       var videoUrl = URL.createObjectURL(videoBlob);
       var videoEl = document.getElementById('generatedVideo');

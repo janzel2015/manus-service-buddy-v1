@@ -24,6 +24,45 @@
     .drawer-brand-new .drawer-logo-word { height: 30px; max-width: 150px; object-fit: contain; display: block; }
     .drawer-brand-new .drawer-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
     .drawer-logo-icon.is-hidden, .drawer-logo-word.is-hidden { display: none; }
+    .marketing-view { background: #ffffff; padding-bottom: 16px; }
+    .marketing-header { background: #0a4a52; background: linear-gradient(180deg,#0d5a63,#083b42); border-radius: 0 0 22px 22px; padding: 14px 14px 18px; margin: -0px -0px 14px; }
+    .marketing-header .top-logo-word { filter: none; }
+    .marketing-header .top-logo-sub { color: #ffffff; }
+    .marketing-header .menu-button span { background: #ffffff; }
+    .mk-merchant { display: flex; align-items: center; gap: 12px; background: #fdf3ec; border: 1px solid #f3ddd0; border-radius: 16px; padding: 12px; margin: 0 14px 16px; }
+    .mk-merchant-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); flex: 0 0 auto; }
+    .mk-merchant-name { font-size: 20px; font-weight: 800; color: #1a1a2e; margin: 0; }
+    .mk-merchant-pill { display: inline-block; background: #0fb5a6; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-top: 6px; }
+    .mk-merchant-divider { width: 1px; align-self: stretch; background: #c9c9d4; margin: 0 2px; }
+    .mk-merchant-counts { font-size: 15px; font-weight: 600; color: #222; line-height: 1.9; white-space: nowrap; }
+    .mk-step { display: flex; align-items: center; gap: 10px; margin: 0 14px 10px; }
+    .mk-num { width: 30px; height: 30px; border-radius: 50%; background: #0a9a94; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: 0 0 auto; }
+    .mk-step h3 { font-size: 19px; font-weight: 800; margin: 0; color: #141428; }
+    .mk-select-wrap { display: block; margin: 0 14px 16px; }
+    .mk-select { width: 100%; appearance: none; border: 1.5px solid #c3c8d8; border-radius: 14px; padding: 13px 40px 13px 44px; font-size: 18px; font-weight: 600; color: #111; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2 5l6 6 6-6' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
+    .mk-select-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 20px; }
+    .mk-select-box { position: relative; }
+    .mk-textarea-wrap { position: relative; margin: 0 14px 16px; }
+    .mk-textarea { width: 100%; box-sizing: border-box; border: 1.5px solid #c3c8d8; border-radius: 14px; padding: 14px; font-size: 17px; line-height: 1.45; color: #111; resize: vertical; min-height: 88px; }
+    .mk-char { position: absolute; right: 12px; bottom: 10px; font-size: 14px; color: #5b6270; }
+    .mk-generate { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 28px); margin: 4px 14px 18px; border: none; border-radius: 999px; padding: 15px; font-size: 20px; font-weight: 800; color: #fff; background: linear-gradient(90deg,#ff3b3b,#ff8a00); box-shadow: 0 8px 20px rgba(255,80,40,.35); cursor: pointer; }
+    .mk-video-card { background: #eafff3; border-radius: 16px; padding: 14px; margin: 0 14px 16px; }
+    .mk-video-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mk-check { width: 28px; height: 28px; border-radius: 50%; background: #22c55e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .mk-video-head strong { font-size: 18px; }
+    .mk-auto { background: #d6f5df; border: 1px solid #8fd6a0; color: #1a7a3a; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .mk-video-row { display: flex; gap: 12px; align-items: center; }
+    .mk-video-thumb { position: relative; flex: 0 0 48%; border-radius: 12px; overflow: hidden; background: #000; min-height: 96px; }
+    .mk-video-thumb img, .mk-video-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mk-play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    .mk-duration { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.7); color: #fff; font-size: 13px; padding: 3px 8px; border-radius: 8px; }
+    .mk-video-ready { font-size: 17px; font-weight: 600; color: #1a1a2e; margin: 0 0 12px; }
+    .mk-download-video { display: flex; align-items: center; justify-content: center; gap: 8px; background: #0a8a86; color: #fff; border-radius: 999px; padding: 12px 10px; font-weight: 800; text-decoration: none; font-size: 15px; }
+    .mk-bottom-actions { display: flex; gap: 12px; margin: 0 14px 8px; align-items: stretch; }
+    .mk-download-poster { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: #0a8a86; color: #fff; border-radius: 999px; padding: 14px 8px; font-weight: 800; text-decoration: none; font-size: 16px; }
+    .mk-caption-btn { flex: 1; background: #fff; border: 1.5px solid #c3c8d8; border-radius: 999px; padding: 14px 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .promo-preview { margin: 0 14px 16px; border-radius: 16px; overflow: hidden; }
+
   </style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>
@@ -65,27 +104,63 @@
           <p class="top-logo-sub">Text to Poster &bull; Poster to Video</p>
         </div>
         <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-        <button class="marketing-add" type="button" aria-label="More AI marketing options">+</button>
       </header>
-      <div class="usage-counters">
-        <div class="usage-counter"><span>🎬 Videos left</span><strong>4</strong></div>
-        <div class="usage-counter"><span>🖼 Posters left</span><strong>8</strong></div>
+
+      <section class="mk-merchant" aria-label="Merchant">
+        <img id="merchantLogo" class="mk-merchant-logo" src="/assets/kap-logo.jpg" alt="Kap Carpentry logo">
+        <div style="flex:1 1 auto;min-width:0">
+          <p class="mk-merchant-name">Kap Carpentry</p>
+          <span class="mk-merchant-pill">Merchant #1007</span>
+        </div>
+        <div class="mk-merchant-divider" aria-hidden="true"></div>
+        <div class="mk-merchant-counts" aria-label="Credits left">
+          <div>&#128081; <span id="postersLeft">8</span> posters left</div>
+          <div>&#9654; <span id="videosLeft">4</span> videos left</div>
+        </div>
+      </section>
+
+      <div class="mk-step"><span class="mk-num">1</span><h3>Your service</h3></div>
+      <label class="mk-select-wrap" aria-label="Your service">
+        <span class="mk-select-box"><span class="mk-select-icon" aria-hidden="true">&#128296;</span><select class="mk-select" id="serviceSelect"><option>Carpentry</option><option>Home Cleaning</option><option>Gardening</option><option>Appliance Repair</option><option>Painting</option></select></span>
+      </label>
+
+      <div class="mk-step"><span class="mk-num">2</span><h3>Write your ad</h3></div>
+      <div class="mk-textarea-wrap">
+        <textarea class="mk-textarea" id="posterPrompt" maxlength="200" rows="3">Custom cabinets and home repairs. Message us for a free estimate.</textarea>
+        <span class="mk-char" id="posterCharCount">64/200</span>
       </div>
-      <label class="service-picker"><span>Service to promote</span><select aria-label="Service to promote" id="serviceSelect"><option>Home Cleaning</option><option>Carpentry</option><option>Gardening</option><option>Appliance Repair</option><option>Painting</option></select></label>
-      <label class="prompt-label" for="posterPrompt">Campaign brief</label>
-      <textarea class="marketing-prompt" id="posterPrompt" maxlength="2400" rows="2">Bright, friendly home-service ad with a welcoming weekend feel. Leave space for a short offer headline.</textarea>
+
+      <button class="mk-generate create-poster" type="button">&#10024; Generate my ad &#8594;</button>
+
       <article class="promo-preview" aria-label="Promotional poster preview">
         <img class="generated-poster" id="generatedPoster" alt="AI-generated promotional poster" hidden>
         <video class="generated-video" id="generatedVideo" controls playsinline hidden></video>
-        <div class="promo-copy"><h2 id="promoHeadline">Spotless home.<br>Happy weekend.</h2><p id="promoSubhead">BOOK TODAY · 20% OFF</p></div>
-        <span class="promo-glitter" aria-hidden="true">✨<br>✦</span>
+        <div class="promo-copy"><h2 id="promoHeadline">Spotless home.<br>Happy weekend.</h2><p id="promoSubhead">BOOK TODAY &middot; 20% OFF</p></div>
+        <span class="promo-glitter" aria-hidden="true">&#10024;<br>&#10022;</span>
       </article>
-      <a class="poster-download" id="posterDownload" download="kap-marketing-poster.webp" hidden>⬇ Download poster</a>
+
+      <section class="mk-video-card" aria-label="Poster to video">
+        <div class="mk-video-head"><span class="mk-check">&#10003;</span><strong>Poster &rarr; Video</strong><span class="mk-auto">Automatically created</span></div>
+        <div class="mk-video-row">
+          <div class="mk-video-thumb" id="videoThumb">
+            <img id="videoThumbImg" src="/assets/kap-logo.jpg" alt="Promotional video preview" hidden>
+            <span class="mk-play" aria-hidden="true">&#9654;</span>
+            <span class="mk-duration">0:15</span>
+          </div>
+          <div style="flex:1 1 auto;min-width:0">
+            <p class="mk-video-ready">Your promotional video is ready!</p>
+            <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.mp4" href="#">&#11015; Download Video</a>
+          </div>
+        </div>
+      </section>
+
       <p class="marketing-status" id="marketingStatus" role="status" aria-live="polite" hidden></p>
-      <button class="caption-button" type="button">✨ Generate caption &amp; hashtags</button>
+      <div class="mk-bottom-actions">
+        <a class="mk-download-poster" id="posterDownload" download="kap-marketing-poster.webp" href="#">&#11015; Download Poster</a>
+        <button class="caption-button mk-caption-btn" type="button">&#128203; Get Caption &amp; Hashtags</button>
+      </div>
       <output class="caption-output" id="captionOutput" hidden></output>
-      <div class="creation-buttons"><button type="button" class="create-poster">Create poster</button><button type="button" class="create-video" disabled>Create video</button></div>
-      <a class="video-download" id="videoDownload" download="kap-marketing-video.mp4" hidden>Download generated video</a>
+      <button type="button" class="create-video" hidden disabled>Create video</button>
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">

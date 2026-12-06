@@ -18,7 +18,8 @@ var LOGO_FALLBACK_URL = "/assets/kap-logo.jpg";
       burger.addEventListener('click', function(){ homeBurger.click(); });
     }
   }
+  function bindCharCount(){ var ta=document.getElementById('posterPrompt'); var cc=document.getElementById('posterCharCount'); if(!ta||!cc||ta.dataset.bound) return; ta.dataset.bound='1'; var upd=function(){ cc.textContent = ta.value.length + '/' + (ta.maxLength > 0 ? ta.maxLength : 200); }; ta.addEventListener('input', upd); upd(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   else apply();
-  setTimeout(apply, 500);
+  setTimeout(function(){ apply(); bindCharCount(); }, 500);
 })();

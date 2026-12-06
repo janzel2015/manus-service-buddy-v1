@@ -1,3 +1,5 @@
+// Favicon: use logo.png so browser stops 404ing on /favicon.ico
+(function(){ if(!document.querySelector('link[rel~="icon"]')){ var l=document.createElement('link'); l.rel='icon'; l.type='image/png'; l.href='/assets/logo.png'; document.head.appendChild(l); } })();
 const categories = [
   ["Appliance Repair", "🔌", "#71839e"], ["Gardening / Gardener", "🌿", "#19c861"], ["Laundry", "👕", "#b497f7"], ["Nail Technician", "💅", "#eb69b2"],
   ["Makeup Artist", "💄", "#dc2074"], ["Driver", "🚗", "#ef86bf"], ["Laundry Services", "👕", "#377deb"], ["Cook / Chef", "🍳", "#ffca48"],
@@ -24,6 +26,7 @@ let toastTimer;
 
 function showToast(message) {
   const toast = document.querySelector(".toast");
+  if(!toast) return;
   toast.textContent = message;
   toast.classList.add("show");
   clearTimeout(toastTimer);
@@ -32,6 +35,7 @@ function showToast(message) {
 
 function setCurrentPage(index, shouldScroll = false) {
   currentPage = Math.max(0, Math.min(pageCount - 1, index));
+  if(!pagination) return;
   [...pagination.children].forEach((dot, i) => {
     const active = i === currentPage;
     dot.classList.toggle("active", active);
@@ -40,6 +44,7 @@ function setCurrentPage(index, shouldScroll = false) {
   if (shouldScroll) viewport.scrollTo({ left: currentPage * viewport.clientWidth, behavior: "smooth" });
 }
 
+if (track && viewport && pagination) {
 for (let page = 0; page < pageCount; page += 1) {
   const pageElement = document.createElement("div");
   pageElement.className = "category-page";
@@ -74,6 +79,7 @@ viewport.addEventListener("scroll", () => {
 }, { passive: true });
 window.addEventListener("resize", () => setCurrentPage(Math.round(viewport.scrollLeft / viewport.clientWidth)));
 setCurrentPage(0);
+}
 
 const menuButton = document.querySelector(".menu-button");
 const menu = document.querySelector("#menuDrawer");
@@ -85,6 +91,7 @@ const closeButton = document.querySelector(".drawer-close");
 function setDrawerOpen(open) {
   console.log("setDrawerOpen called, open=", open);
   if (!menu || !drawerBackdrop || !menuButton) return;
+  if (!open && menu.contains(document.activeElement)) document.activeElement.blur();
   
   menu.classList.toggle("open", open);
   menu.setAttribute("aria-hidden", String(!open));
@@ -111,7 +118,7 @@ function setDrawerOpen(open) {
         drawerBackdrop.hidden = true;
       }
     }, 280);
-    menuButton.focus();
+    if (menuButton.offsetParent !== null) menuButton.focus();
   }
 }
 
@@ -129,7 +136,7 @@ drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menu?.classList.contains("open")) setDrawerOpen(false);
 });
-menu.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
+menu?.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
   menu.querySelector(".drawer-link.selected")?.classList.remove("selected");
   item.classList.add("selected");
   const tab = document.querySelector(`.nav-item[data-tab="${item.dataset.drawerItem}"]`);
@@ -149,7 +156,7 @@ document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("
   marketingView.hidden = true;
   if (item.dataset.tab !== "Home") showToast(`${item.dataset.tab} is ready`);
 }));
-document.querySelector(".see-all").addEventListener("click", () => showToast("No bookings to show yet"));
+document.querySelector(".see-all")?.addEventListener("click", () => showToast("No bookings to show yet"));
 
 const marketingStatus = document.querySelector("#marketingStatus");
 const captionButton = document.querySelector(".caption-button");
@@ -176,12 +183,14 @@ function dataUrlToBlobUrl(dataUrl) {
 let videoObjectUrl = "";
 
 function setMarketingStatus(message, state = "info") {
+  if(!marketingStatus) return;
   marketingStatus.textContent = message;
   marketingStatus.dataset.state = state;
   marketingStatus.hidden = !message;
 }
 
 function setBusy(button, busy, label) {
+  if(!button) return;
   button.disabled = busy;
   button.dataset.originalLabel ||= button.textContent;
   button.textContent = busy ? label : button.dataset.originalLabel;
@@ -199,20 +208,20 @@ async function requestJson(url, payload) {
 }
 
 function getCampaignPayload() {
-  const prompt = promptField.value.trim();
+  const prompt = promptField?.value.trim() || "";
   if (!prompt) throw new Error("Add a short campaign brief first.");
-  return { service: serviceSelect.value, prompt };
+  return { service: serviceSelect?.value || "", prompt };
 }
 
-captionButton.addEventListener("click", async () => {
+captionButton?.addEventListener("click", async () => {
   setBusy(captionButton, true, "Writing caption…");
-  captionOutput.hidden = true;
+  if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
   setMarketingStatus("Generating your caption and hashtags…");
   try {
     const result = await requestJson("/api/marketing/caption", getCampaignPayload());
-    captionOutput.textContent = result.caption;
-    captionOutput.hidden = false;
+    if(captionOutput) captionOutput.textContent = result.caption;
+    if(captionOutput) captionOutput.hidden = false;
     setMarketingStatus("Caption and hashtags are ready.", "success");
   } catch (error) {
     setMarketingStatus(error.message || "Caption generation failed. Please try again.", "error");
@@ -221,10 +230,10 @@ captionButton.addEventListener("click", async () => {
   }
 });
 
-posterButton.addEventListener("click", async () => {
+posterButton?.addEventListener("click", async () => {
   setBusy(posterButton, true, "Creating poster…");
   videoButton.disabled = true;
-  captionOutput.hidden = true;
+  if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
   setMarketingStatus("Creating your poster with Meta AI…");
   try {
@@ -233,7 +242,7 @@ posterButton.addEventListener("click", async () => {
     posterDataUrl = result.imageDataUrl;
     generatedPoster.src = posterDataUrl;
     generatedPoster.hidden = false;
-    generatedVideo.pause();
+    generatedVideo?.pause();
     generatedVideo.hidden = true;
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
     videoObjectUrl = "";
@@ -251,7 +260,7 @@ posterButton.addEventListener("click", async () => {
   }
 });
 
-videoButton.addEventListener("click", async () => {
+videoButton?.addEventListener("click", async () => {
   if (!posterDataUrl) {
     setMarketingStatus("Create a poster before generating a video.", "error");
     return;
@@ -286,10 +295,10 @@ videoButton.addEventListener("click", async () => {
   }
 });
 
-generatedVideo.addEventListener("ended", () => {
+generatedVideo?.addEventListener("ended", () => {
   generatedVideo.hidden = true;
   generatedPoster.hidden = false;
 });
-document.querySelector(".marketing-add").addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
+document.querySelector(".marketing-add")?.addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
 
-posterDownload.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });
+posterDownload?.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });

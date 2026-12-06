@@ -10,6 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    .marketing-header { display: flex; align-items: center; gap: 12px; }
+    .top-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; background: #ffffff; flex: 0 0 auto; }
+    .top-logo.is-hidden { display: none; }
+  </style>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -43,13 +48,13 @@
 
     <main class="marketing-view" id="marketingView" aria-label="AI Marketing" hidden>
       <header class="marketing-header">
-        <span class="marketing-sparkle" aria-hidden="true">✧</span>
+        <img id="topLogo" class="top-logo" src="https://manus-service-buddy-v1-sandy.vercel.app/assets/logo.png" alt="Service Buddy AI logo" onerror="this.classList.add('is-hidden')">
         <div><h1>AI Marketing</h1><p>Service Buddy AI</p></div>
         <button class="marketing-add" type="button" aria-label="More AI marketing options">+</button>
       </header>
       <div class="usage-counters">
         <div class="usage-counter"><span>🎬 Videos left</span><strong>4</strong></div>
-        <div class="usage-counter"><span>🖼️ Posters left</span><strong>8</strong></div>
+        <div class="usage-counter"><span>🖼 Posters left</span><strong>8</strong></div>
       </div>
       <label class="service-picker"><span>Service to promote</span><select aria-label="Service to promote" id="serviceSelect"><option>Home Cleaning</option><option>Carpentry</option><option>Gardening</option><option>Appliance Repair</option><option>Painting</option></select></label>
       <label class="prompt-label" for="posterPrompt">Campaign brief</label>
@@ -86,13 +91,13 @@
       <nav class="drawer-links" aria-label="More options">
         <button type="button" class="drawer-link selected" data-drawer-item="Home"><span>🏠</span>Home</button>
         <button type="button" class="drawer-link" data-drawer-item="Bookings"><span>📅</span>Bookings</button>
-        <button type="button" class="drawer-link" data-drawer-item="Services"><span>🛠️</span>Services</button>
+        <button type="button" class="drawer-link" data-drawer-item="Services"><span>🛠</span>Services</button>
         <button type="button" class="drawer-link" data-drawer-item="Inbox"><span>💬</span>Inbox</button>
         <button type="button" class="drawer-link" data-drawer-item="Profile"><span>👤</span>Profile</button>
         <button type="button" class="drawer-link" data-drawer-item="AI Marketing"><span>✨</span>AI Marketing</button>
         <button type="button" class="drawer-link" data-drawer-item="Reviews"><span>⭐</span>Reviews</button>
         <button type="button" class="drawer-link" data-drawer-item="Subscription"><span>💎</span>Subscription</button>
-        <button type="button" class="drawer-link" data-drawer-item="Settings"><span>⚙️</span>Settings</button>
+        <button type="button" class="drawer-link" data-drawer-item="Settings"><span>⚙</span>Settings</button>
         <button type="button" class="drawer-link" data-drawer-item="Contact Admin"><span>📩</span>Contact Admin</button>
       </nav>
     </aside>

@@ -861,7 +861,7 @@
   (function () {
     // Config: point this at your Modal / backend endpoint that uses MODAL_API_KEY
     // Example: '/api/ai-suggest' or a Modal web endpoint URL
-    var AI_SUGGEST_URL = window.AI_SUGGEST_URL || '/api/ai-suggest';
+    var AI_SUGGEST_URL = window.AI_SUGGEST_URL || '/api/marketing/suggest';
     var BUSINESS_NAME = 'Kap Carpentry';
 
     var generateBtn = document.getElementById('generateBtn');
@@ -1022,10 +1022,9 @@
         return res.json();
       }).then(function (data) {
         var raw = data.suggestions || data.prompts || data.items || [];
-        return raw.map(function (item) {
+        var mapped = raw.map(function (item) {
           if (typeof item === 'string') {
             var t = item.trim();
-            // ensure service / business appear
             if (t.toLowerCase().indexOf(service.toLowerCase()) === -1) {
               t = service + ': ' + t;
             }
@@ -1050,6 +1049,8 @@
             prompt: prompt.slice(0, 200)
           };
         }).filter(function (x) { return x.prompt; });
+        mapped._source = data.source || 'muse';
+        return mapped;
       });
     }
 
@@ -1059,7 +1060,7 @@
       renderChips(localSuggestions(service), false);
 
       if (!preferAi) {
-        setSuggestStatus('Includes “' + service + '” · tap ✨ AI suggest for Muse/Modal');
+        setSuggestStatus('Includes “' + service + '” · tap ✨ AI suggest (Muse / MODEL_API_KEY)');
         return Promise.resolve();
       }
 
@@ -1074,8 +1075,13 @@
       return fetchAiSuggestions(service)
         .then(function (list) {
           if (list && list.length) {
-            renderChips(list, true);
-            setSuggestStatus('AI suggestions for ' + service + ' · includes business name');
+            var fromAi = !list._source || list._source === 'muse';
+            renderChips(list, fromAi);
+            if (list._source === 'local') {
+              setSuggestStatus('Local tips for ' + service + ' (MODEL_API_KEY missing or Muse error)', true);
+            } else {
+              setSuggestStatus('AI suggestions for ' + service + ' · includes business name');
+            }
           } else {
             renderChips(localSuggestions(service), false);
             setSuggestStatus('AI returned empty — showing local tips for ' + service, true);
@@ -1084,7 +1090,7 @@
         .catch(function () {
           // Fallback: local templates with service name (no key / offline)
           renderChips(localSuggestions(service), false);
-          setSuggestStatus('AI offline — local tips for ' + service + ' (wire /api/ai-suggest + MODAL_API_KEY)', true);
+          setSuggestStatus('AI offline — local tips for ' + service + ' (set MODEL_API_KEY, use /api/marketing/suggest)', true);
         })
         .finally(function () {
           suggestBusy = false;

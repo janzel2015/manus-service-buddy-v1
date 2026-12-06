@@ -46,7 +46,8 @@ export function createAppServer(options = {}) {
     const apiPaths = {
       "/api/marketing/caption": "caption",
       "/api/marketing/poster": "poster",
-      "/api/marketing/video": "video"
+      "/api/marketing/video": "video",
+      "/api/marketing/suggest": "suggest"
     };
     if (apiPaths[pathname]) {
       await handleMarketingRequest(req, res, apiPaths[pathname], providers);

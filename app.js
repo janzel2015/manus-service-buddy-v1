@@ -60,7 +60,7 @@ for (let page = 0; page < pageCount; page += 1) {
     card.addEventListener("click", () => {
       document.querySelectorAll(".category-card.selected").forEach((selected) => selected.classList.remove("selected"));
       card.classList.add("selected");
-      showToast(`${name} selected`);
+      showToast(`${name} selected`);\n      loadMerchantsForCategory(name);
     });
     pageElement.append(card);
   });
@@ -80,6 +80,98 @@ viewport.addEventListener("scroll", () => {
 window.addEventListener("resize", () => setCurrentPage(Math.round(viewport.scrollLeft / viewport.clientWidth)));
 setCurrentPage(0);
 }
+
+
+/* Supabase-backed merchant directory */
+const directory = document.querySelector("#merchantDirectory");
+const directoryTitle = document.querySelector("#directoryTitle");
+const directoryStatus = document.querySelector("#directoryStatus");
+const directoryList = document.querySelector("#directoryList");
+const clearCategoryFilter = document.querySelector("#clearCategoryFilter");
+
+const categorySlugMap = {
+  "Appliance Repair":"appliance-repair", "Gardening / Gardener":"home-repair",
+  "Laundry":"cleaning", "Nail Technician":"beauty-wellness", "Makeup Artist":"beauty-wellness",
+  "Driver":"automotive", "Laundry Services":"cleaning", "Cook / Chef":"catering",
+  "Carpenter":"home-repair", "Plumber":"plumbing", "Electrician":"electrical", "Painter":"home-repair",
+  "House Cleaning":"cleaning", "AC Repair":"air-conditioning", "Hair Stylist":"beauty-wellness",
+  "Barber":"beauty-wellness", "Mason":"home-repair", "Welder":"home-repair", "Roofer":"home-repair",
+  "Pest Control":"pest-control", "Moving Service":"home-repair", "Car Wash":"automotive",
+  "Phone Repair":"it-computer", "Computer Repair":"it-computer", "Tutor":"it-computer",
+  "Photographer":"events", "Event Planner":"events", "Tailor":"beauty-wellness",
+  "Pet Groomer":"beauty-wellness", "Babysitter":"beauty-wellness", "Massage Therapist":"beauty-wellness",
+  "Fitness Trainer":"beauty-wellness", "Locksmith":"home-repair", "Handyman":"home-repair",
+  "Flooring":"home-repair", "Window Cleaning":"cleaning", "Pool Service":"home-repair",
+  "Car Mechanic":"automotive", "Delivery":"automotive", "Dry Cleaning":"cleaning",
+  "Interior Design":"home-repair", "Plastering":"home-repair", "Gardener":"home-repair",
+  "Floor Repair":"home-repair", "Roof Repair":"home-repair", "Appliance Install":"appliance-repair",
+  "Shoe Repair":"home-repair", "Catering":"catering", "Elder Care":"beauty-wellness",
+  "Other Services":""
+};
+
+function escapeDirectoryText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function renderMerchantCards(merchants) {
+  if (!directoryList) return;
+  if (!merchants.length) {
+    directoryList.innerHTML = "";
+    directoryStatus.textContent = "No providers found in this category yet. Try another category.";
+    return;
+  }
+  directoryStatus.textContent = merchants.length + " provider" + (merchants.length === 1 ? "" : "s") + " found";
+  directoryList.innerHTML = merchants.map((merchant) => {
+    const services = Array.isArray(merchant.services) ? merchant.services : [];
+    const serviceNames = services.slice(0, 3).map((service) => escapeDirectoryText(service.name)).join(" · ");
+    const location = [merchant.city, merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
+    const phone = String(merchant.phone || "").replace(/[^+0-9]/g, "");
+    const email = String(merchant.email || "");
+    return '<article class="directory-card">' +
+      '<h3>' + escapeDirectoryText(merchant.name) + '</h3>' +
+      '<p>' + escapeDirectoryText(merchant.description || "Local service provider") + '</p>' +
+      '<div class="directory-meta"><span class="directory-chip">' + escapeDirectoryText(merchant.category?.name || "Local service") + '</span>' +
+      (location ? '<span class="directory-chip">' + location + '</span>' : '') +
+      (merchant.is_verified ? '<span class="directory-chip">Verified</span>' : '') + '</div>' +
+      (serviceNames ? '<p><strong>Services:</strong> ' + serviceNames + '</p>' : '') +
+      '<div class="directory-actions">' +
+      (phone ? '<a href="tel:' + escapeDirectoryText(phone) + '">Call provider</a>' : '') +
+      (email ? '<a class="secondary" href="mailto:' + escapeDirectoryText(email) + '">Email</a>' : '') +
+      '</div></article>';
+  }).join("");
+}
+
+async function loadMerchantsForCategory(categoryName) {
+  if (!directory || !directoryStatus || !directoryList) return;
+  directory.hidden = false;
+  directoryTitle.textContent = categoryName ? categoryName + " providers" : "Local service providers";
+  directoryStatus.textContent = "Loading providers from Supabase…";
+  directoryList.innerHTML = "";
+  directory.scrollIntoView({ behavior: "smooth", block: "start" });
+  const slug = categorySlugMap[categoryName] || "";
+  const query = new URLSearchParams({ limit: "50" });
+  if (slug) query.set("category", slug);
+  try {
+    const response = await fetch("/api/merchants?" + query.toString(), {
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Could not load service providers.");
+    renderMerchantCards(Array.isArray(data.merchants) ? data.merchants : []);
+  } catch (error) {
+    directoryList.innerHTML = "";
+    directoryStatus.textContent = error.message || "Unable to connect to the merchant directory.";
+  }
+}
+
+clearCategoryFilter?.addEventListener("click", () => {
+  document.querySelectorAll(".category-card.selected").forEach((card) => card.classList.remove("selected"));
+  loadMerchantsForCategory("");
+});
+
 
 const menuButton = document.querySelector(".menu-button");
 const menu = document.querySelector("#menuDrawer");

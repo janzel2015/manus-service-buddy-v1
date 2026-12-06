@@ -11,9 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .marketing-header { display: flex; align-items: center; gap: 12px; }
-    .top-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; background: #ffffff; flex: 0 0 auto; }
-    .top-logo.is-hidden { display: none; }
+    .marketing-header { display: flex; align-items: center; gap: 10px; }
+    .top-logo-icon { width: 64px; height: 64px; object-fit: contain; flex: 0 0 auto; }
+    .top-logo-word-wrap { flex: 1 1 auto; min-width: 0; line-height: 1.1; }
+    .top-logo-word { height: 34px; max-width: 100%; object-fit: contain; display: block; }
+    .top-logo-word.is-hidden { display: none; }
+    .top-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
+    .top-logo-icon.is-hidden { display: none; }
   </style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>
@@ -49,8 +53,12 @@
 
     <main class="marketing-view" id="marketingView" aria-label="AI Marketing" hidden>
       <header class="marketing-header">
-        <img id="topLogo" class="top-logo" src="https://manus-service-buddy-v1-sandy.vercel.app/assets/logo-02.png" alt="Service Buddy AI logo">
-        <div><h1>AI Marketing</h1><p>Service Buddy AI</p></div>
+        <img id="topLogoIcon" class="top-logo-icon" src="/assets/logo.png" alt="Service Buddy AI icon">
+        <div class="top-logo-word-wrap">
+          <img id="topLogoWord" class="top-logo-word" src="/assets/logo-02.png" alt="Service Buddy AI">
+          <p class="top-logo-sub">Text to Poster &bull; Poster to Video</p>
+        </div>
+        <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
         <button class="marketing-add" type="button" aria-label="More AI marketing options">+</button>
       </header>
       <div class="usage-counters">

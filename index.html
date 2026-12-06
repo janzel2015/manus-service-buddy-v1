@@ -704,7 +704,7 @@
         <div class="top-logo-word-wrap">
           <img id="topLogoWord" class="top-logo-word" src="/assets/logo-02.png" alt="Service Buddy AI">
           <p class="brand-text-logo">Service <span class="buddy">Buddy</span> AI</p>
-          <p class="top-logo-sub">Text to Poster • Poster to Video</p>
+          <p class="top-logo-sub">Text → Poster → Automatic Video</p>
         </div>
         <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -921,23 +921,201 @@
       }
     }
 
-    function showResult() {
+    function showResult(videoReady) {
       showLoading(false);
       if (promoPreview) promoPreview.hidden = false;
-      if (videoCard) videoCard.hidden = false;
       if (bottomActions) bottomActions.hidden = false;
+      if (videoCard) videoCard.hidden = !videoReady;
       if (statusEl) {
         statusEl.hidden = false;
-        statusEl.textContent = 'Poster & video ready — download or get captions below.';
+        statusEl.textContent = videoReady
+          ? 'Poster and promotional video are ready. Download either file below.'
+          : 'Poster generated successfully. Video rendering is currently unavailable.';
       }
-      if (postersLeftEl) {
-        var p = parseInt(postersLeftEl.textContent, 10);
-        if (!isNaN(p) && p > 0) postersLeftEl.textContent = String(p - 1);
+    }
+
+    function decrementCounter(el) {
+      if (!el) return;
+      var n = parseInt(el.textContent, 10);
+      if (!isNaN(n) && n > 0) el.textContent = String(n - 1);
+    }
+
+    function setLoadingMessage(message) {
+      if (loadingSub) loadingSub.textContent = message;
+    }
+
+    function setMarketingError(message) {
+      showLoading(false);
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = message;
+        statusEl.style.color = '#b45309';
       }
-      if (videosLeftEl) {
-        var v = parseInt(videosLeftEl.textContent, 10);
-        if (!isNaN(v) && v > 0) videosLeftEl.textContent = String(v - 1);
+    }
+
+    async function readApiError(response) {
+      var message = 'Request failed (HTTP ' + response.status + ').';
+      try {
+        var data = await response.json();
+        if (data && data.error) message = data.error;
+      } catch (_) {}
+      return message;
+    }
+
+    function loadImage(src) {
+      return new Promise(function (resolve, reject) {
+        var image = new Image();
+        image.onload = function () { resolve(image); };
+        image.onerror = function () { reject(new Error('Could not load generated poster image.')); };
+        image.src = src;
+      });
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      var words = String(text || '').split(/\s+/);
+      var lines = [];
+      var line = '';
+      words.forEach(function (word) {
+        var test = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(test).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    async function createBrandedPoster(backgroundDataUrl, adText, service) {
+      var image = await loadImage(backgroundDataUrl);
+      var canvas = document.createElement('canvas');
+      var width = image.naturalWidth || 1024;
+      var height = image.naturalHeight || 1536;
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0, width, height);
+
+      // Darken the lower area to keep merchant copy readable over any image.
+      var shade = ctx.createLinearGradient(0, height * 0.36, 0, height);
+      shade.addColorStop(0, 'rgba(5,12,24,0)');
+      shade.addColorStop(0.35, 'rgba(5,12,24,0.42)');
+      shade.addColorStop(1, 'rgba(5,12,24,0.88)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, width, height);
+
+      var pad = Math.round(width * 0.075);
+      var business = BUSINESS_NAME || 'Local Service Provider';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ff9a2e';
+      ctx.font = '800 ' + Math.round(width * 0.035) + 'px Arial, sans-serif';
+      ctx.fillText(String(service || 'Local service').toUpperCase(), pad, Math.round(height * 0.62));
+
+      var headlineSize = Math.round(width * 0.075);
+      ctx.font = '900 ' + headlineSize + 'px Arial, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      var lines = wrapCanvasText(ctx, adText, width - pad * 2).slice(0, 5);
+      var y = Math.round(height * 0.68);
+      var lineHeight = Math.round(headlineSize * 1.18);
+      lines.forEach(function (line) {
+        ctx.fillText(line, pad, y, width - pad * 2);
+        y += lineHeight;
+      });
+
+      var brandY = Math.min(height - pad - Math.round(width * 0.055), y + Math.round(height * 0.035));
+      ctx.font = '700 ' + Math.round(width * 0.038) + 'px Arial, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(business, pad, brandY, width - pad * 2);
+      ctx.font = '600 ' + Math.round(width * 0.027) + 'px Arial, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.88)';
+      ctx.fillText('MESSAGE US TODAY', pad, Math.min(height - pad, brandY + Math.round(width * 0.06)));
+
+      // JPEG keeps the image payload within the backend's 3 MB upload limit.
+      return canvas.toDataURL('image/jpeg', 0.84);
+    }
+
+    async function generatePosterAndVideo(adText) {
+      var service = getService();
+      var posterResponse = await fetch('/api/marketing/poster', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service: service, prompt: adText })
+      });
+      if (!posterResponse.ok) throw new Error(await readApiError(posterResponse));
+
+      var posterData = await posterResponse.json();
+      if (!posterData || !posterData.imageDataUrl) {
+        throw new Error('Poster API did not return imageDataUrl.');
       }
+
+      setLoadingMessage('Rendering your merchant name and advertising text…');
+      var finalPoster = await createBrandedPoster(posterData.imageDataUrl, adText, service);
+      var posterImage = document.getElementById('generatedPoster');
+      var fallback = document.getElementById('promoFallback');
+      if (posterImage) {
+        posterImage.src = finalPoster;
+        posterImage.hidden = false;
+      }
+      if (fallback) fallback.style.display = 'none';
+      var posterDownload = document.getElementById('posterDownload');
+      if (posterDownload) {
+        posterDownload.href = finalPoster;
+        posterDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.jpg';
+      }
+      decrementCounter(postersLeftEl);
+
+      // Automatically hand the completed, branded poster to the video API.
+      setLoadingMessage('Poster created. Sending it for automatic video rendering…');
+      var videoResponse = await fetch('/api/marketing/video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service: service,
+          prompt: adText,
+          imageDataUrl: finalPoster
+        })
+      });
+
+      if (!videoResponse.ok) {
+        var videoError = await readApiError(videoResponse);
+        showResult(false);
+        if (statusEl) statusEl.textContent = 'Poster is ready. Automatic video rendering failed: ' + videoError;
+        return;
+      }
+
+      var contentType = (videoResponse.headers.get('content-type') || '').toLowerCase();
+      if (contentType.indexOf('video/mp4') === -1) {
+        var unexpected = await readApiError(videoResponse);
+        showResult(false);
+        if (statusEl) statusEl.textContent = 'Poster is ready, but the video API did not return an MP4: ' + unexpected;
+        return;
+      }
+
+      var videoBlob = await videoResponse.blob();
+      if (!videoBlob.size) {
+        showResult(false);
+        if (statusEl) statusEl.textContent = 'Poster is ready, but the video API returned an empty file.';
+        return;
+      }
+
+      var videoUrl = URL.createObjectURL(videoBlob);
+      var videoEl = document.getElementById('generatedVideo');
+      if (videoEl) {
+        videoEl.src = videoUrl;
+        videoEl.hidden = false;
+      }
+      if (posterImage) posterImage.hidden = true;
+      var videoDownload = document.getElementById('videoDownload');
+      if (videoDownload) {
+        videoDownload.href = videoUrl;
+        videoDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-promo.mp4';
+      }
+      var thumb = document.getElementById('videoThumbImg');
+      if (thumb) thumb.src = finalPoster;
+      decrementCounter(videosLeftEl);
+      showResult(true);
     }
 
     function updateCharCount() {
@@ -1144,9 +1322,9 @@
     // Initial chips with current service name
     loadSuggestions(false);
 
-    // Generate flow with loading screen
+    // Real API flow: generate the poster, then automatically request an MP4.
     if (generateBtn) {
-      generateBtn.addEventListener('click', function () {
+      generateBtn.addEventListener('click', async function () {
         if (generating) return;
         var text = (promptTa && promptTa.value.trim()) || '';
         if (!text) {
@@ -1157,30 +1335,40 @@
           if (promptTa) promptTa.focus();
           return;
         }
+        if (postersLeftEl && Number(postersLeftEl.textContent) <= 0) {
+          setMarketingError('No poster credits remaining. Please contact the administrator.');
+          return;
+        }
+        if (videosLeftEl && Number(videosLeftEl.textContent) <= 0) {
+          setMarketingError('No video credits remaining. Please contact the administrator.');
+          return;
+        }
 
         setBusy(true);
         showLoading(true);
-        if (statusEl) statusEl.hidden = true;
-
-        var step = 0;
-        if (loadingSub) loadingSub.textContent = LOADING_MESSAGES[0];
-        var msgTimer = setInterval(function () {
-          step += 1;
-          if (step < LOADING_MESSAGES.length && loadingSub) {
-            loadingSub.textContent = LOADING_MESSAGES[step];
-          }
-        }, 700);
-
-        setTimeout(function () {
-          clearInterval(msgTimer);
-          var bodyLine = document.getElementById('posterBodyLine');
-          if (bodyLine && text) {
-            var short = text.length > 48 ? text.slice(0, 45) + '…' : text;
-            bodyLine.innerHTML = short.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-          }
-          showResult();
+        var oldVideo = document.getElementById('generatedVideo');
+        var oldPoster = document.getElementById('generatedPoster');
+        if (oldVideo) {
+          oldVideo.pause();
+          oldVideo.removeAttribute('src');
+          oldVideo.load();
+          oldVideo.hidden = true;
+        }
+        if (oldPoster) oldPoster.hidden = true;
+        var oldFallback = document.getElementById('promoFallback');
+        if (oldFallback) oldFallback.style.display = 'block';
+        if (statusEl) {
+          statusEl.hidden = true;
+          statusEl.style.color = '';
+        }
+        setLoadingMessage('Generating a real advertising image for ' + getService() + '…');
+        try {
+          await generatePosterAndVideo(text);
+        } catch (error) {
+          setMarketingError(error && error.message ? error.message : 'Poster generation failed. Please try again.');
+        } finally {
           setBusy(false);
-        }, 2600);
+        }
       });
     }
 

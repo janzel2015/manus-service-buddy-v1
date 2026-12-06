@@ -18,6 +18,12 @@
     .top-logo-word.is-hidden { display: none; }
     .top-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
     .top-logo-icon.is-hidden { display: none; }
+    .brand-logo-new { width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
+    .drawer-brand-new { display: flex; align-items: center; gap: 10px; }
+    .drawer-brand-new .drawer-logo-icon { width: 56px; height: 56px; object-fit: contain; flex: 0 0 auto; }
+    .drawer-brand-new .drawer-logo-word { height: 30px; max-width: 150px; object-fit: contain; display: block; }
+    .drawer-brand-new .drawer-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
+    .drawer-logo-icon.is-hidden, .drawer-logo-word.is-hidden { display: none; }
   </style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>
@@ -27,7 +33,7 @@
     <main class="dashboard">
       <section class="welcome-card" aria-label="Merchant profile">
         <div class="welcome-top">
-          <img class="brand-logo" src="/assets/kap-logo.jpg" alt="Kap Carpentry KC logo">
+          <img id="homeLogoIcon" class="brand-logo brand-logo-new" src="/assets/logo.png" alt="Service Buddy AI icon">
           <div class="welcome-copy"><p>Welcome back,</p><h1>Kap Carpentry!</h1></div>
           <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
         </div>
@@ -56,6 +62,7 @@
         <img id="topLogoIcon" class="top-logo-icon" src="/assets/logo.png" alt="Service Buddy AI icon">
         <div class="top-logo-word-wrap">
           <img id="topLogoWord" class="top-logo-word" src="/assets/logo-02.png" alt="Service Buddy AI">
+          <p class="top-logo-sub">Text to Poster &bull; Poster to Video</p>
         </div>
         <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
         <button class="marketing-add" type="button" aria-label="More AI marketing options">+</button>
@@ -91,10 +98,12 @@
     <div class="drawer-backdrop" hidden></div>
     <aside class="menu-drawer" id="menuDrawer" aria-label="Main menu" aria-hidden="true" inert>
       <button class="drawer-close" type="button" aria-label="Close menu">×</button>
-      <div class="drawer-brand" aria-label="Service Buddy AI">
-        <span class="drawer-house" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M7 28 32 7l25 21M15 24v32h34V24M25 37l6 6 11-12"/></svg></span>
-        <h2>Service<br>Buddy AI</h2>
-        <p>Find. Book. Grow.</p>
+      <div class="drawer-brand drawer-brand-new" aria-label="Service Buddy AI">
+        <img id="drawerLogoIcon" class="drawer-logo-icon" src="/assets/logo.png" alt="Service Buddy AI icon">
+        <div>
+          <img id="drawerLogoWord" class="drawer-logo-word" src="/assets/logo-02.png" alt="Service Buddy AI">
+          <p class="drawer-logo-sub">Find. Book. Grow.</p>
+        </div>
       </div>
       <nav class="drawer-links" aria-label="More options">
         <button type="button" class="drawer-link selected" data-drawer-item="Home"><span>🏠</span>Home</button>

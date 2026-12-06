@@ -808,7 +808,7 @@
           </div>
           <div style="flex:1 1 auto;min-width:0">
             <p class="mk-video-ready">Your promotional video is ready!</p>
-        <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.webm" href="#">⬇ Download Video</a>
+            <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.mp4" href="#">⬇ Download Video</a>
           </div>
         </div>
       </section>
@@ -998,74 +998,47 @@
       var ctx = canvas.getContext('2d');
       ctx.drawImage(image, 0, 0, width, height);
 
-      // Darken the lower area and add a translucent panel so the result reads
-      // as a finished advertisement even when the source image is busy.
-      var shade = ctx.createLinearGradient(0, height * 0.28, 0, height);
+      // Darken the lower area to keep merchant copy readable over any image.
+      var shade = ctx.createLinearGradient(0, height * 0.36, 0, height);
       shade.addColorStop(0, 'rgba(5,12,24,0)');
-      shade.addColorStop(0.32, 'rgba(5,12,24,0.28)');
-      shade.addColorStop(1, 'rgba(5,12,24,0.92)');
+      shade.addColorStop(0.35, 'rgba(5,12,24,0.42)');
+      shade.addColorStop(1, 'rgba(5,12,24,0.88)');
       ctx.fillStyle = shade;
       ctx.fillRect(0, 0, width, height);
 
       var pad = Math.round(width * 0.075);
       var business = BUSINESS_NAME || 'Local Service Provider';
-      var panelTop = Math.round(height * 0.57);
-      var panelBottom = height - Math.round(height * 0.055);
-      var panelRadius = Math.round(width * 0.045);
-      ctx.fillStyle = 'rgba(4,18,30,.76)';
-      ctx.beginPath();
-      ctx.roundRect(pad * 0.55, panelTop, width - pad * 1.1, panelBottom - panelTop, panelRadius);
-      ctx.fill();
-
-      // Brand lockup and service badge.
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#ff9a2e';
-      ctx.font = '900 ' + Math.round(width * 0.034) + 'px Arial, sans-serif';
-      ctx.fillText(String(business).toUpperCase(), pad, Math.round(height * 0.045));
-      ctx.fillStyle = 'rgba(255,255,255,.86)';
-      ctx.font = '600 ' + Math.round(width * 0.022) + 'px Arial, sans-serif';
-      ctx.fillText('LOCAL • TRUSTED • PROFESSIONAL', pad, Math.round(height * 0.09));
+      ctx.font = '800 ' + Math.round(width * 0.035) + 'px Arial, sans-serif';
+      ctx.fillText(String(service || 'Local service').toUpperCase(), pad, Math.round(height * 0.62));
 
-      var serviceLabel = String(service || 'Local service').toUpperCase();
-      var badgeY = panelTop + Math.round(height * 0.035);
-      var badgeW = Math.min(width - pad * 2, ctx.measureText(serviceLabel).width + pad * 0.9);
-      ctx.fillStyle = '#ff8a00';
-      ctx.beginPath();
-      ctx.roundRect(pad, badgeY, badgeW, Math.round(height * 0.047), Math.round(height * 0.023));
-      ctx.fill();
-      ctx.fillStyle = '#13202b';
-      ctx.font = '900 ' + Math.round(width * 0.025) + 'px Arial, sans-serif';
-      ctx.fillText(serviceLabel, pad + Math.round(width * 0.025), badgeY + Math.round(height * 0.011));
-
-      var headlineSize = Math.round(width * 0.065);
+      var headlineSize = Math.round(width * 0.075);
       ctx.font = '900 ' + headlineSize + 'px Arial, sans-serif';
       ctx.fillStyle = '#ffffff';
-      var lines = wrapCanvasText(ctx, adText, width - pad * 2.4).slice(0, 4);
-      var y = badgeY + Math.round(height * 0.07);
-      var lineHeight = Math.round(headlineSize * 1.14);
+      var lines = wrapCanvasText(ctx, adText, width - pad * 2).slice(0, 5);
+      var y = Math.round(height * 0.68);
+      var lineHeight = Math.round(headlineSize * 1.18);
       lines.forEach(function (line) {
-        ctx.fillText(line, pad, y, width - pad * 2.4);
+        ctx.fillText(line, pad, y, width - pad * 2);
         y += lineHeight;
       });
 
-      var ctaY = Math.min(panelBottom - Math.round(height * 0.055), y + Math.round(height * 0.025));
-      var ctaW = Math.round(width * 0.42);
-      var ctaH = Math.round(height * 0.052);
-      ctx.fillStyle = '#0fb5a6';
-      ctx.beginPath();
-      ctx.roundRect(pad, ctaY, ctaW, ctaH, Math.round(ctaH / 2));
-      ctx.fill();
+      var brandY = Math.min(height - pad - Math.round(width * 0.055), y + Math.round(height * 0.035));
+      ctx.font = '700 ' + Math.round(width * 0.038) + 'px Arial, sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 ' + Math.round(width * 0.027) + 'px Arial, sans-serif';
-      ctx.fillText('MESSAGE US TODAY  →', pad + Math.round(width * 0.025), ctaY + Math.round(height * 0.012));
+      ctx.fillText(business, pad, brandY, width - pad * 2);
+      ctx.font = '600 ' + Math.round(width * 0.027) + 'px Arial, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.88)';
+      ctx.fillText('MESSAGE US TODAY', pad, Math.min(height - pad, brandY + Math.round(width * 0.06)));
 
       // JPEG keeps the image payload within the backend's 3 MB upload limit.
       return canvas.toDataURL('image/jpeg', 0.84);
     }
 
-    // Creates a short poster-animation locally as WebM.
-    // This avoids cross-origin FFmpeg workers when the server provider is unavailable.
-    async function createAnimatedVideo(posterDataUrl) {
+    // Creates a short poster-animation locally, then converts it to H.264 MP4.
+    // This is the fallback when the server video provider is unavailable.
+    async function createAnimatedMp4(posterDataUrl) {
       if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
         throw new Error('This browser cannot record canvas video. Please use an updated Chrome browser.');
       }
@@ -1122,7 +1095,29 @@
       var webmBlob = new Blob(chunks, { type: 'video/webm' });
       if (!webmBlob.size) throw new Error('The browser produced an empty video recording.');
 
-      return webmBlob;
+      setLoadingMessage('Converting your animation to MP4… keep this page open.');
+      // FFmpeg.wasm runs on the device; the core is downloaded from its public CDN.
+      var ffmpegModule = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+      var utilModule = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
+      var FFmpeg = ffmpegModule.FFmpeg;
+      var fetchFile = utilModule.fetchFile;
+      var ffmpeg = new FFmpeg();
+      await ffmpeg.load({
+        coreURL: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
+        wasmURL: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
+      });
+      await ffmpeg.writeFile('poster-animation.webm', await fetchFile(webmBlob));
+      await ffmpeg.exec([
+        '-i', 'poster-animation.webm',
+        '-an', '-c:v', 'libx264', '-preset', 'ultrafast',
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+        '-r', '24', 'service-buddy-promo.mp4'
+      ]);
+      var mp4Data = await ffmpeg.readFile('service-buddy-promo.mp4');
+      if (ffmpeg.terminate) ffmpeg.terminate();
+      var mp4Blob = new Blob([mp4Data], { type: 'video/mp4' });
+      if (!mp4Blob.size) throw new Error('MP4 conversion returned an empty file.');
+      return mp4Blob;
     }
 
     async function generatePosterAndVideo(adText) {
@@ -1170,7 +1165,7 @@
         if (!videoBlob.size) throw new Error('Hugging Face returned an empty video.');
       } catch (serverVideoError) {
         console.warn('Server video rendering unavailable; using browser fallback.', serverVideoError);
-        videoBlob = await createAnimatedVideo(finalPoster);
+        videoBlob = await createAnimatedMp4(finalPoster);
       }
 
       var videoUrl = URL.createObjectURL(videoBlob);
@@ -1183,7 +1178,7 @@
       var videoDownload = document.getElementById('videoDownload');
       if (videoDownload) {
         videoDownload.href = videoUrl;
-        videoDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-promo.webm';
+        videoDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-promo.mp4';
       }
       var thumb = document.getElementById('videoThumbImg');
       if (thumb) thumb.src = finalPoster;
@@ -1395,7 +1390,7 @@
     // Initial chips with current service name
     loadSuggestions(false);
 
-    // Real API flow: generate the poster, then automatically request a video.
+    // Real API flow: generate the poster, then automatically request an MP4.
     if (generateBtn) {
       generateBtn.addEventListener('click', async function () {
         if (generating) return;

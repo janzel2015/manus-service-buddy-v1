@@ -998,39 +998,66 @@
       var ctx = canvas.getContext('2d');
       ctx.drawImage(image, 0, 0, width, height);
 
-      // Darken the lower area to keep merchant copy readable over any image.
-      var shade = ctx.createLinearGradient(0, height * 0.36, 0, height);
+      // Darken the lower area and add a translucent panel so the result reads
+      // as a finished advertisement even when the source image is busy.
+      var shade = ctx.createLinearGradient(0, height * 0.28, 0, height);
       shade.addColorStop(0, 'rgba(5,12,24,0)');
-      shade.addColorStop(0.35, 'rgba(5,12,24,0.42)');
-      shade.addColorStop(1, 'rgba(5,12,24,0.88)');
+      shade.addColorStop(0.32, 'rgba(5,12,24,0.28)');
+      shade.addColorStop(1, 'rgba(5,12,24,0.92)');
       ctx.fillStyle = shade;
       ctx.fillRect(0, 0, width, height);
 
       var pad = Math.round(width * 0.075);
       var business = BUSINESS_NAME || 'Local Service Provider';
+      var panelTop = Math.round(height * 0.57);
+      var panelBottom = height - Math.round(height * 0.055);
+      var panelRadius = Math.round(width * 0.045);
+      ctx.fillStyle = 'rgba(4,18,30,.76)';
+      ctx.beginPath();
+      ctx.roundRect(pad * 0.55, panelTop, width - pad * 1.1, panelBottom - panelTop, panelRadius);
+      ctx.fill();
+
+      // Brand lockup and service badge.
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#ff9a2e';
-      ctx.font = '800 ' + Math.round(width * 0.035) + 'px Arial, sans-serif';
-      ctx.fillText(String(service || 'Local service').toUpperCase(), pad, Math.round(height * 0.62));
+      ctx.font = '900 ' + Math.round(width * 0.034) + 'px Arial, sans-serif';
+      ctx.fillText(String(business).toUpperCase(), pad, Math.round(height * 0.045));
+      ctx.fillStyle = 'rgba(255,255,255,.86)';
+      ctx.font = '600 ' + Math.round(width * 0.022) + 'px Arial, sans-serif';
+      ctx.fillText('LOCAL • TRUSTED • PROFESSIONAL', pad, Math.round(height * 0.09));
 
-      var headlineSize = Math.round(width * 0.075);
+      var serviceLabel = String(service || 'Local service').toUpperCase();
+      var badgeY = panelTop + Math.round(height * 0.035);
+      var badgeW = Math.min(width - pad * 2, ctx.measureText(serviceLabel).width + pad * 0.9);
+      ctx.fillStyle = '#ff8a00';
+      ctx.beginPath();
+      ctx.roundRect(pad, badgeY, badgeW, Math.round(height * 0.047), Math.round(height * 0.023));
+      ctx.fill();
+      ctx.fillStyle = '#13202b';
+      ctx.font = '900 ' + Math.round(width * 0.025) + 'px Arial, sans-serif';
+      ctx.fillText(serviceLabel, pad + Math.round(width * 0.025), badgeY + Math.round(height * 0.011));
+
+      var headlineSize = Math.round(width * 0.065);
       ctx.font = '900 ' + headlineSize + 'px Arial, sans-serif';
       ctx.fillStyle = '#ffffff';
-      var lines = wrapCanvasText(ctx, adText, width - pad * 2).slice(0, 5);
-      var y = Math.round(height * 0.68);
-      var lineHeight = Math.round(headlineSize * 1.18);
+      var lines = wrapCanvasText(ctx, adText, width - pad * 2.4).slice(0, 4);
+      var y = badgeY + Math.round(height * 0.07);
+      var lineHeight = Math.round(headlineSize * 1.14);
       lines.forEach(function (line) {
-        ctx.fillText(line, pad, y, width - pad * 2);
+        ctx.fillText(line, pad, y, width - pad * 2.4);
         y += lineHeight;
       });
 
-      var brandY = Math.min(height - pad - Math.round(width * 0.055), y + Math.round(height * 0.035));
-      ctx.font = '700 ' + Math.round(width * 0.038) + 'px Arial, sans-serif';
+      var ctaY = Math.min(panelBottom - Math.round(height * 0.055), y + Math.round(height * 0.025));
+      var ctaW = Math.round(width * 0.42);
+      var ctaH = Math.round(height * 0.052);
+      ctx.fillStyle = '#0fb5a6';
+      ctx.beginPath();
+      ctx.roundRect(pad, ctaY, ctaW, ctaH, Math.round(ctaH / 2));
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(business, pad, brandY, width - pad * 2);
-      ctx.font = '600 ' + Math.round(width * 0.027) + 'px Arial, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,.88)';
-      ctx.fillText('MESSAGE US TODAY', pad, Math.min(height - pad, brandY + Math.round(width * 0.06)));
+      ctx.font = '900 ' + Math.round(width * 0.027) + 'px Arial, sans-serif';
+      ctx.fillText('MESSAGE US TODAY  →', pad + Math.round(width * 0.025), ctaY + Math.round(height * 0.012));
 
       // JPEG keeps the image payload within the backend's 3 MB upload limit.
       return canvas.toDataURL('image/jpeg', 0.84);

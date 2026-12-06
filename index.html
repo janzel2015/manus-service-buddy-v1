@@ -1037,7 +1037,7 @@
     }
 
     // Creates a short poster-animation locally, then converts it to H.264 MP4.
-    // No video API or paid AI video provider is used.
+    // This is the fallback when the server video provider is unavailable.
     async function createAnimatedMp4(posterDataUrl) {
       if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
         throw new Error('This browser cannot record canvas video. Please use an updated Chrome browser.');
@@ -1150,17 +1150,23 @@
       }
       decrementCounter(postersLeftEl);
 
-      // Render the poster on the server through Hugging Face so the result is
-      // consistent on mobile browsers and does not depend on FFmpeg.wasm/CDN.
-      setLoadingMessage('Animating your poster with Hugging Face…');
-      var videoResponse = await fetch('/api/marketing/video', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ service: service, prompt: adText, imageDataUrl: finalPoster })
-      });
-      if (!videoResponse.ok) throw new Error(await readApiError(videoResponse));
-      var videoBlob = await videoResponse.blob();
-      if (!videoBlob.size) throw new Error('Hugging Face returned an empty video.');
+      // Prefer the server renderer, but keep video creation working when
+      // Hugging Face Inference Providers has no credits or is unavailable.
+      var videoBlob;
+      try {
+        setLoadingMessage('Animating your poster with Hugging Face…');
+        var videoResponse = await fetch('/api/marketing/video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: service, prompt: adText, imageDataUrl: finalPoster })
+        });
+        if (!videoResponse.ok) throw new Error(await readApiError(videoResponse));
+        videoBlob = await videoResponse.blob();
+        if (!videoBlob.size) throw new Error('Hugging Face returned an empty video.');
+      } catch (serverVideoError) {
+        console.warn('Server video rendering unavailable; using browser fallback.', serverVideoError);
+        videoBlob = await createAnimatedMp4(finalPoster);
+      }
 
       var videoUrl = URL.createObjectURL(videoBlob);
       var videoEl = document.getElementById('generatedVideo');

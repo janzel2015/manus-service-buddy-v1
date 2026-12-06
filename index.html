@@ -657,6 +657,22 @@
     }
     .mk-generate.is-busy .spark { animation: mk-pulse 1s ease-in-out infinite; }
 
+    /* Supabase merchant directory */
+    .directory-section{margin:18px 0 24px;padding:16px;background:#fff;border:1px solid #eee7df;border-radius:18px}
+    .directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .directory-heading h2{margin:0;font-size:18px}
+    .directory-status{color:#687386;font-size:13px;margin:8px 0}
+    .directory-list{display:grid;gap:10px}
+    .directory-card{border:1px solid #eceff3;border-radius:14px;padding:13px;background:#fff}
+    .directory-card h3{margin:0 0 5px;font-size:15px;color:#202b3b}
+    .directory-card p{margin:4px 0;color:#657084;font-size:13px;line-height:1.45}
+    .directory-meta,.directory-actions{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+    .directory-chip{background:#eef6f4;color:#187b68;border-radius:20px;padding:4px 8px;font-size:11px}
+    .directory-actions a{display:inline-block;padding:8px 12px;border-radius:9px;background:#087f70;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+    .directory-actions a.secondary,.directory-clear{background:#edf2f5;color:#334155}
+    .directory-clear{border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:12px}
+    .category-card.selected{outline:3px solid #087f70;outline-offset:2px}
+
     /* Shared brand / drawer logo helpers (kept from original) */
     .brand-logo-new { width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
     .drawer-brand-new { display: flex; align-items: center; gap: 10px; }
@@ -686,6 +702,12 @@
           <div class="category-track" id="categoryTrack"></div>
         </div>
         <div class="pagination" id="pagination" aria-label="Category pages"></div>
+      </section>
+
+      <section class="directory-section" id="merchantDirectory" aria-live="polite" hidden>
+        <div class="directory-heading"><h2 id="directoryTitle">Local service providers</h2><button class="directory-clear" id="clearCategoryFilter" type="button">Clear filter</button></div>
+        <p class="directory-status" id="directoryStatus">Choose a category to find local providers.</p>
+        <div class="directory-list" id="directoryList"></div>
       </section>
 
       <section class="bookings-section" aria-labelledby="bookings-title">

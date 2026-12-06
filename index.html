@@ -1036,6 +1036,90 @@
       return canvas.toDataURL('image/jpeg', 0.84);
     }
 
+    // Creates a short poster-animation locally, then converts it to H.264 MP4.
+    // No video API or paid AI video provider is used.
+    async function createAnimatedMp4(posterDataUrl) {
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+        throw new Error('This browser cannot record canvas video. Please use an updated Chrome browser.');
+      }
+      setLoadingMessage('Animating your poster…');
+      var image = await loadImage(posterDataUrl);
+      var maxW = 720, maxH = 1280;
+      var scale = Math.min(1, maxW / image.naturalWidth, maxH / image.naturalHeight);
+      var width = Math.max(2, Math.round(image.naturalWidth * scale / 2) * 2);
+      var height = Math.max(2, Math.round(image.naturalHeight * scale / 2) * 2);
+      var canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) throw new Error('Could not initialize the video canvas.');
+
+      var stream = canvas.captureStream(24);
+      var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm;codecs=vp8';
+      var recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+      var chunks = [];
+      recorder.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
+      var stopped = new Promise(function (resolve, reject) {
+        recorder.onstop = resolve;
+        recorder.onerror = function () { reject(new Error('Browser video recording failed.')); };
+      });
+      var duration = 8000;
+      var startedAt = 0;
+      function drawFrame(now) {
+        if (!startedAt) startedAt = now;
+        var progress = Math.min(1, (now - startedAt) / duration);
+        var zoom = 1 + 0.10 * progress;
+        var drawW = width * zoom;
+        var drawH = height * zoom;
+        var x = (width - drawW) / 2;
+        var y = (height - drawH) / 2;
+        ctx.fillStyle = '#101827';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, x, y, drawW, drawH);
+        // Gentle horizontal drift and a subtle end fade for a polished promo clip.
+        var drift = Math.sin(progress * Math.PI * 2) * width * 0.012;
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(4,12,25,' + (0.02 + progress * 0.08) + ')';
+        ctx.fillRect(drift, 0, width, height);
+        ctx.restore();
+        if (progress < 1) requestAnimationFrame(drawFrame);
+        else recorder.stop();
+      }
+      recorder.start(250);
+      requestAnimationFrame(drawFrame);
+      await stopped;
+      stream.getTracks().forEach(function (track) { track.stop(); });
+      var webmBlob = new Blob(chunks, { type: 'video/webm' });
+      if (!webmBlob.size) throw new Error('The browser produced an empty video recording.');
+
+      setLoadingMessage('Converting your animation to MP4… keep this page open.');
+      // FFmpeg.wasm runs on the device; the core is downloaded from its public CDN.
+      var ffmpegModule = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+      var utilModule = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
+      var FFmpeg = ffmpegModule.FFmpeg;
+      var fetchFile = utilModule.fetchFile;
+      var ffmpeg = new FFmpeg();
+      await ffmpeg.load({
+        coreURL: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
+        wasmURL: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
+      });
+      await ffmpeg.writeFile('poster-animation.webm', await fetchFile(webmBlob));
+      await ffmpeg.exec([
+        '-i', 'poster-animation.webm',
+        '-an', '-c:v', 'libx264', '-preset', 'ultrafast',
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+        '-r', '24', 'service-buddy-promo.mp4'
+      ]);
+      var mp4Data = await ffmpeg.readFile('service-buddy-promo.mp4');
+      if (ffmpeg.terminate) ffmpeg.terminate();
+      var mp4Blob = new Blob([mp4Data], { type: 'video/mp4' });
+      if (!mp4Blob.size) throw new Error('MP4 conversion returned an empty file.');
+      return mp4Blob;
+    }
+
     async function generatePosterAndVideo(adText) {
       var service = getService();
       var posterResponse = await fetch('/api/marketing/poster', {
@@ -1066,37 +1150,13 @@
       }
       decrementCounter(postersLeftEl);
 
-      // Automatically hand the completed, branded poster to the video API.
-      setLoadingMessage('Poster created. Sending it for automatic video rendering…');
-      var videoResponse = await fetch('/api/marketing/video', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          service: service,
-          prompt: adText,
-          imageDataUrl: finalPoster
-        })
-      });
-
-      if (!videoResponse.ok) {
-        var videoError = await readApiError(videoResponse);
+      // Render an animated MP4 locally in the browser; no video API call is made.
+      var videoBlob;
+      try {
+        videoBlob = await createAnimatedMp4(finalPoster);
+      } catch (error) {
         showResult(false);
-        if (statusEl) statusEl.textContent = 'Poster is ready. Automatic video rendering failed: ' + videoError;
-        return;
-      }
-
-      var contentType = (videoResponse.headers.get('content-type') || '').toLowerCase();
-      if (contentType.indexOf('video/mp4') === -1) {
-        var unexpected = await readApiError(videoResponse);
-        showResult(false);
-        if (statusEl) statusEl.textContent = 'Poster is ready, but the video API did not return an MP4: ' + unexpected;
-        return;
-      }
-
-      var videoBlob = await videoResponse.blob();
-      if (!videoBlob.size) {
-        showResult(false);
-        if (statusEl) statusEl.textContent = 'Poster is ready, but the video API returned an empty file.';
+        if (statusEl) statusEl.textContent = 'Poster is ready, but MP4 export failed: ' + (error && error.message ? error.message : 'Please retry in Chrome.');
         return;
       }
 

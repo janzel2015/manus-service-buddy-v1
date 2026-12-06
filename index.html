@@ -481,6 +481,128 @@
       font-weight: 600;
     }
 
+    /* ===== Prompt suggestions ===== */
+    .mk-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 14px 14px;
+    }
+    .mk-suggestions[hidden] { display: none; }
+    .mk-chip {
+      border: 1.5px solid #d0d5e0;
+      background: #f7f8fc;
+      color: #1a1a2e;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: background .15s, border-color .15s;
+    }
+    .mk-chip:hover, .mk-chip:focus {
+      background: #e8f7f5;
+      border-color: #0a9a94;
+      outline: none;
+    }
+    .mk-suggestions-label {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      margin: 0 0 2px;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    /* ===== Loading overlay on poster area ===== */
+    .mk-loading {
+      display: none;
+      margin: 0 14px 16px;
+      border-radius: 16px;
+      min-height: 180px;
+      background: linear-gradient(145deg, #0d4a52 0%, #0a6b75 50%, #0d5a63 100%);
+      position: relative;
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      color: #fff;
+      text-align: center;
+      padding: 28px 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.15);
+    }
+    .mk-loading.is-active { display: flex; }
+    .mk-loading::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 0deg, transparent, rgba(255,255,255,.12), transparent 40%);
+      animation: mk-spin-slow 4s linear infinite;
+    }
+    .mk-spinner {
+      width: 52px;
+      height: 52px;
+      border: 3.5px solid rgba(255,255,255,.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: mk-spin .8s linear infinite;
+      position: relative;
+      z-index: 1;
+    }
+    .mk-loading-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .mk-loading-sub {
+      font-size: 13px;
+      opacity: .85;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+      max-width: 240px;
+      line-height: 1.4;
+    }
+    .mk-loading-steps {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      position: relative;
+      z-index: 1;
+    }
+    .mk-loading-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.35);
+      animation: mk-pulse 1.2s ease-in-out infinite;
+    }
+    .mk-loading-dot:nth-child(2) { animation-delay: .2s; }
+    .mk-loading-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes mk-spin { to { transform: rotate(360deg); } }
+    @keyframes mk-spin-slow { to { transform: rotate(360deg); } }
+    @keyframes mk-pulse {
+      0%, 100% { opacity: .35; transform: scale(.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Hide poster / video while loading */
+    .promo-preview.is-loading,
+    .mk-video-card.is-loading,
+    .mk-bottom-actions.is-loading { display: none; }
+
+    .mk-generate:disabled {
+      opacity: .7;
+      cursor: wait;
+      pointer-events: none;
+    }
+    .mk-generate.is-busy .spark { animation: mk-pulse 1s ease-in-out infinite; }
+
     /* Shared brand / drawer logo helpers (kept from original) */
     .brand-logo-new { width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
     .drawer-brand-new { display: flex; align-items: center; gap: 10px; }
@@ -564,19 +686,39 @@
 
       <div class="mk-step"><span class="mk-num">2</span><h3>Write your ad</h3></div>
       <div class="mk-textarea-wrap">
-        <textarea class="mk-textarea" id="posterPrompt" maxlength="200" rows="3">Custom cabinets and home repairs. Message us for a free estimate.</textarea>
+        <textarea class="mk-textarea" id="posterPrompt" maxlength="200" rows="3" placeholder="Describe your offer…">Custom cabinets and home repairs. Message us for a free estimate.</textarea>
         <span class="mk-char" id="posterCharCount">64/200</span>
       </div>
 
-      <button class="mk-generate create-poster" type="button">
-        <span class="spark" aria-hidden="true">✨</span> Generate my ad →
+      <!-- Quick prompt suggestions -->
+      <div class="mk-suggestions" id="promptSuggestions" aria-label="Suggested ad prompts">
+        <span class="mk-suggestions-label">Try a suggestion</span>
+        <button type="button" class="mk-chip" data-prompt="Custom cabinets &amp; home repairs. Free estimates — message us today!">Custom cabinets · free estimate</button>
+        <button type="button" class="mk-chip" data-prompt="Kitchen remodel specialists. Quality woodwork, on time. Book a free consult.">Kitchen remodel specialists</button>
+        <button type="button" class="mk-chip" data-prompt="Built-in wardrobes &amp; storage solutions. Transform your space this week.">Built-in wardrobes &amp; storage</button>
+        <button type="button" class="mk-chip" data-prompt="Deck &amp; outdoor carpentry. Summer-ready builds. Call for a quote.">Deck &amp; outdoor carpentry</button>
+      </div>
+
+      <button class="mk-generate create-poster" id="generateBtn" type="button">
+        <span class="spark" aria-hidden="true">✨</span> <span class="mk-generate-label">Generate my ad →</span>
       </button>
 
-      <article class="promo-preview" aria-label="Promotional poster preview">
-        <!-- When a poster is generated, set src on #generatedPoster and remove hidden -->
+      <!-- Loading screen (shown while generating) -->
+      <div class="mk-loading" id="posterLoading" role="status" aria-live="polite" aria-busy="true" hidden>
+        <div class="mk-spinner" aria-hidden="true"></div>
+        <p class="mk-loading-title">Creating your poster…</p>
+        <p class="mk-loading-sub" id="loadingSub">Designing layout, colors &amp; copy for Kap Carpentry</p>
+        <div class="mk-loading-steps" aria-hidden="true">
+          <span class="mk-loading-dot"></span>
+          <span class="mk-loading-dot"></span>
+          <span class="mk-loading-dot"></span>
+        </div>
+      </div>
+
+      <article class="promo-preview" id="promoPreview" aria-label="Promotional poster preview" hidden>
         <img class="generated-poster" id="generatedPoster" alt="AI-generated promotional poster" hidden>
         <video class="generated-video" id="generatedVideo" controls playsinline hidden></video>
-        <!-- Placeholder / fallback design that matches the screenshot look -->
+        <!-- Designed poster matching the reference UI -->
         <div class="promo-copy" id="promoFallback" style="display:block;padding:0;min-height:170px;position:relative;overflow:hidden;border-radius:16px;">
           <div style="position:absolute;inset:0;background:linear-gradient(105deg,#0d3a4a 0%,#1a5a6a 40%,transparent 70%),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect fill=%22%231a3a4a%22 width=%22400%22 height=%22200%22/%3E%3C/svg%3E') center/cover;display:flex;flex-direction:column;justify-content:center;padding:18px 16px;">
             <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:.04em;text-transform:uppercase;opacity:.9;">MAKE YOUR</div>
@@ -584,7 +726,7 @@
               <span style="color:#ff8a00;">HOME</span>
             </div>
             <div style="font-size:22px;font-weight:900;color:#0a9a94;line-height:1.05;margin-bottom:8px;">WORK BETTER</div>
-            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:10px;">Custom Cabinets<br>&amp; Home Repairs</div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:10px;" id="posterBodyLine">Custom Cabinets<br>&amp; Home Repairs</div>
             <div style="display:inline-flex;align-items:center;gap:6px;background:#0a8a86;color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;width:fit-content;">
               <span>📞</span> Message Us Today!
             </div>
@@ -594,7 +736,7 @@
         <span class="promo-glitter" aria-hidden="true">✨<br>✦</span>
       </article>
 
-      <section class="mk-video-card" aria-label="Poster to video">
+      <section class="mk-video-card" id="videoCard" aria-label="Poster to video" hidden>
         <div class="mk-video-head">
           <span class="mk-check">✓</span>
           <strong>Poster → Video</strong>
@@ -615,9 +757,9 @@
 
       <p class="marketing-status" id="marketingStatus" role="status" aria-live="polite" hidden></p>
 
-      <div class="mk-bottom-actions">
+      <div class="mk-bottom-actions" id="bottomActions" hidden>
         <a class="mk-download-poster" id="posterDownload" download="kap-marketing-poster.webp" href="#">⬇ Download Poster</a>
-        <button class="caption-button mk-caption-btn" type="button">📋 Get Caption &amp; Hashtags</button>
+        <button class="caption-button mk-caption-btn" type="button" id="captionBtn">📋 Get Caption &amp; Hashtags</button>
       </div>
       <output class="caption-output" id="captionOutput" hidden></output>
       <button type="button" class="create-video" hidden disabled>Create video</button>
@@ -656,5 +798,156 @@
     <div class="system-nav" aria-hidden="true"><span class="sys-menu">☰</span><span class="sys-home"></span><span class="sys-back"></span></div>
     <div class="toast" role="status" aria-live="polite"></div>
   </div>
+
+  <script>
+  (function () {
+    var generateBtn = document.getElementById('generateBtn');
+    var loadingEl = document.getElementById('posterLoading');
+    var loadingSub = document.getElementById('loadingSub');
+    var promoPreview = document.getElementById('promoPreview');
+    var videoCard = document.getElementById('videoCard');
+    var bottomActions = document.getElementById('bottomActions');
+    var promptTa = document.getElementById('posterPrompt');
+    var charCount = document.getElementById('posterCharCount');
+    var postersLeftEl = document.getElementById('postersLeft');
+    var videosLeftEl = document.getElementById('videosLeft');
+    var statusEl = document.getElementById('marketingStatus');
+    var captionBtn = document.getElementById('captionBtn');
+    var captionOut = document.getElementById('captionOutput');
+    var suggestions = document.getElementById('promptSuggestions');
+    var labelEl = generateBtn && generateBtn.querySelector('.mk-generate-label');
+    var generating = false;
+
+    var LOADING_MESSAGES = [
+      'Designing layout, colors & copy for Kap Carpentry',
+      'Picking the best headline for your service…',
+      'Adding your brand logo & call-to-action…',
+      'Almost done — polishing the final poster…'
+    ];
+
+    function setBusy(on) {
+      generating = on;
+      if (!generateBtn) return;
+      generateBtn.disabled = on;
+      generateBtn.classList.toggle('is-busy', on);
+      if (labelEl) labelEl.textContent = on ? 'Generating…' : 'Generate my ad →';
+    }
+
+    function showLoading(show) {
+      if (!loadingEl) return;
+      if (show) {
+        loadingEl.hidden = false;
+        loadingEl.classList.add('is-active');
+        loadingEl.setAttribute('aria-busy', 'true');
+        if (promoPreview) promoPreview.hidden = true;
+        if (videoCard) videoCard.hidden = true;
+        if (bottomActions) bottomActions.hidden = true;
+        if (captionOut) captionOut.hidden = true;
+      } else {
+        loadingEl.classList.remove('is-active');
+        loadingEl.hidden = true;
+        loadingEl.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    function showResult() {
+      showLoading(false);
+      if (promoPreview) promoPreview.hidden = false;
+      if (videoCard) videoCard.hidden = false;
+      if (bottomActions) bottomActions.hidden = false;
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = 'Poster & video ready — download or get captions below.';
+      }
+      // Decrement credits (demo)
+      if (postersLeftEl) {
+        var p = parseInt(postersLeftEl.textContent, 10);
+        if (!isNaN(p) && p > 0) postersLeftEl.textContent = String(p - 1);
+      }
+      if (videosLeftEl) {
+        var v = parseInt(videosLeftEl.textContent, 10);
+        if (!isNaN(v) && v > 0) videosLeftEl.textContent = String(v - 1);
+      }
+    }
+
+    function updateCharCount() {
+      if (!promptTa || !charCount) return;
+      var max = promptTa.maxLength > 0 ? promptTa.maxLength : 200;
+      charCount.textContent = promptTa.value.length + '/' + max;
+    }
+
+    // Suggestion chips fill the textarea
+    if (suggestions) {
+      suggestions.addEventListener('click', function (e) {
+        var chip = e.target.closest('.mk-chip');
+        if (!chip || !promptTa) return;
+        promptTa.value = chip.getAttribute('data-prompt') || chip.textContent;
+        updateCharCount();
+        promptTa.focus();
+      });
+    }
+
+    if (promptTa) {
+      promptTa.addEventListener('input', updateCharCount);
+      updateCharCount();
+    }
+
+    // Generate flow with loading screen
+    if (generateBtn) {
+      generateBtn.addEventListener('click', function () {
+        if (generating) return;
+        var text = (promptTa && promptTa.value.trim()) || '';
+        if (!text) {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = 'Write a short ad or tap a suggestion first.';
+          }
+          if (promptTa) promptTa.focus();
+          return;
+        }
+
+        setBusy(true);
+        showLoading(true);
+        if (statusEl) statusEl.hidden = true;
+
+        var step = 0;
+        if (loadingSub) loadingSub.textContent = LOADING_MESSAGES[0];
+        var msgTimer = setInterval(function () {
+          step += 1;
+          if (step < LOADING_MESSAGES.length && loadingSub) {
+            loadingSub.textContent = LOADING_MESSAGES[step];
+          }
+        }, 700);
+
+        // Simulate AI generation (~2.6s), then reveal poster + video
+        setTimeout(function () {
+          clearInterval(msgTimer);
+          // Optional: tweak poster body line from prompt
+          var bodyLine = document.getElementById('posterBodyLine');
+          if (bodyLine && text) {
+            var short = text.length > 48 ? text.slice(0, 45) + '…' : text;
+            bodyLine.innerHTML = short.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+          }
+          showResult();
+          setBusy(false);
+        }, 2600);
+      });
+    }
+
+    // Caption & hashtags demo
+    if (captionBtn && captionOut) {
+      captionBtn.addEventListener('click', function () {
+        var service = (document.getElementById('serviceSelect') || {}).value || 'Carpentry';
+        var ad = (promptTa && promptTa.value.trim()) || 'Quality work, free estimates.';
+        captionOut.hidden = false;
+        captionOut.innerHTML =
+          '<strong>Caption</strong><br>' +
+          ad + ' 🔨 Book Kap Carpentry today.<br><br>' +
+          '<strong>Hashtags</strong><br>' +
+          '#KapCarpentry #' + service.replace(/\s+/g, '') + ' #HomeImprovement #CustomCabinets #FreeEstimate #LocalTrades';
+      });
+    }
+  })();
+  </script>
 </body>
 </html>

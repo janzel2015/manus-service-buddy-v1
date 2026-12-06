@@ -61,7 +61,7 @@ for (let page = 0; page < pageCount; page += 1) {
       document.querySelectorAll(".category-card.selected").forEach((selected) => selected.classList.remove("selected"));
       card.classList.add("selected");
       showToast(`${name} selected`);
-      loadMerchantsForCategory(name);\n      loadMerchantsForCategory(name);
+      loadMerchantsForCategory(name);
     });
     pageElement.append(card);
   });

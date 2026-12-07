@@ -29,18 +29,18 @@ export default async function handler(req, res) {
     const params = new URL(req.url || "/", "http://localhost").searchParams;
     const search = (params.get("search") || "").trim().slice(0, 100);
     const city = (params.get("city") || "").trim().slice(0, 80);
-    const category = (params.get("category") || "").trim().slice(0, 80);
+    const service = (params.get("service") || "").trim().slice(0, 80);
     const limit = Math.min(Math.max(Number.parseInt(params.get("limit") || "30", 10) || 30, 1), MAX_LIMIT);
 
     const query = new URLSearchParams({
-      select: "id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services(id,name,description,price,price_unit)",
+      select: "id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services!inner(id,name,description,price,price_unit)",
       is_active: "eq.true",
       order: "name.asc",
       limit: String(limit)
     });
     if (search) query.set("or", `(name.ilike.*${search.replace(/[(),.*]/g, " ")}*,description.ilike.*${search.replace(/[(),.*]/g, " ")}*)`);
     if (city) query.set("city", `ilike.*${city.replace(/[(),.*]/g, " ")}*`);
-    if (category) query.set("category.slug", `eq.${category}`);
+    if (service) {\n      query.set("services.name", `eq.${service}`);\n      query.set("services.is_active", "eq.true");\n    } else {\n      query.set("select", "id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services(id,name,description,price,price_unit)");\n    }
 
     const response = await fetch(`${config.url}/rest/v1/merchants?${query}`, {
       headers: {

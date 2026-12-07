@@ -62,8 +62,10 @@ export default async function handler(req, res) {
     if (!validDate(preferredDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(preferredTime)) {
       return sendJson(res, 400, { error: "Choose a valid preferred date and time." });
     }
-    const requestedAt = new Date(preferredDate + "T" + preferredTime + ":00");
-    if (requestedAt.getTime() < Date.now() - 60000) {
+    // Booking dates/times are entered in Philippine local time (UTC+8).
+    const nowPhilippines = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    const currentPhilippinesMinute = nowPhilippines.toISOString().slice(0, 16);
+    if (preferredDate + "T" + preferredTime < currentPhilippinesMinute) {
       return sendJson(res, 400, { error: "Please choose a future date and time." });
     }
 

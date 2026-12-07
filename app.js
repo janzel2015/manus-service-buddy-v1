@@ -239,6 +239,17 @@ const closeButton = document.querySelector(".drawer-close");
 const menuButtons = [...document.querySelectorAll(".menu-button")];
 let lastMenuButton = menuButtons[0] || null;
 
+// Keep the drawer outside the dashboard/marketing stacking contexts.
+// This prevents the marketing page's glass effects and overflow from
+// covering the backdrop or making the hamburger appear unresponsive.
+if (menu && drawerBackdrop && menu.parentElement !== document.body) {
+  document.body.append(drawerBackdrop, menu);
+}
+menuButtons.forEach((button) => {
+  button.setAttribute("aria-controls", "menuDrawer");
+  button.setAttribute("aria-haspopup", "dialog");
+});
+
 const workspaceView = document.createElement("main");
 workspaceView.id = "workspaceView";
 workspaceView.className = "workspace-view";
@@ -256,13 +267,20 @@ function setDrawerOpen(open, trigger = lastMenuButton) {
   document.body.classList.toggle("drawer-open", open);
   if (open) {
     drawerBackdrop.hidden = false;
+    menu.style.visibility = "visible";
     void drawerBackdrop.offsetWidth;
-    requestAnimationFrame(() => drawerBackdrop.classList.add("visible"));
+    requestAnimationFrame(() => {
+      drawerBackdrop.classList.add("visible");
+      menu.classList.add("open");
+    });
     closeButton?.focus();
   } else {
     drawerBackdrop.classList.remove("visible");
     setTimeout(() => {
-      if (!menu.classList.contains("open")) drawerBackdrop.hidden = true;
+      if (!menu.classList.contains("open")) {
+        drawerBackdrop.hidden = true;
+        menu.style.visibility = "hidden";
+      }
     }, 280);
     if (lastMenuButton?.isConnected) lastMenuButton.focus();
   }

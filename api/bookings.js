@@ -1,0 +1,132 @@
+const MAX_NOTES = 1000;
+
+function sendJson(res, status, payload) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
+  });
+  res.end(JSON.stringify(payload));
+}
+
+function getConfig() {
+  const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
+  return url && key ? { url, key } : null;
+}
+
+function text(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function validUuid(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return sendJson(res, 405, { error: "Method not allowed" });
+  }
+
+  const config = getConfig();
+  if (!config) return sendJson(res, 503, { error: "Booking service is not configured on the server." });
+
+  try {
+    const body = req.body && typeof req.body === "object"
+      ? req.body
+      : JSON.parse(typeof req.body === "string" ? req.body : "{}");
+
+    const merchantId = text(body.merchantId, 36);
+    const serviceName = text(body.serviceName, 80);
+    const customerName = text(body.customerName, 100);
+    const customerPhone = text(body.customerPhone, 30);
+    const customerEmail = text(body.customerEmail, 160);
+    const preferredDate = text(body.preferredDate, 10);
+    const preferredTime = text(body.preferredTime, 5);
+    const notes = text(body.notes, MAX_NOTES);
+
+    if (!validUuid(merchantId)) return sendJson(res, 400, { error: "Invalid merchant." });
+    if (!serviceName || !customerName || !customerPhone || !preferredDate || !preferredTime) {
+      return sendJson(res, 400, { error: "Please complete all required booking fields." });
+    }
+    if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return sendJson(res, 400, { error: "Enter a valid email address." });
+    }
+    if (!validDate(preferredDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(preferredTime)) {
+      return sendJson(res, 400, { error: "Choose a valid preferred date and time." });
+    }
+    const requestedAt = new Date(preferredDate + "T" + preferredTime + ":00");
+    if (requestedAt.getTime() < Date.now() - 60000) {
+      return sendJson(res, 400, { error: "Please choose a future date and time." });
+    }
+
+    const headers = {
+      apikey: config.key,
+      Authorization: "Bearer " + config.key,
+      Accept: "application/json"
+    };
+    const serviceParams = new URLSearchParams({
+      select: "id,name,merchant:merchants!inner(id,name,is_active)",
+      merchant_id: "eq." + merchantId,
+      name: "eq." + serviceName,
+      is_active: "eq.true",
+      "merchant.is_active": "eq.true",
+      limit: "1"
+    });
+    const serviceResponse = await fetch(config.url + "/rest/v1/merchant_services?" + serviceParams, {
+      headers,
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!serviceResponse.ok) {
+      console.error("Booking service lookup failed:", serviceResponse.status, (await serviceResponse.text()).slice(0, 300));
+      return sendJson(res, 502, { error: "Could not verify this merchant service." });
+    }
+    const services = await serviceResponse.json();
+    if (!services.length) return sendJson(res, 404, { error: "This service is no longer available from this merchant." });
+
+    const reference = "SB-" + globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    const record = {
+      reference,
+      merchant_id: merchantId,
+      merchant_service_id: services[0].id,
+      service_name: services[0].name,
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      customer_email: customerEmail || null,
+      preferred_date: preferredDate,
+      preferred_time: preferredTime,
+      notes: notes || null,
+      status: "pending"
+    };
+    const insertResponse = await fetch(config.url + "/rest/v1/bookings", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify(record),
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!insertResponse.ok) {
+      console.error("Booking insert failed:", insertResponse.status, (await insertResponse.text()).slice(0, 300));
+      return sendJson(res, 502, { error: "Could not save your booking. Please try again." });
+    }
+    const inserted = await insertResponse.json();
+    return sendJson(res, 201, {
+      booking: {
+        id: inserted[0]?.id,
+        reference,
+        status: "pending",
+        merchantName: services[0].merchant?.name || "",
+        serviceName: services[0].name
+      }
+    });
+  } catch (error) {
+    console.error("Booking API error:", error);
+    return sendJson(res, 400, { error: "Invalid booking request. Please check your details and try again." });
+  }
+}

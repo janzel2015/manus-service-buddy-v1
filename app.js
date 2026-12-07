@@ -155,82 +155,154 @@ clearCategoryFilter?.addEventListener("click", () => {
 });
 
 
-const menuButton = document.querySelector(".menu-button");
 const menu = document.querySelector("#menuDrawer");
 const homeView = document.querySelector(".dashboard");
 const marketingView = document.querySelector("#marketingView");
 const drawerBackdrop = document.querySelector(".drawer-backdrop");
 const closeButton = document.querySelector(".drawer-close");
+const menuButtons = [...document.querySelectorAll(".menu-button")];
+let lastMenuButton = menuButtons[0] || null;
 
-function setDrawerOpen(open) {
-  console.log("setDrawerOpen called, open=", open);
-  if (!menu || !drawerBackdrop || !menuButton) return;
-  if (!open && menu.contains(document.activeElement)) document.activeElement.blur();
-  
+const workspaceView = document.createElement("main");
+workspaceView.id = "workspaceView";
+workspaceView.className = "workspace-view";
+workspaceView.hidden = true;
+homeView?.insertAdjacentElement("afterend", workspaceView);
+
+function setDrawerOpen(open, trigger = lastMenuButton) {
+  if (!menu || !drawerBackdrop) return;
+  if (open && trigger) lastMenuButton = trigger;
   menu.classList.toggle("open", open);
   menu.setAttribute("aria-hidden", String(!open));
-  // Fix inert handling - use attribute properly
-  if (open) {
-    menu.removeAttribute("inert");
-  } else {
-    menu.setAttribute("inert", "");
-  }
-  menuButton.setAttribute("aria-expanded", String(open));
+  if (open) menu.removeAttribute("inert");
+  else menu.setAttribute("inert", "");
+  menuButtons.forEach((button) => button.setAttribute("aria-expanded", String(open)));
   document.body.classList.toggle("drawer-open", open);
-  
   if (open) {
     drawerBackdrop.hidden = false;
-    // force reflow then animate
     void drawerBackdrop.offsetWidth;
     requestAnimationFrame(() => drawerBackdrop.classList.add("visible"));
     closeButton?.focus();
   } else {
     drawerBackdrop.classList.remove("visible");
-    // hide after animation finishes
     setTimeout(() => {
-      if (!menu.classList.contains("open")) {
-        drawerBackdrop.hidden = true;
-      }
+      if (!menu.classList.contains("open")) drawerBackdrop.hidden = true;
     }, 280);
-    if (menuButton.offsetParent !== null) menuButton.focus();
+    if (lastMenuButton?.isConnected) lastMenuButton.focus();
   }
 }
 
-if (menuButton && menu) {
-  menuButton.addEventListener("click", () => {
-    console.log("menuButton clicked, current open=", menu.classList.contains("open"));
-    setDrawerOpen(!menu.classList.contains("open"));
-  });
-} else {
-  console.error("menuButton or menuDrawer not found!");
-}
-
+menuButtons.forEach((button) => button.addEventListener("click", () => {
+  setDrawerOpen(!menu?.classList.contains("open"), button);
+}));
 closeButton?.addEventListener("click", () => setDrawerOpen(false));
 drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menu?.classList.contains("open")) setDrawerOpen(false);
 });
-menu?.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
-  menu.querySelector(".drawer-link.selected")?.classList.remove("selected");
-  item.classList.add("selected");
-  const tab = document.querySelector(`.nav-item[data-tab="${item.dataset.drawerItem}"]`);
-  if (tab) {
-    document.querySelector(".nav-item.active")?.classList.remove("active");
-    tab.classList.add("active");
-  }
-  homeView.hidden = item.dataset.drawerItem === "AI Marketing";
-  marketingView.hidden = item.dataset.drawerItem !== "AI Marketing";
-  setDrawerOpen(false);
-  if (item.dataset.drawerItem !== "Home" && item.dataset.drawerItem !== "AI Marketing") showToast(`${item.dataset.drawerItem} selected`);
-}));
-document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => {
-  document.querySelector(".nav-item.active")?.classList.remove("active");
-  item.classList.add("active");
-  homeView.hidden = false;
+
+function workspaceCard(title, description, content = "") {
+  return '<section class="workspace-card"><h2>' + title + '</h2><p>' + description + '</p>' + content + '</section>';
+}
+
+function renderWorkspace(page) {
+  const profileName = localStorage.getItem("sb-profile-name") || "Kap Carpentry";
+  const profilePhone = localStorage.getItem("sb-profile-phone") || "";
+  const profileEmail = localStorage.getItem("sb-profile-email") || "";
+  const pages = {
+    Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
+    Profile: workspaceCard("Merchant profile", "Update the public contact details shown for your business.", '<form id="profileForm" class="workspace-form"><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button></form>'),
+    Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
+    Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
+    Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
+    "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>')
+  };
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Demo dashboard — bookings, messages, reviews and billing require their respective backend modules.</p>';
+  workspaceView.hidden = false;
+  homeView.hidden = true;
   marketingView.hidden = true;
-  if (item.dataset.tab !== "Home") showToast(`${item.dataset.tab} is ready`);
+  const settings = JSON.parse(localStorage.getItem("sb-settings") || "{}");
+  const reduce = workspaceView.querySelector('[name="reduceMotion"]');
+  const compact = workspaceView.querySelector('[name="compactCards"]');
+  if (reduce) reduce.checked = Boolean(settings.reduceMotion);
+  if (compact) compact.checked = Boolean(settings.compactCards);
+  document.documentElement.classList.toggle("sb-reduce-motion", Boolean(settings.reduceMotion));
+  document.documentElement.classList.toggle("sb-compact-cards", Boolean(settings.compactCards));
+}
+
+function navigateTo(destination) {
+  const bottomNav = document.querySelectorAll(".nav-item");
+  bottomNav.forEach((item) => item.classList.toggle("active", item.dataset.tab === destination));
+  menu?.querySelectorAll(".drawer-link").forEach((item) => item.classList.toggle("selected", item.dataset.drawerItem === destination));
+  if (destination === "Home") {
+    workspaceView.hidden = true;
+    marketingView.hidden = true;
+    homeView.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (destination === "AI Marketing") {
+    workspaceView.hidden = true;
+    homeView.hidden = true;
+    marketingView.hidden = false;
+    marketingView.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (destination === "Bookings" || destination === "Services") {
+    workspaceView.hidden = true;
+    marketingView.hidden = true;
+    homeView.hidden = false;
+    const target = destination === "Bookings" ? document.querySelector(".bookings-section") : document.querySelector(".categories-section");
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    renderWorkspace(destination);
+    workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+menu?.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
+  navigateTo(item.dataset.drawerItem);
+  setDrawerOpen(false);
 }));
-document.querySelector(".see-all")?.addEventListener("click", () => showToast("No bookings to show yet"));
+document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
+document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
+
+workspaceView.addEventListener("click", async (event) => {
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (!action) return;
+  if (action === "go-home") navigateTo("Home");
+  if (action === "go-marketing") navigateTo("AI Marketing");
+  if (action === "copy-support") {
+    const message = workspaceView.querySelector("#supportMessage")?.value || "";
+    try {
+      await navigator.clipboard.writeText(message);
+      showToast("Support request copied");
+    } catch {
+      const field = workspaceView.querySelector("#supportMessage");
+      field?.select();
+      showToast("Select and copy the support request");
+    }
+  }
+});
+workspaceView.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (event.target.id === "profileForm") {
+    const data = new FormData(event.target);
+    const name = String(data.get("name") || "").trim();
+    if (!name) return showToast("Business name is required");
+    localStorage.setItem("sb-profile-name", name);
+    localStorage.setItem("sb-profile-phone", String(data.get("phone") || "").trim());
+    localStorage.setItem("sb-profile-email", String(data.get("email") || "").trim());
+    const heading = document.querySelector(".welcome-copy h1");
+    if (heading) heading.textContent = name + "!";
+    document.querySelectorAll(".mk-merchant-name").forEach((el) => el.textContent = name);
+    showToast("Profile saved on this device");
+  }
+  if (event.target.id === "settingsForm") {
+    const data = new FormData(event.target);
+    const settings = { reduceMotion: data.has("reduceMotion"), compactCards: data.has("compactCards") };
+    localStorage.setItem("sb-settings", JSON.stringify(settings));
+    document.documentElement.classList.toggle("sb-reduce-motion", settings.reduceMotion);
+    document.documentElement.classList.toggle("sb-compact-cards", settings.compactCards);
+    showToast("Settings saved on this device");
+  }
+});
 
 const marketingStatus = document.querySelector("#marketingStatus");
 const captionButton = document.querySelector(".caption-button");

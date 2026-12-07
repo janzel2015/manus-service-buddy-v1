@@ -133,9 +133,8 @@ async function loadMerchantsForCategory(categoryName) {
   directoryStatus.textContent = "Loading providers from Supabase…";
   directoryList.innerHTML = "";
   directory.scrollIntoView({ behavior: "smooth", block: "start" });
-  const slug = categorySlugMap[categoryName] || "";
   const query = new URLSearchParams({ limit: "50" });
-  if (slug) query.set("category", slug);
+  if (categoryName) query.set("service", categoryName);
   try {
     const response = await fetch("/api/merchants?" + query.toString(), {
       headers: { "Accept": "application/json" },

@@ -319,3 +319,118 @@ button, select, textarea, input { -webkit-tap-highlight-color: transparent; touc
 .booking-feedback.is-success{background:#e8f8ef;color:#146c3e}
 .booking-feedback.is-error{background:#fff1f0;color:#b42318}
 @media(max-width:380px){.booking-dialog{padding:16px}.booking-date-row{grid-template-columns:1fr}}
+
+
+/* ===== AI Marketing: galaxy glassmorphism reference redesign ===== */
+#marketingView.marketing-view{
+  position:relative;isolation:isolate;overflow:hidden;min-height:100vh;
+  padding:18px 12px calc(112px + env(safe-area-inset-bottom));
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 80% 22%,rgba(133,57,190,.28),transparent 34%),
+    radial-gradient(ellipse at 12% 52%,rgba(37,73,173,.25),transparent 38%),
+    radial-gradient(ellipse at 72% 83%,rgba(245,105,37,.16),transparent 26%),
+    linear-gradient(155deg,#080b1c 0%,#10112d 47%,#090d22 100%);
+}
+#marketingView.marketing-view::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.8;
+  background-image:
+    radial-gradient(2px 2px at 8% 14%,#fff 45%,transparent 60%),
+    radial-gradient(1px 1px at 21% 35%,#d7c9ff 45%,transparent 60%),
+    radial-gradient(2px 2px at 82% 12%,#fff 45%,transparent 60%),
+    radial-gradient(1px 1px at 73% 48%,#fff 45%,transparent 60%),
+    radial-gradient(2px 2px at 32% 73%,#ffbd83 45%,transparent 60%),
+    radial-gradient(1px 1px at 91% 82%,#fff 45%,transparent 60%),
+    radial-gradient(1px 1px at 12% 91%,#c9b7ff 45%,transparent 60%);
+  background-size:170px 190px,230px 210px,190px 240px,210px 180px,260px 240px,180px 210px,240px 190px;
+}
+#marketingView .marketing-header{
+  min-height:76px;margin:0 0 16px;padding:12px 14px;border-radius:23px;
+  border:1px solid rgba(255,255,255,.5);
+  background:linear-gradient(120deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 12px 30px rgba(0,0,0,.24);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#marketingView .top-logo-icon{width:48px;height:48px}
+#marketingView .top-logo-word{height:27px;filter:brightness(0) invert(1)}
+#marketingView .top-logo-sub{font-size:12px;color:#f1efff;font-weight:600}
+#marketingView .marketing-header .menu-button{
+  width:42px;height:42px;border:1px solid rgba(255,255,255,.55);border-radius:15px;
+  background:rgba(255,255,255,.18);box-shadow:inset 0 1px 2px #ffffff40;
+}
+#marketingView .marketing-header .menu-button span{width:21px;background:#fff}
+.mk-showcase{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;overflow-x:auto;padding:0 0 8px;margin:0 0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.mk-showcase::-webkit-scrollbar{display:none}
+.mk-showcase-card{position:relative;min-width:0;height:166px;overflow:hidden;border-radius:3px;background:#342b29;scroll-snap-align:start;box-shadow:0 8px 20px #0006}
+.mk-showcase-art{position:absolute;inset:0;display:grid;place-items:center;font-size:68px;
+  background:radial-gradient(circle at 50% 36%,#d5b18b 0%,#805c42 35%,#342b29 78%)}
+.mk-showcase-room .mk-showcase-art{background:radial-gradient(circle at 50% 35%,#f3e9d9,#a18e78 55%,#51443c)}
+.mk-showcase-tools .mk-showcase-art{background:radial-gradient(circle at 50% 35%,#c6a17c,#674b37 50%,#2a2524)}
+.mk-showcase-copy{position:absolute;left:0;right:0;bottom:0;padding:10px 9px 9px;background:linear-gradient(180deg,transparent 0%,rgba(8,8,13,.9) 28%)}
+.mk-showcase-copy strong{display:block;font-size:12px;line-height:1.16;font-weight:900;text-transform:uppercase}
+.mk-showcase-copy span{display:block;margin:5px 0;font-size:8px;line-height:1.2;font-weight:800;white-space:nowrap}
+.mk-showcase-copy button{max-width:100%;border:0;border-radius:99px;padding:5px 9px;background:#c9784b;color:white;font-size:8px;font-weight:800;white-space:nowrap}
+#marketingView .mk-merchant{
+  min-height:62px;margin:0 0 17px;padding:9px 12px;gap:8px;border-radius:22px;
+  color:#fff;border:1px solid rgba(255,255,255,.5);
+  background:linear-gradient(120deg,rgba(255,255,255,.23),rgba(255,255,255,.09));
+  box-shadow:inset 0 1px 1px #ffffff35,0 10px 24px #0005;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+#marketingView .mk-merchant-logo{width:42px;height:42px;border:2px solid #fff}
+#marketingView .mk-merchant-name{font-size:12px;color:#fff}
+#marketingView .mk-merchant-pill{font-size:9px;background:transparent;color:#e4defd;padding:2px 0}
+#marketingView .mk-merchant-divider{display:none}
+#marketingView .mk-merchant-counts{display:flex;gap:7px;white-space:normal;color:#fff;font-size:9px;line-height:1.2}
+#marketingView .mk-merchant-counts .count-row{padding:8px;border:1px solid #ffffff50;border-radius:30px;background:#ffffff19;white-space:nowrap}
+#marketingView .mk-merchant-counts .icon-crown,#marketingView .mk-merchant-counts .icon-play{color:#fff}
+#marketingView .mk-step{margin:0 0 10px;display:inline-flex;padding:7px 14px;border-radius:30px;background:linear-gradient(100deg,#6557e9,#b14a9d);box-shadow:0 6px 18px #7544db50}
+#marketingView .mk-num{width:auto;height:auto;background:none;font-size:18px}
+#marketingView .mk-step h3{color:#fff;font-size:15px}
+#marketingView .mk-select-wrap{margin:0 0 15px}
+#marketingView .mk-select{min-height:52px;border:1px solid #ffffff75;border-radius:19px;padding:13px 42px 13px 46px;color:#fff;
+  background-color:rgba(255,255,255,.17);box-shadow:inset 0 1px 2px #ffffff30,0 8px 20px #0003;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#marketingView .mk-select option{background:#171936;color:#fff}
+#marketingView .mk-select:focus{border-color:#c9a7ff;box-shadow:0 0 0 3px #a76bff35}
+#marketingView .mk-select-wrap .mk-select-icon{color:#fff}
+#marketingView .mk-textarea-wrap{margin:0 0 11px}
+#marketingView .mk-textarea{min-height:92px;border:1px solid #ffffff65;border-radius:19px;padding:14px 14px 27px;color:#fff;
+  background:rgba(255,255,255,.16);box-shadow:inset 0 1px 2px #ffffff28,0 8px 22px #0003;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#marketingView .mk-textarea::placeholder{color:#d6d0ec}
+#marketingView .mk-textarea:focus{border-color:#c9a7ff;box-shadow:0 0 0 3px #a76bff35}
+#marketingView .mk-char{color:#ddd7f2}
+#marketingView .mk-suggestions{margin:0 0 15px;gap:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#marketingView .mk-suggestions-head{grid-column:1/-1;justify-content:flex-end;margin:0}
+#marketingView .mk-suggestions-label{display:none}
+#marketingView .mk-ai-suggest-btn{background:linear-gradient(100deg,#6451dc,#a44fbc);border:1px solid #ffffff40;padding:7px 12px;box-shadow:0 5px 16px #7c45d755}
+#marketingView .mk-suggestions-status{grid-column:1/-1;color:#e5defb}
+#marketingView .mk-chip{min-width:0;min-height:57px;padding:9px 6px;border:1px solid #ffffff65;border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.09));color:#fff;text-align:center;
+  font-size:10px;line-height:1.2;box-shadow:inset 0 1px 1px #ffffff35,0 7px 18px #0003;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#marketingView .mk-chip.is-ai{border-color:#c7a9ff;background:linear-gradient(145deg,#7555dfaa,#ffffff18);color:#fff}
+#marketingView .mk-generate{width:100%;min-height:66px;margin:14px 0 20px;border:1px solid #ffb4ff;border-radius:999px;
+  background:linear-gradient(100deg,#793be9 0%,#b64bd0 43%,#ff7c22 100%);color:#fff;font-size:20px;
+  box-shadow:0 0 12px #d36affaa,0 0 30px #9b42d877,inset 0 1px 2px #ffffff80;
+  text-shadow:0 2px 8px #63206c;letter-spacing:0}
+#marketingView .mk-generate:active{transform:scale(.985);box-shadow:0 0 18px #d36aff}
+#marketingView .mk-loading{margin:0 0 16px;background:linear-gradient(145deg,#4e36a8,#ad4c9e,#e66e36);border:1px solid #ffffff65;border-radius:20px}
+#marketingView .promo-preview{margin:0 0 16px;border:1px solid #ffffff50;box-shadow:0 12px 30px #0006}
+#marketingView .mk-video-card{color:#fff;background:rgba(255,255,255,.14);border:1px solid #ffffff50;border-radius:20px}
+#marketingView .mk-video-head strong,#marketingView .mk-video-ready{color:#fff}
+#marketingView .mk-auto{background:#ffffff20;color:#fff;border-color:#ffffff45}
+#marketingView .mk-bottom-actions{margin:0 0 14px}
+#marketingView .mk-download-poster,#marketingView .mk-caption-btn{border:1px solid #ffffff65;color:#fff;background:linear-gradient(120deg,#6752d5,#a54bb8);box-shadow:0 6px 18px #0003}
+#marketingView .mk-caption-btn{background:rgba(255,255,255,.14)}
+#marketingView .marketing-status{color:#e6ddff;padding:9px 12px;border-radius:12px;background:#ffffff16}
+#marketingView .caption-output{display:block;margin:0 0 15px;padding:13px;border:1px solid #ffffff45;border-radius:15px;background:#ffffff16;color:#fff;white-space:pre-wrap}
+#marketingView .caption-output[hidden]{display:none}
+@media(max-width:370px){
+ #marketingView .mk-merchant{gap:5px;padding:8px}
+ #marketingView .mk-merchant-counts{gap:4px;font-size:8px}
+ #marketingView .mk-merchant-counts .count-row{padding:6px}
+ #marketingView .mk-chip{font-size:9px}
+ .mk-showcase-card{height:150px}
+}

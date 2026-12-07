@@ -120,11 +120,87 @@ function renderMerchantCards(merchants) {
       (merchant.is_verified ? '<span class="directory-chip">Verified</span>' : '') + '</div>' +
       (serviceNames ? '<p><strong>Services:</strong> ' + serviceNames + '</p>' : '') +
       '<div class="directory-actions">' +
+      '<button type="button" class="book-merchant-btn" data-book-merchant="' + escapeDirectoryText(merchant.id) + '" data-merchant-name="' + escapeDirectoryText(merchant.name) + '" data-services="' + escapeDirectoryText(JSON.stringify(services.map((item) => item.name))) + '">Book Now</button>' +
       (phone ? '<a href="tel:' + escapeDirectoryText(phone) + '">Call provider</a>' : '') +
       (email ? '<a class="secondary" href="mailto:' + escapeDirectoryText(email) + '">Email</a>' : '') +
       '</div></article>';
   }).join("");
 }
+
+
+/* Customer booking flow for every merchant card */
+function closeBookingDialog() {
+  document.querySelector("#bookingDialog")?.remove();
+}
+function openBookingDialog(button) {
+  closeBookingDialog();
+  const merchantId = button.dataset.bookMerchant || "";
+  const merchantName = button.dataset.merchantName || "Service provider";
+  let services = [];
+  try { services = JSON.parse(button.dataset.services || "[]"); } catch {}
+  if (!services.length) services = ["General Service"];
+  const dialog = document.createElement("div");
+  dialog.id = "bookingDialog";
+  dialog.className = "booking-overlay";
+  const options = services.map((name) => '<option value="' + escapeDirectoryText(name) + '">' + escapeDirectoryText(name) + '</option>').join("");
+  const today = new Date();
+  const minDate = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+  dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">' +
+    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">SERVICE REQUEST</span><h2 id="bookingTitle">Book ' + escapeDirectoryText(merchantName) + '</h2></div><button type="button" class="booking-close" aria-label="Close booking">×</button></div>' +
+    '<p class="booking-intro">Send a booking request directly to this service provider.</p>' +
+    '<form id="merchantBookingForm" class="booking-form">' +
+    '<input type="hidden" name="merchantId" value="' + escapeDirectoryText(merchantId) + '">' +
+    '<label>Service<select name="serviceName" required>' + options + '</select></label>' +
+    '<label>Your name<input name="customerName" required maxlength="100" autocomplete="name" placeholder="Full name"></label>' +
+    '<label>Mobile number<input name="customerPhone" required maxlength="30" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX"></label>' +
+    '<label>Email (optional)<input name="customerEmail" maxlength="160" type="email" autocomplete="email" placeholder="you@example.com"></label>' +
+    '<div class="booking-date-row"><label>Preferred date<input name="preferredDate" type="date" min="' + minDate + '" required></label><label>Preferred time<input name="preferredTime" type="time" required></label></div>' +
+    '<label>Notes (optional)<textarea name="notes" maxlength="1000" rows="3" placeholder="Describe what you need…"></textarea></label>' +
+    '<p class="booking-feedback" id="bookingFeedback" role="status" hidden></p>' +
+    '<button class="booking-submit" type="submit">Send booking request</button>' +
+    '</form></section>';
+  dialog.addEventListener("click", (event) => { if (event.target === dialog || event.target.closest(".booking-close")) closeBookingDialog(); });
+  dialog.addEventListener("submit", async (event) => {
+    if (event.target.id !== "merchantBookingForm") return;
+    event.preventDefault();
+    const form = event.target;
+    const submit = form.querySelector(".booking-submit");
+    const feedback = form.querySelector("#bookingFeedback");
+    const payload = Object.fromEntries(new FormData(form).entries());
+    submit.disabled = true;
+    submit.textContent = "Sending request…";
+    feedback.hidden = false;
+    feedback.className = "booking-feedback";
+    feedback.textContent = "Saving your booking request…";
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not submit booking.");
+      feedback.className = "booking-feedback is-success";
+      feedback.textContent = "Booking request sent! Reference: " + result.booking.reference + ". The provider can now review your request.";
+      submit.textContent = "Request sent";
+      form.querySelectorAll("input,select,textarea").forEach((field) => { field.disabled = true; });
+    } catch (error) {
+      feedback.className = "booking-feedback is-error";
+      feedback.textContent = error.message || "Booking failed. Please try again.";
+      submit.disabled = false;
+      submit.textContent = "Try again";
+    }
+  });
+  document.body.append(dialog);
+  dialog.querySelector("input[name='customerName']")?.focus();
+}
+directoryList?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-book-merchant]");
+  if (button) openBookingDialog(button);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeBookingDialog();
+});
 
 async function loadMerchantsForCategory(categoryName) {
   if (!directory || !directoryStatus || !directoryList) return;

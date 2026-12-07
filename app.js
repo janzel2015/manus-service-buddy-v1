@@ -307,7 +307,7 @@ workspaceView.addEventListener("submit", (event) => {
 const marketingStatus = document.querySelector("#marketingStatus");
 const captionButton = document.querySelector(".caption-button");
 const posterButton = document.querySelector(".create-poster");
-const videoButton = document.querySelector(".create-video");
+const videoButton = document.querySelector("#createVideoAction");
 const serviceSelect = document.querySelector("#serviceSelect");
 const promptField = document.querySelector("#posterPrompt");
 const generatedPoster = document.querySelector("#generatedPoster");
@@ -359,6 +359,60 @@ function getCampaignPayload() {
   return { service: serviceSelect?.value || "", prompt };
 }
 
+
+/* AI prompt suggestions and live character counter */
+const aiSuggestButton = document.querySelector("#aiSuggestBtn");
+const suggestionsWrap = document.querySelector("#promptSuggestions");
+const suggestionsStatus = document.querySelector("#suggestStatus");
+const charCount = document.querySelector("#posterCharCount");
+function updatePromptCount() {
+  if (charCount && promptField) charCount.textContent = promptField.value.length + "/200";
+}
+promptField?.addEventListener("input", updatePromptCount);
+updatePromptCount();
+aiSuggestButton?.addEventListener("click", async () => {
+  setBusy(aiSuggestButton, true, "Thinking…");
+  if (suggestionsStatus) {
+    suggestionsStatus.hidden = false;
+    suggestionsStatus.textContent = "Generating ideas with Meta AI…";
+    suggestionsStatus.classList.remove("is-error");
+  }
+  suggestionsWrap?.querySelectorAll(".mk-chip").forEach((chip) => chip.remove());
+  try {
+    const result = await requestJson("/api/marketing/suggest", {
+      service: serviceSelect?.value || "General Services",
+      business: localStorage.getItem("sb-profile-name") || "Kap Carpentry",
+      count: 4,
+      maxLen: 180
+    });
+    const suggestions = Array.isArray(result.suggestions) ? result.suggestions : [];
+    if (!suggestions.length) throw new Error("No suggestions were returned.");
+    suggestions.forEach((item) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "mk-chip is-ai";
+      chip.textContent = item.label || item.prompt || "Use suggestion";
+      chip.title = item.prompt || "";
+      chip.addEventListener("click", () => {
+        if (promptField) {
+          promptField.value = String(item.prompt || item.label || "").slice(0, 200);
+          updatePromptCount();
+          promptField.focus();
+        }
+      });
+      suggestionsWrap?.append(chip);
+    });
+    if (suggestionsStatus) suggestionsStatus.textContent = "Choose an idea to use it in your ad.";
+  } catch (error) {
+    if (suggestionsStatus) {
+      suggestionsStatus.textContent = error.message || "AI suggestions are unavailable.";
+      suggestionsStatus.classList.add("is-error");
+    }
+  } finally {
+    setBusy(aiSuggestButton, false, "Thinking…");
+  }
+});
+
 captionButton?.addEventListener("click", async () => {
   setBusy(captionButton, true, "Writing caption…");
   if(captionOutput) captionOutput.hidden = true;
@@ -378,6 +432,10 @@ captionButton?.addEventListener("click", async () => {
 
 posterButton?.addEventListener("click", async () => {
   setBusy(posterButton, true, "Creating poster…");
+  const posterLoading = document.querySelector("#posterLoading");
+  if (posterLoading) posterLoading.hidden = false;
+  const promoPreview = document.querySelector("#promoPreview");
+  if (promoPreview) promoPreview.hidden = true;
   videoButton.disabled = true;
   if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
@@ -386,8 +444,18 @@ posterButton?.addEventListener("click", async () => {
     const result = await requestJson("/api/marketing/poster", getCampaignPayload());
     if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) throw new Error("Meta returned an unsupported image format.");
     posterDataUrl = result.imageDataUrl;
+    const promoPreview = document.querySelector("#promoPreview");
+    const posterLoading = document.querySelector("#posterLoading");
+    const videoCard = document.querySelector("#videoCard");
+    const bottomActions = document.querySelector("#bottomActions");
+    if (posterLoading) posterLoading.hidden = true;
+    if (promoPreview) promoPreview.hidden = false;
+    if (videoCard) videoCard.hidden = false;
+    if (bottomActions) bottomActions.hidden = false;
     generatedPoster.src = posterDataUrl;
     generatedPoster.hidden = false;
+    const fallback = document.querySelector("#promoFallback");
+    if (fallback) fallback.hidden = true;
     generatedVideo?.pause();
     generatedVideo.hidden = true;
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
@@ -400,6 +468,8 @@ posterButton?.addEventListener("click", async () => {
     videoButton.disabled = false;
     setMarketingStatus("Poster is ready. You can now animate it into a video.", "success");
   } catch (error) {
+    const posterLoading = document.querySelector("#posterLoading");
+    if (posterLoading) posterLoading.hidden = true;
     setMarketingStatus(error.message || "Poster generation failed. Please try again.", "error");
   } finally {
     setBusy(posterButton, false, "Creating poster…");
@@ -427,6 +497,8 @@ videoButton?.addEventListener("click", async () => {
     if (!blob.size) throw new Error("Hugging Face returned an empty video.");
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
     videoObjectUrl = URL.createObjectURL(blob);
+    const promoPreview = document.querySelector("#promoPreview");
+    if (promoPreview) promoPreview.hidden = false;
     generatedVideo.src = videoObjectUrl;
     generatedVideo.hidden = false;
     generatedPoster.hidden = true;

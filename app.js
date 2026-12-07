@@ -436,6 +436,25 @@ function getCampaignPayload() {
 }
 
 
+/* Reference-style preset prompt chips and campaign cards */
+suggestionsWrap?.addEventListener("click", (event) => {
+  const chip = event.target.closest("[data-prompt]");
+  if (!chip || !promptField) return;
+  promptField.value = String(chip.dataset.prompt || "").slice(0, 200);
+  updatePromptCount();
+  promptField.focus();
+});
+document.querySelectorAll(".mk-showcase-card [data-prompt]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (promptField) {
+      promptField.value = String(button.dataset.prompt || "").slice(0, 200);
+      updatePromptCount();
+      promptField.focus();
+      showToast("Ad idea added to your campaign");
+    }
+  });
+});
+
 /* AI prompt suggestions and live character counter */
 const aiSuggestButton = document.querySelector("#aiSuggestBtn");
 const suggestionsWrap = document.querySelector("#promptSuggestions");

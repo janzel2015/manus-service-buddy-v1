@@ -298,3 +298,24 @@ button, select, textarea, input { -webkit-tap-highlight-color: transparent; touc
 #promoPreview[hidden],#videoCard[hidden],#bottomActions[hidden],#posterLoading[hidden]{display:none!important}
 .sb-reduce-motion *, .sb-reduce-motion *::before, .sb-reduce-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 .sb-compact-cards .directory-card{padding:8px}
+
+/* Merchant booking dialog */
+.book-merchant-btn{border:0!important;background:#ff7918!important;color:#fff!important;cursor:pointer}
+.booking-overlay{position:fixed;inset:0;z-index:9999;background:rgba(7,12,28,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.booking-dialog{width:min(100%,480px);max-height:min(92vh,850px);overflow-y:auto;background:#fff;border-radius:22px;padding:20px;color:#172033;box-shadow:0 24px 80px rgba(0,0,0,.32)}
+.booking-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.booking-eyebrow{font-size:10px;letter-spacing:.12em;font-weight:800;color:#078879}
+.booking-dialog h2{font-size:21px;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
+.booking-close{border:0;border-radius:50%;width:36px;height:36px;background:#edf2f5;color:#273449;font-size:25px;cursor:pointer;flex:0 0 auto}
+.booking-intro{font-size:13px;color:#647084;margin:10px 0 16px}
+.booking-form{display:grid;gap:12px}
+.booking-form label{display:grid;gap:6px;font-size:12px;font-weight:750;color:#344054;min-width:0}
+.booking-form input,.booking-form select,.booking-form textarea{width:100%;box-sizing:border-box;border:1px solid #d8dee8;border-radius:11px;padding:12px;background:#fff;color:#172033;font:inherit;font-size:14px;min-width:0}
+.booking-form input:focus,.booking-form select:focus,.booking-form textarea:focus{outline:3px solid rgba(8,136,121,.15);border-color:#078879}
+.booking-date-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.booking-submit{border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#078879,#0ba58e);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.booking-submit:disabled{opacity:.65;cursor:wait}
+.booking-feedback{padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#344054;font-size:13px;line-height:1.45;margin:0}
+.booking-feedback.is-success{background:#e8f8ef;color:#146c3e}
+.booking-feedback.is-error{background:#fff1f0;color:#b42318}
+@media(max-width:380px){.booking-dialog{padding:16px}.booking-date-row{grid-template-columns:1fr}}

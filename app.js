@@ -90,25 +90,7 @@ const directoryStatus = document.querySelector("#directoryStatus");
 const directoryList = document.querySelector("#directoryList");
 const clearCategoryFilter = document.querySelector("#clearCategoryFilter");
 
-const categorySlugMap = {
-  "Appliance Repair":"appliance-repair", "Gardening / Gardener":"home-repair",
-  "Laundry":"cleaning", "Nail Technician":"beauty-wellness", "Makeup Artist":"beauty-wellness",
-  "Driver":"automotive", "Laundry Services":"cleaning", "Cook / Chef":"catering",
-  "Carpenter":"home-repair", "Plumber":"plumbing", "Electrician":"electrical", "Painter":"home-repair",
-  "House Cleaning":"cleaning", "AC Repair":"air-conditioning", "Hair Stylist":"beauty-wellness",
-  "Barber":"beauty-wellness", "Mason":"home-repair", "Welder":"home-repair", "Roofer":"home-repair",
-  "Pest Control":"pest-control", "Moving Service":"home-repair", "Car Wash":"automotive",
-  "Phone Repair":"it-computer", "Computer Repair":"it-computer", "Tutor":"it-computer",
-  "Photographer":"events", "Event Planner":"events", "Tailor":"beauty-wellness",
-  "Pet Groomer":"beauty-wellness", "Babysitter":"beauty-wellness", "Massage Therapist":"beauty-wellness",
-  "Fitness Trainer":"beauty-wellness", "Locksmith":"home-repair", "Handyman":"home-repair",
-  "Flooring":"home-repair", "Window Cleaning":"cleaning", "Pool Service":"home-repair",
-  "Car Mechanic":"automotive", "Delivery":"automotive", "Dry Cleaning":"cleaning",
-  "Interior Design":"home-repair", "Plastering":"home-repair", "Gardener":"home-repair",
-  "Floor Repair":"home-repair", "Roof Repair":"home-repair", "Appliance Install":"appliance-repair",
-  "Shoe Repair":"home-repair", "Catering":"catering", "Elder Care":"beauty-wellness",
-  "Other Services":""
-};
+
 
 function escapeDirectoryText(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({

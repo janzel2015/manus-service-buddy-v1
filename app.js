@@ -307,7 +307,7 @@ function renderWorkspace(page) {
     Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
     Profile: workspaceCard("Merchant profile", "Update the public contact details shown for your business.", '<form id="profileForm" class="workspace-form"><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
-    Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
+    Subscription: workspaceCard("Subscription & credits", "The current screen displays demo poster credits. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing poster</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
     "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>')
   };
@@ -399,98 +399,26 @@ workspaceView.addEventListener("submit", (event) => {
 });
 
 const marketingStatus = document.querySelector("#marketingStatus");
-const captionButton = document.querySelector(".caption-button");
 const posterButton = document.querySelector(".create-poster");
-const videoButton = document.querySelector("#createVideoAction");
 const serviceSelect = document.querySelector("#serviceSelect");
 const promptField = document.querySelector("#posterPrompt");
 const suggestionsWrap = document.querySelector("#promptSuggestions");
 const generatedPoster = document.querySelector("#generatedPoster");
-const generatedVideo = document.querySelector("#generatedVideo");
-const captionOutput = document.querySelector("#captionOutput");
-const videoDownload = document.querySelector("#videoDownload");
 const posterDownload = document.querySelector("#posterDownload");
-let posterDataUrl = "";
 let posterBlobUrl = "";
-function dataUrlToBlobUrl(dataUrl) {
-  const comma = dataUrl.indexOf(",");
-  const metaData = dataUrl.slice(5, comma);
-  const mime = metaData.split(";")[0] || "image/webp";
-  const bin = atob(dataUrl.slice(comma + 1));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes], { type: mime }));
-}
-let videoObjectUrl = "";
-
-async function createBrowserAnimatedVideo(posterDataUrl) {
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
-    throw new Error("This browser cannot create a video fallback. Please use an updated Chrome browser.");
-  }
-  const image = await new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not load the generated poster for animation."));
-    img.src = posterDataUrl;
-  });
-  const maxWidth = 720;
-  const maxHeight = 1280;
-  const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
-  const width = Math.max(2, Math.round(image.naturalWidth * scale / 2) * 2);
-  const height = Math.max(2, Math.round(image.naturalHeight * scale / 2) * 2);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { alpha: false });
-  if (!context) throw new Error("Could not initialize the video canvas.");
-  const stream = canvas.captureStream(24);
-  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-    ? "video/webm;codecs=vp9"
-    : "video/webm;codecs=vp8";
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2500000 });
-  const chunks = [];
-  recorder.ondataavailable = (event) => { if (event.data?.size) chunks.push(event.data); };
-  const stopped = new Promise((resolve, reject) => {
-    recorder.onstop = resolve;
-    recorder.onerror = () => reject(new Error("Browser video recording failed."));
-  });
-  const duration = 6000;
-  let startedAt = 0;
-  const draw = (now) => {
-    if (!startedAt) startedAt = now;
-    const progress = Math.min(1, (now - startedAt) / duration);
-    const zoom = 1 + 0.07 * progress;
-    const drawWidth = width * zoom;
-    const drawHeight = height * zoom;
-    context.fillStyle = "#101827";
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-    if (progress < 1) requestAnimationFrame(draw);
-    else recorder.stop();
-  };
-  recorder.start(200);
-  requestAnimationFrame(draw);
-  await stopped;
-  stream.getTracks().forEach((track) => track.stop());
-  const blob = new Blob(chunks, { type: "video/webm" });
-  if (!blob.size) throw new Error("The browser produced an empty video.");
-  return blob;
-}
 
 function setMarketingStatus(message, state = "info") {
-  if(!marketingStatus) return;
+  if (!marketingStatus) return;
   marketingStatus.textContent = message;
   marketingStatus.dataset.state = state;
   marketingStatus.hidden = !message;
 }
-
 function setBusy(button, busy, label) {
-  if(!button) return;
+  if (!button) return;
   button.disabled = busy;
   button.dataset.originalLabel ||= button.textContent;
   button.textContent = busy ? label : button.dataset.originalLabel;
 }
-
 async function requestJson(url, payload) {
   const response = await fetch(url, {
     method: "POST",
@@ -498,18 +426,134 @@ async function requestJson(url, payload) {
     body: JSON.stringify(payload)
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+  if (!response.ok) throw new Error("Request failed (" + response.status + "): " + (data.error || "Please try again."));
   return data;
 }
-
 function getCampaignPayload() {
   const prompt = promptField?.value.trim() || "";
-  if (!prompt) throw new Error("Add a short campaign brief first.");
+  if (!prompt) throw new Error("Describe what you want customers to know first.");
   return { service: serviceSelect?.value || "", prompt };
 }
+function loadPosterImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("The generated artwork could not be loaded."));
+    image.src = dataUrl;
+  });
+}
+function wrapPosterText(context, text, maxWidth, maxLines = 3) {
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" ");
+  const lines = [];
+  let line = "";
+  let wordIndex = 0;
+  for (; wordIndex < words.length; wordIndex++) {
+    const word = words[wordIndex];
+    if (!word) continue;
+    const test = line ? line + " " + word : word;
+    if (context.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+      if (lines.length >= maxLines) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  if (wordIndex < words.length - 1 && lines.length) {
+    let last = lines[lines.length - 1];
+    while (last.length > 3 && context.measureText(last + "…").width > maxWidth) last = last.slice(0, -1);
+    lines[lines.length - 1] = last.replace(/[.,;:\s]+$/, "") + "…";
+  }
+  return lines;
+}
+function roundedPosterRect(context, x, y, width, height, radius) {
+  context.beginPath();
+  context.roundRect(x, y, width, height, radius);
+}
+async function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone) {
+  const image = await loadPosterImage(imageDataUrl);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1536;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Your browser could not prepare the poster.");
+  const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  ctx.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
 
+  const topShade = ctx.createLinearGradient(0, 0, 0, 940);
+  topShade.addColorStop(0, "rgba(5, 13, 23, .91)");
+  topShade.addColorStop(.56, "rgba(5, 13, 23, .62)");
+  topShade.addColorStop(1, "rgba(5, 13, 23, 0)");
+  ctx.fillStyle = topShade;
+  ctx.fillRect(0, 0, 1024, 940);
+  const bottomShade = ctx.createLinearGradient(0, 850, 0, 1536);
+  bottomShade.addColorStop(0, "rgba(5, 13, 23, 0)");
+  bottomShade.addColorStop(.38, "rgba(5, 13, 23, .55)");
+  bottomShade.addColorStop(1, "rgba(5, 13, 23, .96)");
+  ctx.fillStyle = bottomShade;
+  ctx.fillRect(0, 850, 1024, 686);
 
-/* Reference-style preset prompt chips and campaign cards */
+  const accent = "#FFC46B";
+  const safeBusiness = String(businessName || "Your Local Business").trim().slice(0, 48);
+  const safeService = String(service || "Local Services").trim();
+  const normalized = safeService.toLowerCase();
+  const headlines = [
+    [/carpentry|cabinet|woodwork/, "CRAFTED WITH CARE.\nBUILT FOR YOUR HOME."],
+    [/clean/, "A FRESHER SPACE.\nA BETTER FEEL."],
+    [/garden|landscap/, "GROW A SPACE\nYOU'LL LOVE."],
+    [/appliance|repair/, "BACK TO WORK.\nBACK TO NORMAL."],
+    [/paint/, "GIVE YOUR SPACE\nA FRESH NEW LOOK."]
+  ];
+  const headlineMatch = headlines.find((entry) => entry[0].test(normalized));
+  const headline = headlineMatch ? headlineMatch[1] : safeService.toUpperCase() + "\nDONE WITH CARE.";
+
+  ctx.fillStyle = "rgba(255,255,255,.14)";
+  roundedPosterRect(ctx, 72, 76, 500, 66, 33);
+  ctx.fill();
+  ctx.fillStyle = accent;
+  ctx.font = "700 25px Arial, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText("LOCAL SERVICE  •  PERSONAL ATTENTION", 100, 109);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "700 34px Arial, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(safeBusiness.toUpperCase(), 76, 218, 870);
+  ctx.fillStyle = accent;
+  ctx.font = "800 32px Arial, sans-serif";
+  ctx.fillText(safeService.toUpperCase(), 76, 320, 870);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.shadowColor = "rgba(0,0,0,.32)";
+  ctx.shadowBlur = 18;
+  ctx.font = "900 76px Arial, sans-serif";
+  headline.split("\n").forEach((line, index) => ctx.fillText(line, 72, 430 + index * 94, 880));
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = accent;
+  ctx.fillRect(76, 650, 116, 8);
+  ctx.fillStyle = "rgba(255,255,255,.96)";
+  ctx.font = "500 36px Arial, sans-serif";
+  wrapPosterText(ctx, brief, 820, 3).forEach((line, index) => ctx.fillText(line, 76, 738 + index * 52));
+
+  ctx.fillStyle = accent;
+  roundedPosterRect(ctx, 76, 1192, 520, 100, 50);
+  ctx.fill();
+  ctx.fillStyle = "#14202B";
+  ctx.font = "900 34px Arial, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText("MESSAGE US TODAY  →", 116, 1244);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 34px Arial, sans-serif";
+  ctx.fillText(safeBusiness, 76, 1404, 850);
+  ctx.fillStyle = "rgba(255,255,255,.86)";
+  ctx.font = "500 27px Arial, sans-serif";
+  ctx.fillText(phone ? String(phone).slice(0, 38) : "CONTACT US TO GET STARTED", 76, 1454, 850);
+  return canvas.toDataURL("image/jpeg", 0.93);
+}
+
+/* Campaign idea chips */
 suggestionsWrap?.addEventListener("click", (event) => {
   const chip = event.target.closest("[data-prompt]");
   if (!chip || !promptField) return;
@@ -519,16 +563,13 @@ suggestionsWrap?.addEventListener("click", (event) => {
 });
 document.querySelectorAll(".mk-showcase-card [data-prompt]").forEach((button) => {
   button.addEventListener("click", () => {
-    if (promptField) {
-      promptField.value = String(button.dataset.prompt || "").slice(0, 200);
-      updatePromptCount();
-      promptField.focus();
-      showToast("Ad idea added to your campaign");
-    }
+    if (!promptField) return;
+    promptField.value = String(button.dataset.prompt || "").slice(0, 200);
+    updatePromptCount();
+    promptField.focus();
+    showToast("Ad idea added to your poster");
   });
 });
-
-/* AI prompt suggestions and live character counter */
 const aiSuggestButton = document.querySelector("#aiSuggestBtn");
 const suggestionsStatus = document.querySelector("#suggestStatus");
 const charCount = document.querySelector("#posterCharCount");
@@ -537,18 +578,19 @@ function updatePromptCount() {
 }
 promptField?.addEventListener("input", updatePromptCount);
 updatePromptCount();
+
 aiSuggestButton?.addEventListener("click", async () => {
   setBusy(aiSuggestButton, true, "Thinking…");
   if (suggestionsStatus) {
     suggestionsStatus.hidden = false;
-    suggestionsStatus.textContent = "Generating ideas with Meta AI…";
+    suggestionsStatus.textContent = "Creating campaign ideas…";
     suggestionsStatus.classList.remove("is-error");
   }
   suggestionsWrap?.querySelectorAll(".mk-chip").forEach((chip) => chip.remove());
   try {
     const result = await requestJson("/api/marketing/suggest", {
       service: serviceSelect?.value || "General Services",
-      business: localStorage.getItem("sb-profile-name") || "Kap Carpentry",
+      business: localStorage.getItem("sb-profile-name") || "Your Business",
       count: 4,
       maxLen: 180
     });
@@ -562,15 +604,15 @@ aiSuggestButton?.addEventListener("click", async () => {
       chip.dataset.prompt = String(item.prompt || item.label || "").slice(0, 200);
       suggestionsWrap?.append(chip);
     });
-    if (suggestionsStatus) suggestionsStatus.textContent = "Choose an idea to use it in your ad.";
+    if (suggestionsStatus) suggestionsStatus.textContent = "Choose a message to place on your poster.";
   } catch (error) {
     const service = serviceSelect?.value || "General Services";
     const business = localStorage.getItem("sb-profile-name") || "Your Business";
     const ideas = [
-      { label: service + " · free estimate", prompt: business + " — professional " + service.toLowerCase() + ". Ask us for a free estimate today!" },
+      { label: "Free estimate", prompt: business + " — professional " + service.toLowerCase() + ". Message us for a free estimate today!" },
       { label: "Quality service", prompt: "Choose " + business + " for reliable " + service.toLowerCase() + ". Message us to get started." },
       { label: "Transform your space", prompt: business + " can help with your " + service.toLowerCase() + " project. Contact us today!" },
-      { label: "Book a consultation", prompt: "Need " + service.toLowerCase() + "? Talk to " + business + " and discuss your project today." }
+      { label: "Book a consultation", prompt: "Need " + service.toLowerCase() + "? Talk to " + business + " about your project today." }
     ];
     ideas.forEach((item) => {
       const chip = document.createElement("button");
@@ -581,7 +623,7 @@ aiSuggestButton?.addEventListener("click", async () => {
       suggestionsWrap?.append(chip);
     });
     if (suggestionsStatus) {
-      suggestionsStatus.textContent = "AI suggestions are temporarily unavailable. Showing ready-to-use ideas instead.";
+      suggestionsStatus.textContent = "AI ideas are unavailable. Showing ready-to-use messages.";
       suggestionsStatus.classList.add("is-error");
     }
   } finally {
@@ -589,132 +631,50 @@ aiSuggestButton?.addEventListener("click", async () => {
   }
 });
 
-captionButton?.addEventListener("click", async () => {
-  setBusy(captionButton, true, "Writing caption…");
-  if(captionOutput) captionOutput.hidden = true;
-  if (posterDownload) posterDownload.hidden = true;
-  setMarketingStatus("Generating your caption and hashtags…");
-  try {
-    const result = await requestJson("/api/marketing/caption", getCampaignPayload());
-    if(captionOutput) captionOutput.textContent = result.caption;
-    if(captionOutput) captionOutput.hidden = false;
-    setMarketingStatus("Caption and hashtags are ready.", "success");
-  } catch (error) {
-    const service = serviceSelect?.value || "local services";
-    const business = localStorage.getItem("sb-profile-name") || "Your Business";
-    const brief = promptField?.value.trim() || "Quality service and dependable results.";
-    const hashtag = service.replace(/[^a-z0-9]/gi, "");
-    if (captionOutput) {
-      captionOutput.textContent = business + " is ready to help with " + service.toLowerCase() + "! " + brief + " Message us today to discuss your project. #" + hashtag + " #LocalServices #ContactUs";
-      captionOutput.hidden = false;
-    }
-    setMarketingStatus("AI caption service is unavailable right now. A ready-to-edit caption draft is shown instead.", "error");
-  } finally {
-    setBusy(captionButton, false, "Writing caption…");
-  }
-});
-
 posterButton?.addEventListener("click", async () => {
-  setBusy(posterButton, true, "Creating poster…");
+  setBusy(posterButton, true, "Designing poster…");
   const posterLoading = document.querySelector("#posterLoading");
-  if (posterLoading) posterLoading.hidden = false;
   const promoPreview = document.querySelector("#promoPreview");
+  if (posterLoading) posterLoading.hidden = false;
   if (promoPreview) promoPreview.hidden = true;
-  videoButton.disabled = true;
-  if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
-  setMarketingStatus("Creating your poster with Meta AI…");
+  setMarketingStatus("Creating your artwork and designing the marketing layout…");
   try {
-    const result = await requestJson("/api/marketing/poster", getCampaignPayload());
-    if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) throw new Error("Meta returned an unsupported image format.");
-    posterDataUrl = result.imageDataUrl;
-    const promoPreview = document.querySelector("#promoPreview");
-    const posterLoading = document.querySelector("#posterLoading");
-    const videoCard = document.querySelector("#videoCard");
-    const bottomActions = document.querySelector("#bottomActions");
-    if (posterLoading) posterLoading.hidden = true;
-    if (promoPreview) promoPreview.hidden = false;
-    if (videoCard) videoCard.hidden = false;
-    if (bottomActions) bottomActions.hidden = false;
-    generatedPoster.src = posterDataUrl;
-    generatedPoster.hidden = false;
-    const fallback = document.querySelector("#promoFallback");
-    if (fallback) fallback.hidden = true;
-    generatedVideo?.pause();
-    generatedVideo.hidden = true;
-    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
-    videoObjectUrl = "";
-    videoDownload.hidden = true;
+    const campaign = getCampaignPayload();
+    const result = await requestJson("/api/marketing/poster", campaign);
+    if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) {
+      throw new Error("The image service returned an unsupported format.");
+    }
+    const business = localStorage.getItem("sb-profile-name") || "Your Business";
+    const phone = localStorage.getItem("sb-profile-phone") || "";
+    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone);
     if (posterBlobUrl) URL.revokeObjectURL(posterBlobUrl);
-    posterBlobUrl = dataUrlToBlobUrl(posterDataUrl);
-    posterDownload.href = posterBlobUrl;
-    posterDownload.hidden = false;
-    videoButton.disabled = false;
-    setMarketingStatus("Poster is ready. You can now animate it into a video.", "success");
+    const comma = finalPoster.indexOf(",");
+    const binary = atob(finalPoster.slice(comma + 1));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    posterBlobUrl = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
+    generatedPoster.src = posterBlobUrl;
+    generatedPoster.hidden = false;
+    if (promoPreview) promoPreview.hidden = false;
+    if (posterDownload) {
+      posterDownload.href = posterBlobUrl;
+      posterDownload.download = "service-buddy-" + campaign.service.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-poster.jpg";
+      posterDownload.hidden = false;
+    }
+    setMarketingStatus("Your finished poster is ready — with a bold headline, your message, business name and call to action.", "success");
   } catch (error) {
-    const posterLoading = document.querySelector("#posterLoading");
-    if (posterLoading) posterLoading.hidden = true;
     setMarketingStatus(error.message || "Poster generation failed. Please try again.", "error");
   } finally {
-    setBusy(posterButton, false, "Creating poster…");
+    if (posterLoading) posterLoading.hidden = true;
+    setBusy(posterButton, false, "Designing poster…");
   }
 });
 
-videoButton?.addEventListener("click", async () => {
-  if (!posterDataUrl) {
-    setMarketingStatus("Create a poster before generating a video.", "error");
-    return;
-  }
-  setBusy(videoButton, true, "Creating video…");
-  setMarketingStatus("Animating your poster with Hugging Face. This can take a little while…");
-  try {
-    let blob;
-    let usedBrowserFallback = false;
-    try {
-      const response = await fetch("/api/marketing/video", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...getCampaignPayload(), imageDataUrl: posterDataUrl })
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || `Video request failed (${response.status}).`);
-      }
-      blob = await response.blob();
-      if (!blob.size) throw new Error("The video provider returned an empty video.");
-    } catch (providerError) {
-      usedBrowserFallback = true;
-      setMarketingStatus("AI video provider is unavailable or out of credits. Creating a simple animated video in your browser…", "info");
-      blob = await createBrowserAnimatedVideo(posterDataUrl);
-    }
-    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
-    videoObjectUrl = URL.createObjectURL(blob);
-    const promoPreview = document.querySelector("#promoPreview");
-    if (promoPreview) promoPreview.hidden = false;
-    generatedVideo.src = videoObjectUrl;
-    generatedVideo.hidden = false;
-    generatedPoster.hidden = true;
-    videoDownload.href = videoObjectUrl;
-    videoDownload.hidden = false;
-    generatedVideo.play().catch(() => {});
-    videoDownload.download = blob.type.includes("webm") ? "service-buddy-promo.webm" : "service-buddy-promo.mp4";
-    setMarketingStatus(
-      usedBrowserFallback
-        ? "Your poster has been turned into a simple animated video in your browser. (AI motion generation is unavailable.)"
-        : "Your AI-generated video ad is ready to preview or download.",
-      "success"
-    );
-  } catch (error) {
-    setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
-  } finally {
-    setBusy(videoButton, false, "Creating video…");
+posterDownload?.addEventListener("click", (event) => {
+  if (!posterDownload.href) return;
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    event.preventDefault();
+    window.open(posterDownload.href, "_blank");
   }
 });
-
-generatedVideo?.addEventListener("ended", () => {
-  generatedVideo.hidden = true;
-  generatedPoster.hidden = false;
-});
-document.querySelector(".marketing-add")?.addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
-
-posterDownload?.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });

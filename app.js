@@ -471,7 +471,91 @@ function roundedPosterRect(context, x, y, width, height, radius) {
   context.beginPath();
   context.roundRect(x, y, width, height, radius);
 }
-async function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone) {
+
+// Keep poster history in IndexedDB so several full-resolution portraits fit safely.
+const POSTER_HISTORY_DB = "service-buddy-poster-history";
+const POSTER_HISTORY_STORE = "posters";
+function openPosterHistoryDb() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("Poster history storage is unavailable."));
+    const request = indexedDB.open(POSTER_HISTORY_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(POSTER_HISTORY_STORE)) {
+        const store = db.createObjectStore(POSTER_HISTORY_STORE, { keyPath: "id", autoIncrement: true });
+        store.createIndex("createdAt", "createdAt");
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function savePosterToHistory(dataUrl, service) {
+  const db = await openPosterHistoryDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(POSTER_HISTORY_STORE, "readwrite");
+    const store = tx.objectStore(POSTER_HISTORY_STORE);
+    store.add({ dataUrl, service: String(service || "Marketing poster").slice(0, 60), createdAt: Date.now() });
+    tx.oncomplete = () => {
+      const trim = db.transaction(POSTER_HISTORY_STORE, "readwrite");
+      const request = trim.objectStore(POSTER_HISTORY_STORE).getAll();
+      request.onsuccess = () => {
+        const oldItems = request.result.sort((x, y) => y.createdAt - x.createdAt).slice(12);
+        oldItems.forEach((item) => trim.objectStore(POSTER_HISTORY_STORE).delete(item.id));
+      };
+      trim.oncomplete = () => { db.close(); resolve(); };
+      trim.onerror = () => { db.close(); reject(trim.error); };
+    };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+async function renderPosterHistory() {
+  const rail = document.getElementById("posterHistoryRail");
+  if (!rail) return;
+  try {
+    const db = await openPosterHistoryDb();
+    const items = await new Promise((resolve, reject) => {
+      const tx = db.transaction(POSTER_HISTORY_STORE, "readonly");
+      const request = tx.objectStore(POSTER_HISTORY_STORE).getAll();
+      request.onsuccess = () => resolve(request.result.sort((x, y) => y.createdAt - x.createdAt));
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    rail.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "poster-history-empty";
+      empty.textContent = "Your finished posters will appear here.";
+      rail.append(empty);
+      return;
+    }
+    items.forEach((item) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "poster-history-item";
+      card.setAttribute("aria-label", "Open saved " + item.service + " poster");
+      const img = document.createElement("img");
+      img.src = item.dataUrl;
+      img.alt = item.service + " poster";
+      img.loading = "lazy";
+      const label = document.createElement("span");
+      label.textContent = item.service;
+      card.append(img, label);
+      card.addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.href = item.dataUrl;
+        link.download = "service-buddy-" + item.service.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".jpg";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+      rail.append(card);
+    });
+  } catch (error) {
+    console.warn("Poster history could not be loaded:", error);
+  }
+}
+\nasync function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone) {
   const image = await loadPosterImage(imageDataUrl);
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -489,12 +573,12 @@ async function composeMarketingPoster(imageDataUrl, service, brief, businessName
   topShade.addColorStop(1, "rgba(5, 13, 23, 0)");
   ctx.fillStyle = topShade;
   ctx.fillRect(0, 0, 1024, 940);
-  const bottomShade = ctx.createLinearGradient(0, 850, 0, 1536);
+  const bottomShade = ctx.createLinearGradient(0, 1120, 0, 1820);
   bottomShade.addColorStop(0, "rgba(5, 13, 23, 0)");
   bottomShade.addColorStop(.38, "rgba(5, 13, 23, .55)");
   bottomShade.addColorStop(1, "rgba(5, 13, 23, .96)");
   ctx.fillStyle = bottomShade;
-  ctx.fillRect(0, 850, 1024, 686);
+  ctx.fillRect(0, 1120, 1024, 700);
 
   const accent = "#FFC46B";
   const safeBusiness = String(businessName || "Your Local Business").trim().slice(0, 48);
@@ -537,19 +621,19 @@ async function composeMarketingPoster(imageDataUrl, service, brief, businessName
   wrapPosterText(ctx, brief, 820, 3).forEach((line, index) => ctx.fillText(line, 76, 738 + index * 52));
 
   ctx.fillStyle = accent;
-  roundedPosterRect(ctx, 76, 1192, 520, 100, 50);
+  roundedPosterRect(ctx, 76, 1480, 520, 100, 50);
   ctx.fill();
   ctx.fillStyle = "#14202B";
   ctx.font = "900 34px Arial, sans-serif";
   ctx.textBaseline = "middle";
-  ctx.fillText("MESSAGE US TODAY  →", 116, 1244);
+  ctx.fillText("MESSAGE US TODAY  →", 116, 1532);
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 34px Arial, sans-serif";
-  ctx.fillText(safeBusiness, 76, 1404, 850);
+  ctx.fillText(safeBusiness, 76, 1690, 850);
   ctx.fillStyle = "rgba(255,255,255,.86)";
   ctx.font = "500 27px Arial, sans-serif";
-  ctx.fillText(phone ? String(phone).slice(0, 38) : "CONTACT US TO GET STARTED", 76, 1454, 850);
+  ctx.fillText(phone ? String(phone).slice(0, 38) : "CONTACT US TO GET STARTED", 76, 1742, 850);
   return canvas.toDataURL("image/jpeg", 0.93);
 }
 
@@ -653,7 +737,7 @@ posterButton?.addEventListener("click", async () => {
     }
     const business = localStorage.getItem("sb-profile-name") || "Your Business";
     const phone = localStorage.getItem("sb-profile-phone") || "";
-    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone);
+    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone);\n    await savePosterToHistory(finalPoster, campaign.service);\n    renderPosterHistory();
     if (posterBlobUrl) URL.revokeObjectURL(posterBlobUrl);
     const comma = finalPoster.indexOf(",");
     const binary = atob(finalPoster.slice(comma + 1));
@@ -689,3 +773,4 @@ posterDownload?.addEventListener("click", (event) => {
     window.open(posterDownload.href, "_blank");
   }
 });
+\nrenderPosterHistory();\n

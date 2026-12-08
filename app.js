@@ -635,8 +635,10 @@ posterButton?.addEventListener("click", async () => {
   setBusy(posterButton, true, "Designing poster…");
   const posterLoading = document.querySelector("#posterLoading");
   const promoPreview = document.querySelector("#promoPreview");
+  const bottomActions = document.querySelector("#bottomActions");
   if (posterLoading) posterLoading.hidden = false;
   if (promoPreview) promoPreview.hidden = true;
+  if (bottomActions) bottomActions.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
   setMarketingStatus("Creating your artwork and designing the marketing layout…");
   try {
@@ -657,6 +659,7 @@ posterButton?.addEventListener("click", async () => {
     generatedPoster.src = posterBlobUrl;
     generatedPoster.hidden = false;
     if (promoPreview) promoPreview.hidden = false;
+    if (bottomActions) bottomActions.hidden = false;
     if (posterDownload) {
       posterDownload.href = posterBlobUrl;
       posterDownload.download = "service-buddy-" + campaign.service.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-poster.jpg";

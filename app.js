@@ -636,7 +636,11 @@ posterButton?.addEventListener("click", async () => {
   const posterLoading = document.querySelector("#posterLoading");
   const promoPreview = document.querySelector("#promoPreview");
   const bottomActions = document.querySelector("#bottomActions");
-  if (posterLoading) posterLoading.hidden = false;
+  if (posterLoading) {
+    posterLoading.hidden = false;
+    posterLoading.classList.add("is-active");
+    posterLoading.setAttribute("aria-busy", "true");
+  }
   if (promoPreview) promoPreview.hidden = true;
   if (bottomActions) bottomActions.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
@@ -669,7 +673,11 @@ posterButton?.addEventListener("click", async () => {
   } catch (error) {
     setMarketingStatus(error.message || "Poster generation failed. Please try again.", "error");
   } finally {
-    if (posterLoading) posterLoading.hidden = true;
+    if (posterLoading) {
+      posterLoading.classList.remove("is-active");
+      posterLoading.hidden = true;
+      posterLoading.setAttribute("aria-busy", "false");
+    }
     setBusy(posterButton, false, "Designing poster…");
   }
 });

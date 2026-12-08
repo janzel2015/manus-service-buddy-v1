@@ -763,7 +763,9 @@ posterButton?.addEventListener("click", async () => {
     }
     const business = localStorage.getItem("sb-profile-name") || "Your Business";
     const phone = localStorage.getItem("sb-profile-phone") || "";
-    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone, result.artStyle);\n    await savePosterToHistory(finalPoster, campaign.service);\n    renderPosterHistory();
+    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone, result.artStyle);
+    await savePosterToHistory(finalPoster, campaign.service);
+    renderPosterHistory();
     if (posterBlobUrl) URL.revokeObjectURL(posterBlobUrl);
     const comma = finalPoster.indexOf(",");
     const binary = atob(finalPoster.slice(comma + 1));

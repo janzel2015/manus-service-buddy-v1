@@ -555,11 +555,11 @@ async function renderPosterHistory() {
     console.warn("Poster history could not be loaded:", error);
   }
 }
-\nasync function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone) {
+\nasync function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone, artStyle) {
   const image = await loadPosterImage(imageDataUrl);
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
-  canvas.height = 1536;
+  canvas.height = 1820;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Your browser could not prepare the poster.");
   const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
@@ -737,7 +737,7 @@ posterButton?.addEventListener("click", async () => {
     }
     const business = localStorage.getItem("sb-profile-name") || "Your Business";
     const phone = localStorage.getItem("sb-profile-phone") || "";
-    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone);\n    await savePosterToHistory(finalPoster, campaign.service);\n    renderPosterHistory();
+    const finalPoster = await composeMarketingPoster(result.imageDataUrl, campaign.service, campaign.prompt, business, phone, result.artStyle);\n    await savePosterToHistory(finalPoster, campaign.service);\n    renderPosterHistory();
     if (posterBlobUrl) URL.revokeObjectURL(posterBlobUrl);
     const comma = finalPoster.indexOf(",");
     const binary = atob(finalPoster.slice(comma + 1));

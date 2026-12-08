@@ -580,7 +580,15 @@ async function renderPosterHistory() {
   ctx.fillStyle = bottomShade;
   ctx.fillRect(0, 1120, 1024, 700);
 
-  const accent = "#FFC46B";
+  const palettes = {
+    "bold-red": { accent: "#FFD33D", ink: "#9D1D18", label: "BOLD LOCAL SERVICE" },
+    "navy-gold": { accent: "#E9C77B", ink: "#14233A", label: "CRAFTED WITH CARE" },
+    "electric-blue": { accent: "#48D8FF", ink: "#063D79", label: "PROFESSIONAL SERVICE" },
+    "rustic": { accent: "#E9A45B", ink: "#60351F", label: "MADE WITH SKILL" },
+    "forest": { accent: "#C5EA75", ink: "#194B37", label: "LOCAL EXPERT SERVICE" }
+  };
+  const palette = palettes[artStyle] || palettes["navy-gold"];
+  const accent = palette.accent;
   const safeBusiness = String(businessName || "Your Local Business").trim().slice(0, 48);
   const safeService = String(service || "Local Services").trim();
   const normalized = safeService.toLowerCase();
@@ -600,19 +608,19 @@ async function renderPosterHistory() {
   ctx.fillStyle = accent;
   ctx.font = "700 25px Arial, sans-serif";
   ctx.textBaseline = "middle";
-  ctx.fillText("LOCAL SERVICE  •  PERSONAL ATTENTION", 100, 109);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "700 34px Arial, sans-serif";
+  ctx.fillText(palette.label + "  •  PERSONAL ATTENTION", 100, 109);
+  ctx.fillStyle = accent;
+  ctx.font = "900 38px Arial Black, Arial, sans-serif";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(safeBusiness.toUpperCase(), 76, 218, 870);
   ctx.fillStyle = accent;
-  ctx.font = "800 32px Arial, sans-serif";
+  ctx.font = "900 38px Arial Black, Arial, sans-serif";
   ctx.fillText(safeService.toUpperCase(), 76, 320, 870);
   ctx.fillStyle = "#FFFFFF";
   ctx.shadowColor = "rgba(0,0,0,.32)";
   ctx.shadowBlur = 18;
-  ctx.font = "900 76px Arial, sans-serif";
-  headline.split("\n").forEach((line, index) => ctx.fillText(line, 72, 430 + index * 94, 880));
+  ctx.font = "900 82px Impact, Arial Black, sans-serif";
+  headline.split("\n").forEach((line, index) => ctx.fillText(line, 72, 430 + index * 102, 880));
   ctx.shadowBlur = 0;
   ctx.fillStyle = accent;
   ctx.fillRect(76, 650, 116, 8);
@@ -620,6 +628,24 @@ async function renderPosterHistory() {
   ctx.font = "500 36px Arial, sans-serif";
   wrapPosterText(ctx, brief, 820, 3).forEach((line, index) => ctx.fillText(line, 76, 738 + index * 52));
 
+  ctx.fillStyle = palette.ink;
+  roundedPosterRect(ctx, 64, 1150, 896, 250, 28);
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 31px Arial, sans-serif";
+  ctx.fillText("SERVICES OFFERED", 100, 1205);
+  const serviceLines = /carpentry|cabinet|woodwork/i.test(safeService)
+    ? ["Custom furniture & cabinets", "Interior repairs & framing", "Doors, shelving & installation", "Project planning & finishing"]
+    : /clean/i.test(safeService)
+      ? ["Home & office cleaning", "Deep cleaning services", "Kitchen & bathroom care", "Reliable scheduled visits"]
+      : /garden|landscap/i.test(safeService)
+        ? ["Garden maintenance", "Planting & landscaping", "Lawn and yard care", "Outdoor space improvement"]
+        : /repair|appliance/i.test(safeService)
+          ? ["Troubleshooting & repair", "Maintenance services", "Parts and installation", "Friendly local support"]
+          : ["Professional service", "Quality workmanship", "Reliable local support", "Contact us for a quote"];
+  ctx.fillStyle = accent;
+  ctx.font = "600 29px Arial, sans-serif";
+  serviceLines.forEach((line, index) => ctx.fillText("•  " + line, 104, 1260 + index * 38));
   ctx.fillStyle = accent;
   roundedPosterRect(ctx, 76, 1480, 520, 100, 50);
   ctx.fill();

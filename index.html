@@ -1379,12 +1379,6 @@
       });
     }
 
-    if (aiSuggestBtn) {
-      aiSuggestBtn.addEventListener('click', function () {
-        loadSuggestions(true);
-      });
-    }
-
     // Auto-refresh chips when service changes (always inject service name)
     if (serviceSelect) {
       serviceSelect.addEventListener('change', function () {
@@ -1410,68 +1404,6 @@
     // Initial chips with current service name
     loadSuggestions(false);
 
-    // Real API flow: generate the poster, then automatically request a video.
-    if (generateBtn) {
-      generateBtn.addEventListener('click', async function () {
-        if (generating) return;
-        var text = (promptTa && promptTa.value.trim()) || '';
-        if (!text) {
-          if (statusEl) {
-            statusEl.hidden = false;
-            statusEl.textContent = 'Write a short ad or tap a suggestion first.';
-          }
-          if (promptTa) promptTa.focus();
-          return;
-        }
-        if (postersLeftEl && Number(postersLeftEl.textContent) <= 0) {
-          setMarketingError('No poster credits remaining. Please contact the administrator.');
-          return;
-        }
-        if (videosLeftEl && Number(videosLeftEl.textContent) <= 0) {
-          setMarketingError('No video credits remaining. Please contact the administrator.');
-          return;
-        }
-
-        setBusy(true);
-        showLoading(true);
-        var oldVideo = document.getElementById('generatedVideo');
-        var oldPoster = document.getElementById('generatedPoster');
-        if (oldVideo) {
-          oldVideo.pause();
-          oldVideo.removeAttribute('src');
-          oldVideo.load();
-          oldVideo.hidden = true;
-        }
-        if (oldPoster) oldPoster.hidden = true;
-        var oldFallback = document.getElementById('promoFallback');
-        if (oldFallback) oldFallback.style.display = 'block';
-        if (statusEl) {
-          statusEl.hidden = true;
-          statusEl.style.color = '';
-        }
-        setLoadingMessage('Generating a real advertising image for ' + getService() + '…');
-        try {
-          await generatePosterAndVideo(text);
-        } catch (error) {
-          setMarketingError(error && error.message ? error.message : 'Poster generation failed. Please try again.');
-        } finally {
-          setBusy(false);
-        }
-      });
-    }
-
-    if (captionBtn && captionOut) {
-      captionBtn.addEventListener('click', function () {
-        var service = getService();
-        var ad = (promptTa && promptTa.value.trim()) || 'Quality work, free estimates.';
-        captionOut.hidden = false;
-        captionOut.innerHTML =
-          '<strong>Caption</strong><br>' +
-          ad + ' 🔨 Book ' + BUSINESS_NAME + ' today.<br><br>' +
-          '<strong>Hashtags</strong><br>' +
-          '#KapCarpentry #' + service.replace(/\s+/g, '') + ' #HomeImprovement #FreeEstimate #LocalTrades';
-      });
-    }
   })();
   </script>
 </body>

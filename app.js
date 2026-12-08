@@ -422,6 +422,60 @@ function dataUrlToBlobUrl(dataUrl) {
 }
 let videoObjectUrl = "";
 
+async function createBrowserAnimatedVideo(posterDataUrl) {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    throw new Error("This browser cannot create a video fallback. Please use an updated Chrome browser.");
+  }
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Could not load the generated poster for animation."));
+    img.src = posterDataUrl;
+  });
+  const maxWidth = 720;
+  const maxHeight = 1280;
+  const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+  const width = Math.max(2, Math.round(image.naturalWidth * scale / 2) * 2);
+  const height = Math.max(2, Math.round(image.naturalHeight * scale / 2) * 2);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { alpha: false });
+  if (!context) throw new Error("Could not initialize the video canvas.");
+  const stream = canvas.captureStream(24);
+  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+    ? "video/webm;codecs=vp9"
+    : "video/webm;codecs=vp8";
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2500000 });
+  const chunks = [];
+  recorder.ondataavailable = (event) => { if (event.data?.size) chunks.push(event.data); };
+  const stopped = new Promise((resolve, reject) => {
+    recorder.onstop = resolve;
+    recorder.onerror = () => reject(new Error("Browser video recording failed."));
+  });
+  const duration = 6000;
+  let startedAt = 0;
+  const draw = (now) => {
+    if (!startedAt) startedAt = now;
+    const progress = Math.min(1, (now - startedAt) / duration);
+    const zoom = 1 + 0.07 * progress;
+    const drawWidth = width * zoom;
+    const drawHeight = height * zoom;
+    context.fillStyle = "#101827";
+    context.fillRect(0, 0, width, height);
+    context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    if (progress < 1) requestAnimationFrame(draw);
+    else recorder.stop();
+  };
+  recorder.start(200);
+  requestAnimationFrame(draw);
+  await stopped;
+  stream.getTracks().forEach((track) => track.stop());
+  const blob = new Blob(chunks, { type: "video/webm" });
+  if (!blob.size) throw new Error("The browser produced an empty video.");
+  return blob;
+}
+
 function setMarketingStatus(message, state = "info") {
   if(!marketingStatus) return;
   marketingStatus.textContent = message;
@@ -505,20 +559,29 @@ aiSuggestButton?.addEventListener("click", async () => {
       chip.type = "button";
       chip.className = "mk-chip is-ai";
       chip.textContent = item.label || item.prompt || "Use suggestion";
-      chip.title = item.prompt || "";
-      chip.addEventListener("click", () => {
-        if (promptField) {
-          promptField.value = String(item.prompt || item.label || "").slice(0, 200);
-          updatePromptCount();
-          promptField.focus();
-        }
-      });
+      chip.dataset.prompt = String(item.prompt || item.label || "").slice(0, 200);
       suggestionsWrap?.append(chip);
     });
     if (suggestionsStatus) suggestionsStatus.textContent = "Choose an idea to use it in your ad.";
   } catch (error) {
+    const service = serviceSelect?.value || "General Services";
+    const business = localStorage.getItem("sb-profile-name") || "Your Business";
+    const ideas = [
+      { label: service + " · free estimate", prompt: business + " — professional " + service.toLowerCase() + ". Ask us for a free estimate today!" },
+      { label: "Quality service", prompt: "Choose " + business + " for reliable " + service.toLowerCase() + ". Message us to get started." },
+      { label: "Transform your space", prompt: business + " can help with your " + service.toLowerCase() + " project. Contact us today!" },
+      { label: "Book a consultation", prompt: "Need " + service.toLowerCase() + "? Talk to " + business + " and discuss your project today." }
+    ];
+    ideas.forEach((item) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "mk-chip";
+      chip.textContent = item.label;
+      chip.dataset.prompt = item.prompt.slice(0, 200);
+      suggestionsWrap?.append(chip);
+    });
     if (suggestionsStatus) {
-      suggestionsStatus.textContent = error.message || "AI suggestions are unavailable.";
+      suggestionsStatus.textContent = "AI suggestions are temporarily unavailable. Showing ready-to-use ideas instead.";
       suggestionsStatus.classList.add("is-error");
     }
   } finally {
@@ -537,7 +600,15 @@ captionButton?.addEventListener("click", async () => {
     if(captionOutput) captionOutput.hidden = false;
     setMarketingStatus("Caption and hashtags are ready.", "success");
   } catch (error) {
-    setMarketingStatus(error.message || "Caption generation failed. Please try again.", "error");
+    const service = serviceSelect?.value || "local services";
+    const business = localStorage.getItem("sb-profile-name") || "Your Business";
+    const brief = promptField?.value.trim() || "Quality service and dependable results.";
+    const hashtag = service.replace(/[^a-z0-9]/gi, "");
+    if (captionOutput) {
+      captionOutput.textContent = business + " is ready to help with " + service.toLowerCase() + "! " + brief + " Message us today to discuss your project. #" + hashtag + " #LocalServices #ContactUs";
+      captionOutput.hidden = false;
+    }
+    setMarketingStatus("AI caption service is unavailable right now. A ready-to-edit caption draft is shown instead.", "error");
   } finally {
     setBusy(captionButton, false, "Writing caption…");
   }
@@ -597,17 +668,25 @@ videoButton?.addEventListener("click", async () => {
   setBusy(videoButton, true, "Creating video…");
   setMarketingStatus("Animating your poster with Hugging Face. This can take a little while…");
   try {
-    const response = await fetch("/api/marketing/video", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...getCampaignPayload(), imageDataUrl: posterDataUrl })
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      throw new Error(data.error || `Video request failed (${response.status}).`);
+    let blob;
+    let usedBrowserFallback = false;
+    try {
+      const response = await fetch("/api/marketing/video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...getCampaignPayload(), imageDataUrl: posterDataUrl })
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || `Video request failed (${response.status}).`);
+      }
+      blob = await response.blob();
+      if (!blob.size) throw new Error("The video provider returned an empty video.");
+    } catch (providerError) {
+      usedBrowserFallback = true;
+      setMarketingStatus("AI video provider is unavailable or out of credits. Creating a simple animated video in your browser…", "info");
+      blob = await createBrowserAnimatedVideo(posterDataUrl);
     }
-    const blob = await response.blob();
-    if (!blob.size) throw new Error("Hugging Face returned an empty video.");
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
     videoObjectUrl = URL.createObjectURL(blob);
     const promoPreview = document.querySelector("#promoPreview");
@@ -618,7 +697,13 @@ videoButton?.addEventListener("click", async () => {
     videoDownload.href = videoObjectUrl;
     videoDownload.hidden = false;
     generatedVideo.play().catch(() => {});
-    setMarketingStatus("Your video ad is ready to preview or download.", "success");
+    videoDownload.download = blob.type.includes("webm") ? "service-buddy-promo.webm" : "service-buddy-promo.mp4";
+    setMarketingStatus(
+      usedBrowserFallback
+        ? "Your poster has been turned into a simple animated video in your browser. (AI motion generation is unavailable.)"
+        : "Your AI-generated video ad is ready to preview or download.",
+      "success"
+    );
   } catch (error) {
     setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
   } finally {

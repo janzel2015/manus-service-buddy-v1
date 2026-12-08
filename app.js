@@ -404,6 +404,7 @@ const posterButton = document.querySelector(".create-poster");
 const videoButton = document.querySelector("#createVideoAction");
 const serviceSelect = document.querySelector("#serviceSelect");
 const promptField = document.querySelector("#posterPrompt");
+const suggestionsWrap = document.querySelector("#promptSuggestions");
 const generatedPoster = document.querySelector("#generatedPoster");
 const generatedVideo = document.querySelector("#generatedVideo");
 const captionOutput = document.querySelector("#captionOutput");
@@ -529,7 +530,6 @@ document.querySelectorAll(".mk-showcase-card [data-prompt]").forEach((button) =>
 
 /* AI prompt suggestions and live character counter */
 const aiSuggestButton = document.querySelector("#aiSuggestBtn");
-const suggestionsWrap = document.querySelector("#promptSuggestions");
 const suggestionsStatus = document.querySelector("#suggestStatus");
 const charCount = document.querySelector("#posterCharCount");
 function updatePromptCount() {

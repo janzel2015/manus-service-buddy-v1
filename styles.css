@@ -444,3 +444,19 @@ button, select, textarea, input { -webkit-tap-highlight-color: transparent; touc
 .marketing-header .menu-button span{display:block!important;width:21px!important;height:2.5px!important;margin:0!important;border-radius:3px!important;background:#fff!important;pointer-events:none}
 body.drawer-open{overflow:hidden!important;touch-action:none}
 @media(min-width:600px){.menu-drawer{left:max(0px,calc((100vw - min(100vw,430px))/2))!important}}
+\n
+/* Portrait poster history above the merchant welcome card */
+.poster-history{margin:0 0 16px;padding:14px 14px 12px;border:1px solid #ffffff1c;border-radius:18px;background:linear-gradient(145deg,#171d43,#101632);color:#fff;overflow:hidden}
+.poster-history-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 0 11px}
+.poster-history-kicker{margin:0 0 3px;color:#ffb46b;font-size:9px;font-weight:800;letter-spacing:.16em}
+.poster-history-heading h2{margin:0;color:#fff;font-size:17px;font-weight:850}
+.poster-history-hint{color:#b9c4e8;font-size:11px;font-weight:700}
+.poster-history-rail{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 1px 7px;touch-action:pan-x}
+.poster-history-rail::-webkit-scrollbar{display:none}
+.poster-history-empty{margin:0;width:100%;padding:18px 10px;border:1px dashed #ffffff38;border-radius:12px;color:#c5cbe0;text-align:center;font-size:12px}
+.poster-history-item{flex:0 0 104px;width:104px;scroll-snap-align:start;border:1px solid #ffffff32;border-radius:12px;overflow:hidden;background:#0b1028;padding:0;text-align:left;color:#fff;cursor:pointer}
+.poster-history-item img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#252b49}
+.poster-history-item span{display:block;padding:7px 7px 8px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#promoPreview{aspect-ratio:9/16;min-height:0;width:min(100%,390px);margin-left:auto!important;margin-right:auto!important}
+#promoPreview .generated-poster{width:100%;height:100%;aspect-ratio:9/16;object-fit:cover}
+@media(max-width:370px){.poster-history-item{flex-basis:88px;width:88px}}

@@ -555,7 +555,7 @@ async function renderPosterHistory() {
     console.warn("Poster history could not be loaded:", error);
   }
 }
-\nasync function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone, artStyle) {
+async function composeMarketingPoster(imageDataUrl, service, brief, businessName, phone, artStyle) {
   const image = await loadPosterImage(imageDataUrl);
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -801,4 +801,4 @@ posterDownload?.addEventListener("click", (event) => {
     window.open(posterDownload.href, "_blank");
   }
 });
-\nrenderPosterHistory();\n
+renderPosterHistory();

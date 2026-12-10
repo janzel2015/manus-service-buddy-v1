@@ -1,61 +1,79 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1028">
-  <meta name="description" content="Manage your Service Buddy subscription and usage.">
-  <title>Subscription — Service Buddy</title>
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#031b58" />
+  <meta name="description" content="Service Buddy Ai — Find. Connect. Grow. Your smart business partner." />
+  <title>Service Buddy Ai</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#182235;font-family:Inter,Arial,sans-serif;min-height:100vh}
-    .top{background:linear-gradient(135deg,#0d6b75,#083b42);color:#fff;padding:22px 18px 30px;border-radius:0 0 26px 26px}
-    .top-inner,.main{width:min(100% - 32px,760px);margin:auto}.back{display:inline-flex;color:#fff;text-decoration:none;font-weight:700;font-size:14px;margin-bottom:24px}
-    .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}.top h1{font-size:30px;line-height:1.15;margin:8px 0}.top p{margin:8px 0 0;color:#e1f4f1;font-size:14px;line-height:1.6}
-    .main{padding:22px 0 42px}.card{background:#fff;border:1px solid #e5ebf0;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px rgba(15,35,55,.045)}
-    .card h2{font-size:18px;margin:0 0 7px}.muted{color:#687789;font-size:13px;line-height:1.55;margin:0}
-    .status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 11px;background:#fff5df;color:#8b5b08;font-size:12px;font-weight:800;margin-top:14px}
-    .dot{width:7px;height:7px;background:#e4a329;border-radius:50%}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-    .stat{background:#f5f9fa;border:1px solid #e6eff0;border-radius:14px;padding:15px}.stat strong{display:block;font-size:27px;color:#087f70}.stat span{display:block;color:#607080;font-size:12px;font-weight:600;margin-top:4px}
-    .notice{background:#eef8f6;border:1px solid #cce9e3;border-radius:14px;padding:14px;color:#315d57;font-size:13px;line-height:1.55;margin-top:16px}
-    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;padding:12px 17px;font-size:13px;font-weight:800}.primary{background:#087f70;color:#fff}.secondary{background:#edf2f5;color:#334155}
-    footer{text-align:center;color:#84909d;font-size:11px;padding:10px 0 28px}
-    @media(max-width:420px){.top h1{font-size:26px}.card{padding:17px}}
+    :root {
+      --navy: #03164d;
+      --blue: #087cff;
+      --cyan: #00d9ff;
+      --yellow: #ffd500;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #020d32; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 18px;
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(ellipse at top, #063b9b 0%, #03164d 48%, #010824 100%);
+    }
+    .poster-wrap {
+      position: relative;
+      width: min(100%, 560px);
+      line-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(0, 195, 255, .35), 0 18px 55px rgba(0,0,0,.5);
+    }
+    .poster-wrap img { display: block; width: 100%; height: auto; }
+    /* Invisible clickable areas sit directly over the Basic and Premium price headers. */
+    .price-link {
+      position: absolute;
+      top: 48.5%;
+      height: 10.2%;
+      display: block;
+      border-radius: 22px;
+      background: transparent;
+      text-decoration: none;
+      -webkit-tap-highlight-color: rgba(0, 217, 255, .18);
+    }
+    .price-link.basic { left: 41%; width: 28%; }
+    .price-link.premium { left: 69%; width: 30.5%; }
+    .price-link:focus-visible { outline: 4px solid #fff; outline-offset: -5px; background: rgba(255,255,255,.10); }
+    .hint { width: min(100%, 560px); margin: 0; color: #b9d9ff; text-align: center; font-size: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <header class="top">
-    <div class="top-inner">
-      <a class="back" href="/">← Back to dashboard</a>
-      <div class="eyebrow">Service Buddy</div>
-      <h1>Subscription &amp; credits</h1>
-      <p>View your account usage and subscription information.</p>
-    </div>
-  </header>
-  <main class="main">
-    <section class="card" aria-labelledby="plan-title">
-      <h2 id="plan-title">Your subscription</h2>
-      <p class="muted">Your plan and billing status will appear here when subscription billing is connected.</p>
-      <div class="status"><span class="dot"></span> Billing not connected</div>
-      <div class="notice">Plan purchases and automatic renewals are not enabled yet. Please contact the administrator for plan activation or billing assistance.</div>
-    </section>
-    <section class="card" aria-labelledby="usage-title">
-      <h2 id="usage-title">Marketing credits</h2>
-      <p class="muted">Demo balances currently shown in the dashboard.</p>
-      <div class="stats">
-        <div class="stat"><strong>8</strong><span>Poster credits</span></div>
-        <div class="stat"><strong>4</strong><span>Video credits</span></div>
-      </div>
-      <div class="actions">
-        <a class="btn primary" href="/#marketing">Open AI Marketing</a>
-        <a class="btn secondary" href="/">Return home</a>
-      </div>
-    </section>
-    <footer>Service Buddy · Subscription</footer>
+  <main class="poster-wrap" aria-label="Service Buddy Ai marketing poster">
+    <img src="assets/service-buddy-ai-poster.png" alt="Service Buddy Ai — Find. Connect. Grow. Basic ₱199 monthly and Premium ₱399 monthly plans." />
+    <!-- Click the Basic or Premium price area on the poster. Add your own URL below. -->
+    <a class="price-link basic" href="" data-plan="Basic" aria-label="Choose Basic plan, ₱199 per month" title="Basic — ₱199/month"></a>
+    <a class="price-link premium" href="" data-plan="Premium" aria-label="Choose Premium plan, ₱399 per month" title="Premium — ₱399/month"></a>
   </main>
+  <p class="hint">Tap the Basic ₱199 or Premium ₱399 price area on the poster. Add your checkout links in index.html.</p>
+
+  <script>
+    // Leave blank until you are ready to add your payment or registration links.
+    document.querySelectorAll('.price-link').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        if (!button.getAttribute('href') || button.getAttribute('href').trim() === '#') {
+          event.preventDefault();
+          alert('Add your ' + button.dataset.plan + ' plan URL in index.html first.');
+        }
+      });
+    });
+  </script>
 </body>
 </html>

@@ -361,6 +361,10 @@ function renderWorkspace(page) {
 }
 
 function navigateTo(destination) {
+  if (destination === "Subscription") {
+    window.location.href = "/subscription/index.html";
+    return;
+  }
   const bottomNav = document.querySelectorAll(".nav-item");
   bottomNav.forEach((item) => item.classList.toggle("active", item.dataset.tab === destination));
   menu?.querySelectorAll(".drawer-link").forEach((item) => item.classList.toggle("selected", item.dataset.drawerItem === destination));

@@ -1,19 +1,21 @@
 // Favicon: use logo.png so browser stops 404ing on /favicon.ico
 (function(){ if(!document.querySelector('link[rel~="icon"]')){ var l=document.createElement('link'); l.rel='icon'; l.type='image/png'; l.href='/assets/logo.png'; document.head.appendChild(l); } })();
 const categories = [
-  ["Appliance Repair", "🔌", "#71839e"], ["Gardening / Gardener", "🌿", "#19c861"], ["Laundry", "👕", "#b497f7"], ["Nail Technician", "💅", "#eb69b2"],
-  ["Makeup Artist", "💄", "#dc2074"], ["Driver", "🚗", "#ef86bf"], ["Laundry Services", "👕", "#377deb"], ["Cook / Chef", "🍳", "#ffca48"],
-  ["Carpenter", "🪚", "#ed9b46"], ["Plumber", "🔧", "#48b9db"], ["Electrician", "💡", "#f4c644"], ["Painter", "🖌️", "#e9785b"],
-  ["House Cleaning", "🧹", "#47c4b4"], ["AC Repair", "❄️", "#68a8eb"], ["Hair Stylist", "💇", "#da79bf"], ["Barber", "💈", "#6f87d8"],
-  ["Mason", "🧱", "#d77c51"], ["Welder", "🧑‍🏭", "#6484a1"], ["Roofer", "🏠", "#dc8152"], ["Pest Control", "🐜", "#83bd61"],
-  ["Moving Service", "📦", "#d7a845"], ["Car Wash", "🚿", "#43b6e4"], ["Phone Repair", "📱", "#8e83dc"], ["Computer Repair", "💻", "#6888d6"],
-  ["Tutor", "📚", "#e4b34d"], ["Photographer", "📷", "#8a9ab3"], ["Event Planner", "🎉", "#dd77a6"], ["Tailor", "🧵", "#a87acb"],
-  ["Pet Groomer", "🐩", "#d59660"], ["Babysitter", "🧸", "#eb8a9b"], ["Massage Therapist", "💆", "#84bd96"], ["Fitness Trainer", "🏋️", "#e67363"],
-  ["Locksmith", "🔐", "#9a9eac"], ["Handyman", "🛠️", "#d99041"], ["Flooring", "🪵", "#bb905d"], ["Window Cleaning", "🪟", "#64c4d2"],
-  ["Pool Service", "🏊", "#43acd1"], ["Car Mechanic", "🚘", "#d4755c"], ["Delivery", "🛵", "#e5ad53"], ["Dry Cleaning", "🧥", "#9a86d5"],
-  ["Interior Design", "🛋️", "#da9f73"], ["Plastering", "🧱", "#ab927e"], ["Gardener", "🪴", "#73bd61"], ["Floor Repair", "🪚", "#d99a55"],
-  ["Roof Repair", "🪜", "#d87b57"], ["Appliance Install", "🔌", "#7a91b5"], ["Shoe Repair", "👞", "#a98562"], ["Catering", "🥘", "#e47b52"],
-  ["Elder Care", "🤝", "#79b6a3"], ["Other Services", "＋", "#7681ba"]
+  ["Carpenter", "🪚", "#ed9b46"],
+  ["Plumber", "🔧", "#48b9db"],
+  ["Electrician", "💡", "#f4c644"],
+  ["Barber", "💈", "#6f87d8"],
+  ["Massage Therapist", "💆", "#84bd96"],
+  ["House Cleaning", "🧹", "#47c4b4"],
+  ["Aircon Technician", "❄️", "#68a8eb"],
+  ["Painter", "🖌️", "#e9785b"],
+  ["Appliance Repair", "🔌", "#71839e"],
+  ["Gardening / Gardener", "🌿", "#19c861"],
+  ["Nail Technician", "💅", "#eb69b2"],
+  ["Makeup Artist", "💄", "#dc2074"],
+  ["Laundry Services", "👕", "#377deb"],
+  ["Motorcycle Mechanic", "🏍️", "#d4755c"],
+  ["Pest Control", "🐜", "#83bd61"]
 ];
 
 const track = document.querySelector("#categoryTrack");

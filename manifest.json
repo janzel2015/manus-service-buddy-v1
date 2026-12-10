@@ -1,0 +1,19 @@
+{
+  "name": "Service Buddy — Kap Carpentry",
+  "short_name": "Service Buddy",
+  "description": "Kap Carpentry service-provider dashboard and AI marketing tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0c1028",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1028">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Service Buddy">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
   <meta name="description" content="Kap Carpentry service-provider dashboard with swipeable service categories and recent bookings.">
   <title>Kap Carpentry — Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1648,6 +1655,53 @@
           '<strong>Hashtags</strong><br>' +
           '#KapCarpentry #' + service.replace(/\s+/g, '') + ' #HomeImprovement #FreeEstimate #LocalTrades';
       });
+    }
+  })();
+  </script>
+  <script>
+  (() => {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((error) => {
+          console.warn("Service worker registration failed:", error);
+        });
+      });
+    }
+
+    let installPrompt = null;
+    let installButton = null;
+    function showInstallButton() {
+      if (installButton || document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.content !== "yes") return;
+      installButton = document.createElement("button");
+      installButton.type = "button";
+      installButton.textContent = "＋ Install app";
+      installButton.setAttribute("aria-label", "Install Service Buddy app");
+      installButton.style.cssText = "position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:9999;border:0;border-radius:999px;padding:12px 17px;background:#087f70;color:#fff;font:700 14px Inter,Arial,sans-serif;box-shadow:0 5px 18px rgba(0,0,0,.2);cursor:pointer";
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) {
+          alert("To install Service Buddy on iPhone/iPad, tap Share, then choose Add to Home Screen.");
+          return;
+        }
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton?.remove();
+        installButton = null;
+      });
+      document.body.appendChild(installButton);
+    }
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      showInstallButton();
+    });
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      installButton?.remove();
+      installButton = null;
+    });
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches) {
+      window.addEventListener("load", showInstallButton, { once: true });
     }
   })();
   </script>

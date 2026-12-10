@@ -56,7 +56,6 @@ for (let page = 0; page < pageCount; page += 1) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "category-card";
-    card.style.backgroundColor = color;
     card.setAttribute("aria-label", name);
     card.innerHTML = `<span class="category-emoji" aria-hidden="true">${emoji}</span><span class="category-name">${name}</span>`;
     card.addEventListener("click", () => {

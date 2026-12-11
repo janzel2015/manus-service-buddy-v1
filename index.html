@@ -953,7 +953,7 @@
 
   <script>
   (function () {
-    // Config: point this at your Modal / backend endpoint that uses MODAL_API_KEY
+    // Grok-powered backend endpoint; the API key stays server-side.
     // Example: '/api/ai-suggest' or a Modal web endpoint URL
     var AI_SUGGEST_URL = window.AI_SUGGEST_URL || '/api/marketing/suggest';
     var BUSINESS_NAME = 'Kap Carpentry';
@@ -1453,7 +1453,7 @@
     }
 
     /**
-     * Call backend that uses MODAL_API_KEY (never expose the key in the browser).
+     * Call the Grok-powered backend (never expose the API key in the browser).
      * Expected response: { suggestions: [ { label, prompt } ] }
      * or { prompts: ["..."] }
      */
@@ -1499,7 +1499,7 @@
             prompt: prompt.slice(0, 200)
           };
         }).filter(function (x) { return x.prompt; });
-        mapped._source = data.source || 'muse';
+        mapped._source = data.source || 'local';
           mapped._warning = data.warning || data.error || '';
         return mapped;
       });
@@ -1511,7 +1511,7 @@
       renderChips(localSuggestions(service), false);
 
       if (!preferAi) {
-        setSuggestStatus('Includes “' + service + '” · tap ✨ AI suggest (Muse)');
+        setSuggestStatus('Includes “' + service + '” · tap ✨ AI suggest (Grok)');
         return Promise.resolve();
       }
 
@@ -1526,10 +1526,10 @@
       return fetchAiSuggestions(service)
         .then(function (list) {
           if (list && list.length) {
-            var fromAi = !list._source || list._source === 'muse';
+            var fromAi = list._source === 'grok';
             renderChips(list, fromAi);
             if (list._source === 'local') {
-              setSuggestStatus((list._warning || 'AI suggest unavailable — check Vercel env MODEL_API_KEY and redeploy'), true);
+              setSuggestStatus((list._warning || 'Grok AI unavailable — showing built-in Pinoy suggestions. Check XAI_API_KEY and Grok model access in Vercel.'), true);
             } else {
               setSuggestStatus('AI suggestions for ' + service + ' · includes business name');
             }
@@ -1541,7 +1541,7 @@
         .catch(function () {
           // Fallback: local templates with service name (no key / offline)
           renderChips(localSuggestions(service), false);
-          setSuggestStatus('AI offline — local tips for ' + service + ' (set MODEL_API_KEY or MODAL_API_KEY)', true);
+          setSuggestStatus('Grok AI unavailable — showing local Pinoy suggestions for ' + service + '. Check XAI_API_KEY and Grok model access.', true);
         })
         .finally(function () {
           suggestBusy = false;

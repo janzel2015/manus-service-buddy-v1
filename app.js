@@ -540,6 +540,7 @@ aiSuggestButton?.addEventListener("click", async () => {
     });
     const suggestions = Array.isArray(result.suggestions) ? result.suggestions : [];
     if (!suggestions.length) throw new Error("No suggestions were returned.");
+    const usingLocalSuggestions = result.source === "local";
     suggestions.forEach((item) => {
       const chip = document.createElement("button");
       chip.type = "button";
@@ -555,7 +556,12 @@ aiSuggestButton?.addEventListener("click", async () => {
       });
       suggestionsWrap?.append(chip);
     });
-    if (suggestionsStatus) suggestionsStatus.textContent = "Choose an idea to use it in your ad.";
+    if (suggestionsStatus) {
+      suggestionsStatus.textContent = usingLocalSuggestions
+        ? "AI suggestions are temporarily unavailable. Showing ready-to-use local ideas instead."
+        : "Choose an idea to use it in your ad.";
+      suggestionsStatus.classList.toggle("is-error", usingLocalSuggestions);
+    }
   } catch (error) {
     if (suggestionsStatus) {
       suggestionsStatus.textContent = error.message || "AI suggestions are unavailable.";

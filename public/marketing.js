@@ -1008,7 +1008,9 @@ function localSuggestionFallback(service, business, count = 4) {
 
 /* -------------------------------------------------------
    VIDEO PROVIDER
------------------------------async function generateGrokVideo({ image, service, prompt, business = DEFAULT_BUSINESS }) {
+------------------------------------------------------- */
+
+async function generateGrokVideo({ image, service, prompt, business = DEFAULT_BUSINESS }) {
   const apiKey = (process.env.XAI_API_KEY || "").trim();
 
   if (!apiKey) {

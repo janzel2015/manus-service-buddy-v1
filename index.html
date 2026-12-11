@@ -1564,7 +1564,9 @@
     }
 
     if (aiSuggestBtn) {
-      aiSuggestBtn.addEventListener('click', function () {
+      aiSuggestBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (suggestBusy) return;
         loadSuggestions(true);
       });
     }

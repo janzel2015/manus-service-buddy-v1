@@ -1028,7 +1028,7 @@ function localSuggestionFallback(service, business, count = 4) {
     "Style: Clean commercial local-service ad, bright natural daylight, realistic materials, sharp focus, accurate colors, photorealistic, not cartoon, not CGI.",
     "Mood: Friendly, trustworthy, professional, easy to book.",
     "Avoid: distorted hands or faces, morphing text, flickering, fast cuts, zoom blur, new people, unrelated trades, incorrect tools, unsafe work practices, fictional certifications, cluttered backgrounds.",
-    "Technical: 10 seconds duration, 24fps, high detail, 4K feel, keep the poster's original framing (portrait / square / landscape)."
+    "Technical: exactly 10 seconds duration, 24fps, 480p output, keep the poster's original framing (portrait / square / landscape)."
   ].join(" ");
 
   // Vercel's current video route is limited to 60 seconds. Keep a safety
@@ -1076,7 +1076,7 @@ function localSuggestionFallback(service, business, count = 4) {
       prompt: campaignPrompt,
       image: { url: posterImage },
       duration: 10,
-      resolution: "720p"
+      resolution: "480p"
     })
   });
 

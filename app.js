@@ -527,7 +527,7 @@ aiSuggestButton?.addEventListener("click", async () => {
   setBusy(aiSuggestButton, true, "Thinking…");
   if (suggestionsStatus) {
     suggestionsStatus.hidden = false;
-    suggestionsStatus.textContent = "Generating ideas with Meta AI…";
+    suggestionsStatus.textContent = "Generating Pinoy ad ideas with Grok AI…";
     suggestionsStatus.classList.remove("is-error");
   }
   suggestionsWrap?.querySelectorAll(".mk-chip").forEach((chip) => chip.remove());

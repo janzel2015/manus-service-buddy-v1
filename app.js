@@ -514,63 +514,15 @@ document.querySelectorAll(".mk-showcase-card [data-prompt]").forEach((button) =>
   });
 });
 
-/* AI prompt suggestions and live character counter */
-const aiSuggestButton = document.querySelector("#aiSuggestBtn");
-const suggestionsStatus = document.querySelector("#suggestStatus");
+/* AI prompt character counter.
+   The inline marketing controller in index.html owns the single AI Suggest
+   click handler; do not register a second API request here. */
 const charCount = document.querySelector("#posterCharCount");
 function updatePromptCount() {
   if (charCount && promptField) charCount.textContent = promptField.value.length + "/200";
 }
 promptField?.addEventListener("input", updatePromptCount);
 updatePromptCount();
-aiSuggestButton?.addEventListener("click", async () => {
-  setBusy(aiSuggestButton, true, "Thinking…");
-  if (suggestionsStatus) {
-    suggestionsStatus.hidden = false;
-    suggestionsStatus.textContent = "Generating Pinoy ad ideas with Grok AI…";
-    suggestionsStatus.classList.remove("is-error");
-  }
-  suggestionsWrap?.querySelectorAll(".mk-chip").forEach((chip) => chip.remove());
-  try {
-    const result = await requestJson("/api/marketing/suggest", {
-      service: serviceSelect?.value || "General Services",
-      business: localStorage.getItem("sb-profile-name") || "Kap Carpentry",
-      count: 4,
-      maxLen: 180
-    });
-    const suggestions = Array.isArray(result.suggestions) ? result.suggestions : [];
-    if (!suggestions.length) throw new Error("No suggestions were returned.");
-    const usingLocalSuggestions = result.source === "local";
-    suggestions.forEach((item) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "mk-chip is-ai";
-      chip.textContent = item.label || item.prompt || "Use suggestion";
-      chip.title = item.prompt || "";
-      chip.addEventListener("click", () => {
-        if (promptField) {
-          promptField.value = String(item.prompt || item.label || "").slice(0, 200);
-          updatePromptCount();
-          promptField.focus();
-        }
-      });
-      suggestionsWrap?.append(chip);
-    });
-    if (suggestionsStatus) {
-      suggestionsStatus.textContent = usingLocalSuggestions
-        ? "AI suggestions are temporarily unavailable. Showing ready-to-use local ideas instead."
-        : "Choose an idea to use it in your ad.";
-      suggestionsStatus.classList.toggle("is-error", usingLocalSuggestions);
-    }
-  } catch (error) {
-    if (suggestionsStatus) {
-      suggestionsStatus.textContent = error.message || "AI suggestions are unavailable.";
-      suggestionsStatus.classList.add("is-error");
-    }
-  } finally {
-    setBusy(aiSuggestButton, false, "Thinking…");
-  }
-});
 
 captionButton?.addEventListener("click", async () => {
   setBusy(captionButton, true, "Writing caption…");

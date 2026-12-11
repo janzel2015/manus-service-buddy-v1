@@ -598,10 +598,10 @@ posterButton?.addEventListener("click", async () => {
   videoButton.disabled = true;
   if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
-  setMarketingStatus("Creating your poster with Meta AI…");
+  setMarketingStatus("Creating your 9:16 poster with Grok Imagine…");
   try {
-    const result = await requestJson("/api/marketing/poster", getCampaignPayload());
-    if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) throw new Error("Meta returned an unsupported image format.");
+    const result = await requestJson("/api/marketing/poster", { ...getCampaignPayload(), format: "portrait", bakeText: true });
+    if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) throw new Error("Grok returned an unsupported poster image format.");
     posterDataUrl = result.imageDataUrl;
     const promoPreview = document.querySelector("#promoPreview");
     const posterLoading = document.querySelector("#posterLoading");
@@ -641,7 +641,7 @@ videoButton?.addEventListener("click", async () => {
     return;
   }
   setBusy(videoButton, true, "Creating video…");
-  setMarketingStatus("Animating your poster with Hugging Face. This can take a little while…");
+  setMarketingStatus("Animating your 9:16 poster with Grok Imagine Video. This can take a little while…");
   try {
     const response = await fetch("/api/marketing/video", {
       method: "POST",
@@ -653,7 +653,7 @@ videoButton?.addEventListener("click", async () => {
       throw new Error(data.error || `Video request failed (${response.status}).`);
     }
     const blob = await response.blob();
-    if (!blob.size) throw new Error("Hugging Face returned an empty video.");
+    if (!blob.size) throw new Error("Grok returned an empty video.");
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
     videoObjectUrl = URL.createObjectURL(blob);
     const promoPreview = document.querySelector("#promoPreview");

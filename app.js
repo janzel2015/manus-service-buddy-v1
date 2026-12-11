@@ -495,6 +495,7 @@ function getCampaignPayload() {
 
 
 /* Reference-style preset prompt chips and campaign cards */
+const suggestionsWrap = document.querySelector("#promptSuggestions");
 suggestionsWrap?.addEventListener("click", (event) => {
   const chip = event.target.closest("[data-prompt]");
   if (!chip || !promptField) return;
@@ -515,7 +516,6 @@ document.querySelectorAll(".mk-showcase-card [data-prompt]").forEach((button) =>
 
 /* AI prompt suggestions and live character counter */
 const aiSuggestButton = document.querySelector("#aiSuggestBtn");
-const suggestionsWrap = document.querySelector("#promptSuggestions");
 const suggestionsStatus = document.querySelector("#suggestStatus");
 const charCount = document.querySelector("#posterCharCount");
 function updatePromptCount() {

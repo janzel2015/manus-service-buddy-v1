@@ -1670,8 +1670,9 @@
 
     let installPrompt = null;
     let installButton = null;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     function showInstallButton() {
-      if (installButton || document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.content !== "yes") return;
+      if (installButton || isStandalone) return;
       installButton = document.createElement("button");
       installButton.type = "button";
       installButton.textContent = "＋ Install app";
@@ -1682,15 +1683,29 @@
           alert("To install Service Buddy on iPhone/iPad, tap Share, then choose Add to Home Screen.");
           return;
         }
-        installPrompt.prompt();
-        await installPrompt.userChoice;
-        installPrompt = null;
-        installButton?.remove();
-        installButton = null;
+        const promptEvent = installPrompt;
+        installPrompt = null; // A beforeinstallprompt event can only be used once.
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice?.outcome === "accepted") {
+            installButton?.remove();
+            installButton = null;
+          } else {
+            installButton?.remove();
+            installButton = null;
+          }
+        } catch (error) {
+          console.warn("PWA install prompt failed:", error);
+          installButton?.remove();
+          installButton = null;
+        }
       });
       document.body.appendChild(installButton);
     }
     window.addEventListener("beforeinstallprompt", (event) => {
+      // Suppress the browser mini-infobar only because our own install button
+      // immediately gives the user a way to open the native install dialog.
       event.preventDefault();
       installPrompt = event;
       showInstallButton();

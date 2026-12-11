@@ -1,5 +1,12 @@
 # Provider API notes
 
-Meta Model API authenticates with `Authorization: Bearer <key>` and recommends storing the key in an environment variable, not client code. Poster generation uses `POST https://api.meta.ai/v1/images/generations` with `model: muse-image-1.0`; the response can contain `data[].b64_json` or `data[].url`. Caption generation uses the OpenAI-compatible `POST https://api.meta.ai/v1/chat/completions` endpoint with `muse-spark-1.3`. Sources: [authentication](https://dev.meta.ai/docs/authentication), [image endpoint](https://dev.meta.ai/docs/api-reference/images/create-image), [image response schema](https://dev.meta.ai/docs/api-reference/images/schemas), [chat completions](https://dev.meta.ai/docs/protocols/chat-completions), and [model catalog](https://dev.meta.ai/docs/models).
+All text and marketing copy generation uses the xAI Grok API with the server-side `XAI_API_KEY`.
 
-Hugging Face `InferenceClient.image_to_video` accepts image bytes and a model identifier and returns video bytes. The `Lightricks/LTX-2` Hub metadata was checked on 2026-12-05 and showed live image-to-video routing through `fal-ai` and `wavespeed`; the client uses `provider: auto` so current provider routing stays with Hugging Face. HF tokens need `Make calls to Inference Providers` permission. Sources: [InferenceClient](https://huggingface.co/docs/huggingface_hub/en/package_reference/inference_client), [provider selection](https://huggingface.co/docs/inference-providers/en/index), [model/provider lookup](https://huggingface.co/docs/inference-providers/en/hub-api), and [image-to-video task](https://huggingface.co/tasks/image-to-video).
+- Text, captions, and AI prompt suggestions use `POST https://api.x.ai/v1/chat/completions`.
+- Before text generation, the server checks `GET https://api.x.ai/v1/language-models` and selects a Grok text model available to the configured API key. It falls back through other supported Grok model IDs if a model returns 404.
+- Poster text-to-image uses `POST https://api.x.ai/v1/images/generations` with Grok Imagine Image 2.0.
+- Poster-to-video uses xAI's video generation endpoint with Grok Imagine Video.
+
+Keep `XAI_API_KEY` only in server-side Vercel Environment Variables. Never expose it in browser code.
+
+Official references: [xAI language models](https://docs.x.ai/developers/rest-api-reference/inference/models), [chat completions](https://docs.x.ai/developers/rest-api-reference/inference/chat-completions), [image generation](https://docs.x.ai/developers/rest-api-reference/inference/images), and [video generation](https://docs.x.ai/developers/rest-api-reference/inference/videos).

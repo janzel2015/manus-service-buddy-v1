@@ -888,32 +888,28 @@
   <div class="sbai-app">
     <header class="sbai-topbar">
       <button class="sbai-back" id="marketingBackButton" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="sbai-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/><path d="M19 2l.8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8z"/></svg>Service Buddy AI</div>
+      <button class="sbai-business-brand" id="changeBusinessLogoButton" type="button" aria-label="Change business logo">
+        <img id="brandLogoPreview" class="sbai-business-logo" alt="Business logo" src="/assets/kap-logo.jpg">
+      </button>
+      <div class="sbai-business-copy">
+        <label for="brandBusinessName">Business name</label>
+        <input id="brandBusinessName" type="text" maxlength="80" value="Kap Carpentry" autocomplete="organization" aria-label="Business name">
+        <span>Promote your services with AI</span>
+      </div>
       <button id="marketingMenuButton" class="sbai-menu" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12"/></svg></button>
+      <input id="brandLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button id="clearBrandLogo" type="button" hidden>Remove logo</button>
     </header>
     <div class="sbai-tabs" role="tablist" aria-label="Marketing format">
       <button class="sbai-tab active" id="videoTab" type="button" role="tab" aria-selected="true" aria-controls="videoPanel">Video</button>
       <button class="sbai-tab" id="posterTab" type="button" role="tab" aria-selected="false" aria-controls="posterPanel">Poster</button>
     </div>
 
-    <section class="sbai-branding" aria-label="Business ad branding">
-      <div class="sbai-branding-title">Your business branding</div>
-      <label class="sbai-branding-name" for="brandBusinessName">Business / brand name
-        <input id="brandBusinessName" type="text" maxlength="80" value="Kap Carpentry" autocomplete="organization">
-      </label>
-      <div class="sbai-branding-logo-row">
-        <img id="brandLogoPreview" alt="Business logo preview" src="/assets/kap-logo.jpg">
-        <label class="sbai-logo-upload" for="brandLogoFile">＋ Add / change logo
-          <input id="brandLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
-        </label>
-        <button id="clearBrandLogo" class="sbai-logo-clear" type="button">Remove</button>
-      </div>
-      <p>Business name, service and logo are added to the finished poster and branded video opening frame.</p>
-    </section>
+
 
     <section class="sbai-screen show" id="videoPanel" role="tabpanel" aria-labelledby="videoTab">
       <div class="sbai-media" id="videoMedia">
-        
+        <div class="sbai-empty-preview" id="videoPlaceholder"><span class="sbai-empty-play">▶</span><strong>Your video preview</strong><small>10 seconds · 9:16 · 480p</small></div>
         <div class="sbai-shade"></div>
         <video id="generatedVideo" controls playsinline hidden></video>
         <button class="sbai-play" id="videoPlayButton" type="button" aria-label="Preview video"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></button>
@@ -1219,7 +1215,12 @@
         brandNameInput.value = value; localStorage.setItem("sb-profile-name", value); BUSINESS_NAME = value;
       });
     }
-    if (brandLogoPreview) brandLogoPreview.src = getBrandLogoSource() || "/assets/logo.png";
+    if (brandLogoPreview) {
+      brandLogoPreview.src = getBrandLogoSource() || "/assets/logo.png";
+      brandLogoPreview.addEventListener("click", function () { if (brandLogoInput) brandLogoInput.click(); });
+    }
+    var changeBusinessLogoButton = document.getElementById("changeBusinessLogoButton");
+    if (changeBusinessLogoButton) changeBusinessLogoButton.addEventListener("click", function () { if (brandLogoInput) brandLogoInput.click(); });
     if (brandLogoInput) brandLogoInput.addEventListener("change", function () {
       var file = brandLogoInput.files && brandLogoInput.files[0];
       if (!file) return;

@@ -847,7 +847,28 @@
 </style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>
-</head>
+
+    /* Completion popups for AI suggestions and finished video renders */
+    .sbai-completion-pop{
+      position:fixed;z-index:10050;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));
+      width:min(390px,calc(100vw - 32px));padding:16px;border:1px solid #51417b;border-radius:16px;
+      background:linear-gradient(145deg,#24213b,#151522);color:#fff;box-shadow:0 18px 55px rgba(0,0,0,.48);
+      opacity:0;transform:translate(-50%,24px) scale(.96);pointer-events:none;
+      transition:opacity .24s ease,transform .28s cubic-bezier(.2,.9,.25,1.2)
+    }
+    .sbai-completion-pop.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+    .sbai-completion-top{display:flex;align-items:center;gap:11px}
+    .sbai-completion-icon{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6a4ae6,#bd55d9);font-size:20px}
+    .sbai-completion-copy{min-width:0;flex:1}
+    .sbai-completion-copy strong{display:block;font-size:15px;font-weight:800}
+    .sbai-completion-copy span{display:block;margin-top:3px;color:#c5c2d8;font-size:12px;line-height:1.4}
+    .sbai-completion-close{border:0;background:transparent;color:#aaaabe;font-size:22px;padding:2px 5px}
+    .sbai-completion-actions{display:flex;gap:8px;margin-top:13px}
+    .sbai-completion-action{flex:1;min-height:39px;border:1px solid #554584;border-radius:10px;background:#30264d;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font:700 13px inherit;font-family:inherit}
+    .sbai-completion-action.primary{background:linear-gradient(90deg,#6a4ae6,#a64bb9);border:0}
+    @media(prefers-reduced-motion:reduce){.sbai-completion-pop{transition:none}}
+
+  </head>
 <body>
   <div class="phone-shell">
     <main class="dashboard">
@@ -916,7 +937,6 @@
         <span class="sbai-badge left">00:10</span><span class="sbai-badge ratio">9:16</span><span class="sbai-badge quality">480p</span>
         <div class="sbai-progress"><i></i></div>
       </div>
-      <h3 class="sbai-ready">Your video is ready</h3>
       <div class="sbai-actions">
         <button class="sbai-outline" id="videoPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
         <a class="sbai-outline" id="videoDownload" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Open / Download MP4</a>
@@ -1329,6 +1349,44 @@
       if (event.key === 'Escape') closeMediaLightbox();
     });
 
+    var completionPopTimer = null;
+    function showCompletionPopup(title, message, actions) {
+      var popup = document.getElementById('sbaiCompletionPopup');
+      if (!popup) {
+        popup = document.createElement('div');
+        popup.id = 'sbaiCompletionPopup';
+        popup.className = 'sbai-completion-pop';
+        popup.setAttribute('role', 'status');
+        popup.setAttribute('aria-live', 'polite');
+        document.body.appendChild(popup);
+      }
+      popup.replaceChildren();
+      var top = document.createElement('div'); top.className = 'sbai-completion-top';
+      var icon = document.createElement('div'); icon.className = 'sbai-completion-icon'; icon.textContent = '✦';
+      var copy = document.createElement('div'); copy.className = 'sbai-completion-copy';
+      var heading = document.createElement('strong'); heading.textContent = title;
+      var detail = document.createElement('span'); detail.textContent = message;
+      copy.append(heading, detail);
+      var close = document.createElement('button'); close.type = 'button'; close.className = 'sbai-completion-close'; close.setAttribute('aria-label', 'Close notification'); close.textContent = '×';
+      close.addEventListener('click', function () { popup.classList.remove('show'); });
+      top.append(icon, copy, close); popup.appendChild(top);
+      if (actions && actions.length) {
+        var row = document.createElement('div'); row.className = 'sbai-completion-actions';
+        actions.forEach(function (action) {
+          var control = document.createElement(action.href ? 'a' : 'button');
+          control.className = 'sbai-completion-action' + (action.primary ? ' primary' : '');
+          control.textContent = action.label;
+          if (action.href) { control.href = action.href; control.target = '_blank'; control.rel = 'noopener'; }
+          else { control.type = 'button'; control.addEventListener('click', action.onClick); }
+          row.appendChild(control);
+        });
+        popup.appendChild(row);
+      }
+      window.clearTimeout(completionPopTimer);
+      requestAnimationFrame(function () { popup.classList.add('show'); });
+      completionPopTimer = window.setTimeout(function () { popup.classList.remove('show'); }, actions && actions.length ? 12000 : 6500);
+    }
+
     function setStatus(id, message, error) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -1418,6 +1476,7 @@
           list.appendChild(chip);
         });
         setStatus(statusId, data.source === 'grok' ? '✦ Grok AI suggestions ready. Tap one to use it.' : (data.warning || 'Suggestions ready.'));
+        showCompletionPopup('AI suggestions complete', 'Your AI suggestions are ready. Choose one to add it to your ad text.');
       } catch (error) {
         setStatus(statusId, error.message || 'Could not load AI suggestions.', true);
       } finally {
@@ -1505,7 +1564,11 @@
         var download = document.getElementById('videoDownload');
         download.href = videoSourceUrl; download.target = '_blank'; download.rel = 'noopener'; download.removeAttribute('download');
         download.title = result.hosted ? 'Hosted by xAI for up to 30 days. Open the link and save a copy to your device.' : 'Temporary Grok video link. Open it and save a copy now.';
-        setStatus('videoStatus', 'Step 4 of 4 · Your branded 9:16 video is ready. 10 seconds · 480p.');
+        setStatus('videoStatus', 'Video render complete. Preview or open the MP4 to save it.');
+        showCompletionPopup('Your video is ready!', 'The render is complete. You can preview it now or open the MP4 to download it.', [
+          { label: 'Preview video', primary: true, onClick: function () { previewVideo(); } },
+          { label: 'Open / Download', href: videoSourceUrl }
+        ]);
       } catch (error) {
         setStatus('videoStatus', error.message || 'Video generation failed. Please try again.', true);
       } finally {

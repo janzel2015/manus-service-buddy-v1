@@ -1217,7 +1217,6 @@
     }
     if (brandLogoPreview) {
       brandLogoPreview.src = getBrandLogoSource() || "/assets/logo.png";
-      brandLogoPreview.addEventListener("click", function () { if (brandLogoInput) brandLogoInput.click(); });
     }
     var changeBusinessLogoButton = document.getElementById("changeBusinessLogoButton");
     if (changeBusinessLogoButton) changeBusinessLogoButton.addEventListener("click", function () { if (brandLogoInput) brandLogoInput.click(); });

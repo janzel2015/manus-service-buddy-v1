@@ -991,13 +991,13 @@
     <section class="sbai-screen" id="posterPanel" role="tabpanel" aria-labelledby="posterTab" hidden>
       <div class="sbai-poster-gallery" id="posterGallery" aria-label="Three generated vertical poster previews">
         <button class="sbai-poster-card" type="button" data-poster-index="0" aria-label="Select poster design 1">
-          <span class="sbai-poster-style">DESIGN 01</span><img id="generatedPoster1" alt="Generated poster design 1" hidden><span class="sbai-poster-empty"><b>01</b><small>Waiting for render</small></span>
+          <span class="sbai-poster-style">DESIGN 01</span><img id="generatedPoster1" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030914.jpg" alt="Laundry service poster placeholder"><span class="sbai-poster-empty" hidden><b>01</b><small>Waiting for render</small></span>
         </button>
         <button class="sbai-poster-card is-selected" type="button" data-poster-index="1" id="posterMedia" aria-label="Select poster design 2">
-          <span class="sbai-poster-style">DESIGN 02</span><img id="generatedPosterV2" alt="Generated poster design 2" hidden><span class="sbai-poster-empty"><b>02</b><small>Waiting for render</small></span>
+          <span class="sbai-poster-style">DESIGN 02</span><img id="generatedPosterV2" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030914_1.jpg" alt="Motorcycle mechanic poster placeholder"><span class="sbai-poster-empty" hidden><b>02</b><small>Waiting for render</small></span>
         </button>
         <button class="sbai-poster-card" type="button" data-poster-index="2" aria-label="Select poster design 3">
-          <span class="sbai-poster-style">DESIGN 03</span><img id="generatedPoster3" alt="Generated poster design 3" hidden><span class="sbai-poster-empty"><b>03</b><small>Waiting for render</small></span>
+          <span class="sbai-poster-style">DESIGN 03</span><img id="generatedPoster3" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030916%20(1).jpg" alt="Appliance repair poster placeholder"><span class="sbai-poster-empty" hidden><b>03</b><small>Waiting for render</small></span>
         </button>
       </div>
       <h3 class="sbai-ready">Your poster is ready</h3>
@@ -1491,6 +1491,9 @@
     document.getElementById('videoPlayButton').addEventListener('click', previewVideo);
     var posterImages = ['generatedPoster1', 'generatedPosterV2', 'generatedPoster3'].map(function (id) { return document.getElementById(id); });
     var selectedPosterIndex = 1;
+    // Reference posters are visible on first load; generated artwork replaces them in place.
+    document.getElementById('posterDownloadV2').href = posterImages[1].src;
+    document.getElementById('posterDownloadV2').download = 'service-buddy-poster-placeholder.jpg';
     function selectPoster(index) {
       var card = document.querySelector('.sbai-poster-card[data-poster-index="' + index + '"]');
       if (!card || !posterImages[index] || posterImages[index].hidden) return;

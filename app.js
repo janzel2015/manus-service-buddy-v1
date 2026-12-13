@@ -481,6 +481,10 @@ function setBusy(button, busy, label) {
   button.textContent = busy ? label : button.dataset.originalLabel;
 }
 
+function setSharedAiBusy(title, detail) {
+  window.setServiceBuddyAiBusy?.(title || null, detail || 'Please wait while the AI request finishes.');
+}
+
 async function requestJson(url, payload) {
   const response = await fetch(url, {
     method: "POST",
@@ -530,6 +534,7 @@ promptField?.addEventListener("input", updatePromptCount);
 updatePromptCount();
 
 captionButton?.addEventListener("click", async () => {
+  setSharedAiBusy('Writing your AI caption', 'Grok is preparing your caption and hashtags.');
   setBusy(captionButton, true, "Writing caption…");
   if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
@@ -543,10 +548,12 @@ captionButton?.addEventListener("click", async () => {
     setMarketingStatus(error.message || "Caption generation failed. Please try again.", "error");
   } finally {
     setBusy(captionButton, false, "Writing caption…");
+    setSharedAiBusy(null);
   }
 });
 
 posterButton?.addEventListener("click", async () => {
+  setSharedAiBusy('Rendering your poster image', 'Grok Imagine is creating your promotional artwork.');
   setBusy(posterButton, true, "Creating poster…");
   const posterLoading = document.querySelector("#posterLoading");
   if (posterLoading) posterLoading.hidden = false;
@@ -589,6 +596,7 @@ posterButton?.addEventListener("click", async () => {
     setMarketingStatus(error.message || "Poster generation failed. Please try again.", "error");
   } finally {
     setBusy(posterButton, false, "Creating poster…");
+    setSharedAiBusy(null);
   }
 });
 
@@ -597,6 +605,7 @@ videoButton?.addEventListener("click", async () => {
     setMarketingStatus("Create a poster before generating a video.", "error");
     return;
   }
+  setSharedAiBusy('Rendering your video ad', 'Grok is generating and rendering your video. This can take a little while.');
   setBusy(videoButton, true, "Creating video…");
   setMarketingStatus("Animating your 9:16 poster with Grok Imagine Video. This can take a little while…");
   try {
@@ -626,6 +635,7 @@ videoButton?.addEventListener("click", async () => {
     setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
   } finally {
     setBusy(videoButton, false, "Creating video…");
+    setSharedAiBusy(null);
   }
 });
 

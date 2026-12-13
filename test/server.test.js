@@ -8,6 +8,7 @@ const providers = {
   poster: async () => ({ imageDataUrl: "data:image/png;base64,aW1hZ2U=" }),
   video: async () => Buffer.from("mock-video-bytes"),
   suggest: async ({ service, business, format }) => ({ suggestions: [{ label: "Test suggestion", prompt: business + " " + service + " campaign" }], source: "test", format }),
+  videoStart: async ({ service, business }) => ({ requestId: "mock-started-job", service, business }),
   videoStatus: async ({ requestId }) => ({ status: "pending", requestId })
 };
 
@@ -73,4 +74,11 @@ test("video-status route returns a pending job state", async () => {
   const response = await fetch(`${baseUrl}/api/marketing/video-status`, { method: "POST", headers: jsonHeaders(), body: JSON.stringify({ requestId: "mock-job-123" }) });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).status, "pending");
+});
+
+
+test("video-start route returns a job ID without waiting for rendering", async () => {
+  const response = await fetch(`${baseUrl}/api/marketing/video-start`, { method: "POST", headers: jsonHeaders(), body: JSON.stringify({ ...basePayload, imageDataUrl: `data:image/png;base64,${Buffer.from("image").toString("base64")}` }) });
+  assert.equal(response.status, 202);
+  assert.equal((await response.json()).requestId, "mock-started-job");
 });

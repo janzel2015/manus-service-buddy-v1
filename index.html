@@ -784,6 +784,61 @@
     .sbai-poster-download-preview{margin-top:10px}.sbai-poster-download-preview img{width:100%;max-height:300px;object-fit:contain}
     @media(max-width:360px){.sbai-app{padding-left:15px;padding-right:15px}.sbai-chips{gap:5px}.sbai-chip{font-size:10.5px;padding:7px 5px}.sbai-ready{font-size:23px}}
 
+
+    /* AI Marketing button motion: flowing gradient, periodic shimmer, tactile press */
+    .sbai-marketing .sbai-generate{
+      overflow:hidden;
+      isolation:isolate;
+      background:linear-gradient(110deg,#6846e8 0%,#9850e9 32%,#d85bdc 62%,#7048e8 100%);
+      background-size:240% 240%;
+      animation:sbai-gradient-flow 7s ease-in-out infinite;
+      box-shadow:0 7px 22px rgba(128,76,232,.24);
+      transition:transform .28s cubic-bezier(.2,.9,.25,1.35),box-shadow .22s ease;
+      will-change:background-position,transform;
+    }
+    .sbai-marketing .sbai-generate::after{
+      content:"";
+      position:absolute;
+      z-index:1;
+      top:-65%;
+      bottom:-65%;
+      left:-48%;
+      width:34%;
+      pointer-events:none;
+      transform:translateX(-180%) skewX(-22deg);
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.08) 22%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 78%,transparent);
+      animation:sbai-shimmer 5.4s ease-in-out infinite;
+    }
+    .sbai-marketing .sbai-generate > *{position:relative;z-index:2}
+    .sbai-marketing .sbai-generate svg{z-index:2}
+    .sbai-marketing button:not(:disabled){
+      transition:transform .24s cubic-bezier(.2,.9,.25,1.35),filter .18s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .sbai-marketing button:not(:disabled):active{
+      transform:scale(.95);
+      filter:brightness(1.08);
+    }
+    .sbai-marketing .sbai-generate:active{
+      transform:scale(.95);
+      box-shadow:0 3px 12px rgba(128,76,232,.3);
+    }
+    @keyframes sbai-gradient-flow{
+      0%,100%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+    }
+    @keyframes sbai-shimmer{
+      0%,58%{transform:translateX(-180%) skewX(-22deg);opacity:0}
+      64%{opacity:1}
+      82%{transform:translateX(480%) skewX(-22deg);opacity:.85}
+      100%{transform:translateX(480%) skewX(-22deg);opacity:0}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .sbai-marketing .sbai-generate,
+      .sbai-marketing .sbai-generate::after{animation:none}
+      .sbai-marketing button:not(:disabled){transition:none}
+    }
+
 </style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>

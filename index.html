@@ -811,11 +811,13 @@
     }
     .sbai-marketing .sbai-generate > *{position:relative;z-index:2}
     .sbai-marketing .sbai-generate svg{z-index:2}
-    .sbai-marketing button:not(:disabled){
+    /* Tactile press feedback on every enabled button across the app */
+    button:not(:disabled){
       transition:transform .24s cubic-bezier(.2,.9,.25,1.35),filter .18s ease;
       -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
     }
-    .sbai-marketing button:not(:disabled):active{
+    button:not(:disabled):active{
       transform:scale(.95);
       filter:brightness(1.08);
     }
@@ -836,7 +838,7 @@
     @media(prefers-reduced-motion:reduce){
       .sbai-marketing .sbai-generate,
       .sbai-marketing .sbai-generate::after{animation:none}
-      .sbai-marketing button:not(:disabled){transition:none}
+      button:not(:disabled){transition:none}
     }
 
 </style>

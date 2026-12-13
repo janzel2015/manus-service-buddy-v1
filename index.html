@@ -908,7 +908,7 @@
       <h3 class="sbai-ready">Your video is ready</h3>
       <div class="sbai-actions">
         <button class="sbai-outline" id="videoPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
-        <a class="sbai-outline" id="videoDownload" href="#" download="service-buddy-ai-video.mp4"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download MP4</a>
+        <a class="sbai-outline" id="videoDownload" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Open / Download MP4</a>
       </div>
       <label class="sbai-label" for="videoServiceSelect">Service selector</label>
       <div class="sbai-select-wrap"><svg class="sbai-select-icon" viewBox="0 0 24 24"><path d="M14 4l5 5-3 3-5-5zM13 6L4 15l3 3 9-9"/><rect x="15" y="15" width="6" height="4.5" rx="1"/></svg><select class="sbai-select" id="videoServiceSelect">
@@ -1118,7 +1118,7 @@
     var posterService = document.getElementById('posterServiceSelect');
     var videoPrompt = document.getElementById('videoPrompt');
     var posterPrompt = document.getElementById('posterPromptV2');
-    var videoBusy = false, posterBusy = false, videoObjectUrl = '';
+    var videoBusy = false, posterBusy = false, videoSourceUrl = '';
     var drawer = document.getElementById('menuDrawer');
     var backdrop = document.querySelector('.drawer-backdrop');
 
@@ -1291,22 +1291,31 @@
           body: JSON.stringify({ service: service, business: BUSINESS_NAME, prompt: prompt })
         });
         if (!response.ok) throw new Error(await parseError(response));
-        setStatus('videoStatus', 'Step 2 of 3 · Grok is rendering your video…');
-        var blob = await response.blob();
-        if (!blob.size) throw new Error('Grok returned an empty video file.');
-        if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
-        videoObjectUrl = URL.createObjectURL(blob);
+        setStatus('videoStatus', 'Step 2 of 3 · Preparing your hosted video…');
+        var videoData = await response.json();
+        if (!videoData || typeof videoData.videoUrl !== 'string' || !/^https:\/\//i.test(videoData.videoUrl)) {
+          throw new Error('Grok did not return a valid hosted video link.');
+        }
+        if (videoSourceUrl && videoSourceUrl.indexOf('blob:') === 0) URL.revokeObjectURL(videoSourceUrl);
+        videoSourceUrl = videoData.videoUrl;
         var video = document.getElementById('generatedVideo');
-        video.src = videoObjectUrl;
+        video.src = videoSourceUrl;
         video.hidden = false;
         video.load();
         document.getElementById('videoPlaceholder').hidden = true;
         document.querySelector('#videoMedia .sbai-shade').hidden = true;
         document.getElementById('videoPlayButton').hidden = true;
         var download = document.getElementById('videoDownload');
-        download.href = videoObjectUrl;
-        download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-video.mp4';
-        setStatus('videoStatus', 'Step 3 of 3 · Video ready. Preview it or download the MP4.');
+        download.href = videoSourceUrl;
+        download.target = '_blank';
+        download.rel = 'noopener';
+        download.removeAttribute('download');
+        download.title = videoData.hosted
+          ? 'Hosted by xAI for up to 30 days. Open the link and save a copy to your device.'
+          : 'Temporary Grok video link. Open it and save a copy now.';
+        setStatus('videoStatus', videoData.hosted
+          ? 'Step 3 of 3 · Video ready. Preview it or open the hosted MP4 link to save a copy.'
+          : 'Step 3 of 3 · Video ready. This is a temporary Grok link—open it and save a copy now.');
         document.getElementById('videoStatus').dataset.progress = 'false';
       } catch (error) {
         setStatus('videoStatus', error.message || 'Video generation failed. Please try again.', true);
@@ -1322,7 +1331,7 @@
         document.getElementById('videoMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      openMediaLightbox(videoObjectUrl, 'Generated video', true);
+      openMediaLightbox(videoSourceUrl, 'Generated video', true);
     }
     document.getElementById('videoPreviewButton').addEventListener('click', previewVideo);
     document.getElementById('videoPlayButton').addEventListener('click', previewVideo);

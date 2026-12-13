@@ -609,19 +609,27 @@ videoButton?.addEventListener("click", async () => {
       const data = await response.json().catch(() => ({}));
       throw new Error(data.error || `Video request failed (${response.status}).`);
     }
-    const blob = await response.blob();
-    if (!blob.size) throw new Error("Grok returned an empty video.");
+    const result = await response.json().catch(() => ({}));
+    if (!result.videoUrl || !/^https:\/\//i.test(result.videoUrl)) {
+      throw new Error("Grok did not return a valid video URL.");
+    }
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
-    videoObjectUrl = URL.createObjectURL(blob);
+    videoObjectUrl = "";
     const promoPreview = document.querySelector("#promoPreview");
     if (promoPreview) promoPreview.hidden = false;
-    generatedVideo.src = videoObjectUrl;
+    generatedVideo.src = result.videoUrl;
+    generatedVideo.load();
     generatedVideo.hidden = false;
     generatedPoster.hidden = true;
-    videoDownload.href = videoObjectUrl;
+    videoDownload.href = result.videoUrl;
     videoDownload.hidden = false;
     generatedVideo.play().catch(() => {});
-    setMarketingStatus("Your video ad is ready to preview or download.", "success");
+    setMarketingStatus(
+      result.persistent
+        ? "Your video ad is ready and saved to Grok's video storage."
+        : "Your video ad is ready. Download it soon because this video link may expire.",
+      "success"
+    );
   } catch (error) {
     setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
   } finally {

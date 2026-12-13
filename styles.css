@@ -763,3 +763,18 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
 .sbai-poster-gallery .sample-left{transform:rotate(-2deg) scale(.94);transform-origin:center}
 .sbai-poster-gallery .sample-right{transform:rotate(2deg) scale(.94);transform-origin:center;background:radial-gradient(ellipse at 30% 30%,#b45a9c 0,transparent 48%),linear-gradient(155deg,#38233b,#11111d 75%)}
 @media(max-width:360px){.sbai-poster-gallery{gap:6px}.sbai-poster-sample{padding:7px 5px}.sbai-poster-gallery .sbai-media{border-radius:8px}}
+
+
+/* Three real AI-rendered poster thumbnails matching the reference gallery. */
+.sbai-poster-gallery{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:9px;width:100%;margin:16px auto 12px}
+.sbai-poster-card{position:relative;display:block;width:100%;min-width:0;aspect-ratio:9/16;padding:0;overflow:hidden;border:1px solid #3b3851;border-radius:11px;background:radial-gradient(ellipse at 50% 30%,#41305e 0,transparent 56%),linear-gradient(155deg,#25243a,#11111c 78%);box-shadow:0 8px 22px #0007;color:#fff;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.sbai-poster-card:first-child,.sbai-poster-card:last-child{transform:scale(.94)}
+.sbai-poster-card.is-selected{border:2px solid #a986ff;box-shadow:0 0 0 2px #8d65ef44,0 10px 25px #0008;transform:scale(1.02)}
+.sbai-poster-card img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.sbai-poster-card img[hidden]{display:none}
+.sbai-poster-style{position:absolute;z-index:2;top:7px;left:7px;padding:4px 6px;border:1px solid #ffffff55;border-radius:6px;background:#111827aa;color:#fff;font-size:8px;font-weight:800;letter-spacing:.08em}
+.sbai-poster-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#ded8f5;background:radial-gradient(ellipse at 50% 40%,#7753bd55,transparent 55%)}
+.sbai-poster-empty[hidden]{display:none}
+.sbai-poster-empty b{font-size:clamp(24px,7vw,36px);font-weight:900;color:#bda7ff}
+.sbai-poster-empty small{font-size:9px;color:#aaa6c3}
+@media(max-width:360px){.sbai-poster-gallery{gap:6px}.sbai-poster-card{border-radius:8px}.sbai-poster-style{font-size:7px;left:4px;top:4px;padding:3px 4px}}

@@ -989,16 +989,16 @@
     </section>
 
     <section class="sbai-screen" id="posterPanel" role="tabpanel" aria-labelledby="posterTab" hidden>
-      <div class="sbai-poster-gallery" aria-label="Three vertical poster previews">
-        <div class="sbai-poster-sample sample-left" aria-label="Alternate poster design preview"><span>STYLE 01</span><strong>CRAFTED<br>WITH CARE</strong><small>Custom work<br>made to last</small></div>
-        <div class="sbai-media portrait" id="posterMedia">
-        
-        <div class="sbai-shade"></div>
-        <img class="sbai-generated-poster" id="generatedPosterV2" alt="Generated promotional poster" hidden>
-        <div class="sbai-poster-text" id="posterOverlayText"><h2>CUSTOM CABINETS &amp; HOME REPAIRS</h2><div class="free">FREE ESTIMATE</div><div class="name">KAP CARPENTRY</div></div>
-        <button class="sbai-book" type="button">Book Now</button><span class="sbai-badge poster-ratio">9:16 • HD</span>
-      </div>
-        <div class="sbai-poster-sample sample-right" aria-label="Alternate poster design preview"><span>STYLE 03</span><strong>YOUR HOME.<br>YOUR STYLE.</strong><small>Quality service<br>you can trust</small></div>
+      <div class="sbai-poster-gallery" id="posterGallery" aria-label="Three generated vertical poster previews">
+        <button class="sbai-poster-card" type="button" data-poster-index="0" aria-label="Select poster design 1">
+          <span class="sbai-poster-style">DESIGN 01</span><img id="generatedPoster1" alt="Generated poster design 1" hidden><span class="sbai-poster-empty"><b>01</b><small>Waiting for render</small></span>
+        </button>
+        <button class="sbai-poster-card is-selected" type="button" data-poster-index="1" id="posterMedia" aria-label="Select poster design 2">
+          <span class="sbai-poster-style">DESIGN 02</span><img id="generatedPosterV2" alt="Generated poster design 2" hidden><span class="sbai-poster-empty"><b>02</b><small>Waiting for render</small></span>
+        </button>
+        <button class="sbai-poster-card" type="button" data-poster-index="2" aria-label="Select poster design 3">
+          <span class="sbai-poster-style">DESIGN 03</span><img id="generatedPoster3" alt="Generated poster design 3" hidden><span class="sbai-poster-empty"><b>03</b><small>Waiting for render</small></span>
+        </button>
       </div>
       <h3 class="sbai-ready">Your poster is ready</h3>
       <div class="sbai-actions">
@@ -1489,9 +1489,57 @@
     }
     document.getElementById('videoPreviewButton').addEventListener('click', previewVideo);
     document.getElementById('videoPlayButton').addEventListener('click', previewVideo);
-    document.getElementById('generatedPosterV2').addEventListener('click', function () {
-      if (!this.hidden) openMediaLightbox(this.src, 'Generated poster', false);
+    var posterImages = ['generatedPoster1', 'generatedPosterV2', 'generatedPoster3'].map(function (id) { return document.getElementById(id); });
+    var selectedPosterIndex = 1;
+    function selectPoster(index) {
+      var card = document.querySelector('.sbai-poster-card[data-poster-index="' + index + '"]');
+      if (!card || !posterImages[index] || posterImages[index].hidden) return;
+      selectedPosterIndex = index;
+      document.querySelectorAll('.sbai-poster-card').forEach(function (item) {
+        item.classList.toggle('is-selected', item === card);
+      });
+      var image = posterImages[index];
+      var download = document.getElementById('posterDownloadV2');
+      download.href = image.src;
+      download.download = 'service-buddy-poster-design-' + (index + 1) + '.jpg';
+    }
+    document.querySelectorAll('.sbai-poster-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var index = Number(card.getAttribute('data-poster-index'));
+        if (!posterImages[index].hidden) {
+          selectPoster(index);
+          openMediaLightbox(posterImages[index].src, 'Poster design ' + (index + 1), false);
+        }
+      });
     });
+
+    async function renderPosterVariant(index, prompt, service, business) {
+      var creativeDirections = [
+        'Visual direction: bold premium editorial campaign, dramatic hero composition, refined typography-safe negative space.',
+        'Visual direction: warm trustworthy neighborhood service campaign, authentic customer moment, bright natural light.',
+        'Visual direction: modern high-impact social ad, dynamic composition, distinctive color palette and strong visual storytelling.'
+      ];
+      var response = await fetch('/api/marketing/poster', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service: service, business: business, prompt: prompt + '\n' + creativeDirections[index], format: 'portrait', bakeText: false })
+      });
+      if (!response.ok) throw new Error(await parseError(response));
+      var data = await response.json();
+      if (!data.imageDataUrl) throw new Error('Grok did not return poster design ' + (index + 1) + '.');
+      var brandedPoster = await createBrandedArtwork(data.imageDataUrl, service, data.copy || null);
+      var image = posterImages[index];
+      image.onload = function () {
+        var empty = image.parentElement.querySelector('.sbai-poster-empty');
+        if (empty) empty.hidden = true;
+      };
+      image.src = brandedPoster;
+      image.hidden = false;
+      var empty = image.parentElement.querySelector('.sbai-poster-empty');
+      if (empty) empty.hidden = true;
+      image.parentElement.classList.add('has-poster');
+      if (index === 1) selectPoster(1);
+      return index;
+    }
 
     async function generatePoster() {
       if (posterBusy) return;
@@ -1501,27 +1549,23 @@
       if (!prompt) { setStatus('posterStatus', 'Enter ad text or choose an AI suggestion first.', true); posterPrompt.focus(); return; }
       var button = document.getElementById('generatePosterBtn');
       var label = button.querySelector('.mk-generate-label');
-      posterBusy = true; button.disabled = true; label.textContent = 'Generating poster…';
-      setStatus('posterStatus', 'Step 1 of 2 · Generating a 9:16 poster background…');
+      posterBusy = true; button.disabled = true; label.textContent = 'Rendering 3 posters…';
+      posterImages.forEach(function (image, index) {
+        image.hidden = true; image.removeAttribute('src');
+        var empty = image.parentElement.querySelector('.sbai-poster-empty');
+        if (empty) { empty.hidden = false; empty.innerHTML = '<b>' + String(index + 1).padStart(2, '0') + '</b><small>Rendering…</small>'; }
+        image.parentElement.classList.remove('has-poster');
+      });
+      setStatus('posterStatus', 'Grok is rendering 3 different 9:16 poster designs. Each preview will appear as soon as it is ready.');
       try {
-        var response = await fetch('/api/marketing/poster', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, business: business, prompt: prompt, format: 'portrait', bakeText: false })
-        });
-        if (!response.ok) throw new Error(await parseError(response));
-        var data = await response.json();
-        if (!data.imageDataUrl) throw new Error('Grok did not return a poster image.');
-        setStatus('posterStatus', 'Step 2 of 2 · Applying your business name, service and logo…');
-        var brandedPoster = await createBrandedArtwork(data.imageDataUrl, service, data.copy || null);
-        var image = document.getElementById('generatedPosterV2');
-        image.src = brandedPoster; image.hidden = false;
-        document.getElementById('posterPlaceholder').hidden = true;
-        document.getElementById('posterOverlayText').hidden = true;
-        document.querySelector('#posterMedia .sbai-shade').hidden = true;
-        document.querySelector('#posterMedia .sbai-book').hidden = true;
-        var download = document.getElementById('posterDownloadV2');
-        download.href = brandedPoster; download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.jpg';
-        setStatus('posterStatus', 'Your branded 9:16 poster is ready to preview or download.');
+        var results = await Promise.allSettled([0, 1, 2].map(function (index) {
+          return renderPosterVariant(index, prompt, service, business);
+        }));
+        var ready = results.filter(function (result) { return result.status === 'fulfilled'; }).length;
+        var errors = results.filter(function (result) { return result.status === 'rejected'; });
+        if (!ready) throw (errors[0] && errors[0].reason) || new Error('Grok could not render the poster designs.');
+        selectPoster(posterImages[1].hidden ? (posterImages.findIndex(function (image) { return !image.hidden; })) : 1);
+        setStatus('posterStatus', ready + ' of 3 branded poster designs ready. Select any preview to view or download it.' + (errors.length ? ' One or more designs could not render; try again for the missing preview.' : ''));
       } catch (error) {
         setStatus('posterStatus', error.message || 'Poster generation failed. Please try again.', true);
       } finally {
@@ -1530,9 +1574,9 @@
     }
     document.getElementById('generatePosterBtn').addEventListener('click', generatePoster);
     document.getElementById('posterPreviewButton').addEventListener('click', function () {
-      var image = document.getElementById('generatedPosterV2');
-      if (!image.hidden && image.src) openMediaLightbox(image.src, 'Generated poster', false);
-      else document.getElementById('posterMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var image = posterImages[selectedPosterIndex];
+      if (!image.hidden && image.src) openMediaLightbox(image.src, 'Poster design ' + (selectedPosterIndex + 1), false);
+      else document.getElementById('posterGallery').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     if (posterService && videoService) {
       videoService.addEventListener('change', function () { posterService.value = videoService.value; });

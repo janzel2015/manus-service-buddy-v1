@@ -748,3 +748,18 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
 .sbai-book{bottom:50px}
 @media(max-width:360px){.sbai-app{padding-left:14px;padding-right:14px}.sbai-topbar{gap:6px;padding-left:7px;padding-right:7px}.sbai-business-brand{width:52px;height:52px;flex-basis:52px}.sbai-menu{width:36px;height:36px;flex-basis:36px}.sbai-chips{gap:5px}.sbai-chip{font-size:10px;padding:7px 5px}.sbai-actions{grid-template-columns:1fr 1fr}.sbai-outline{white-space:normal;text-align:center;line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.sbai-marketing .sbai-generate,.sbai-marketing .sbai-generate:after{animation:none}}
+
+
+/* Three centered 9:16 poster previews — center is the live generated poster. */
+.sbai-poster-gallery{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:9px;margin:16px auto 10px}
+.sbai-poster-gallery .sbai-media{width:100%;min-width:0;max-width:none;aspect-ratio:9/16;height:auto;margin:0;border-radius:10px;overflow:hidden}
+.sbai-poster-gallery .sbai-media .sbai-shade{border-radius:inherit}
+.sbai-poster-gallery .sbai-media .poster-ratio{font-size:8px;padding:4px 6px}
+.sbai-poster-sample{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:5px;aspect-ratio:9/16;min-width:0;overflow:hidden;padding:9px 7px;border:1px solid #51436f;border-radius:10px;background:radial-gradient(ellipse at 70% 25%,#8b4ed5 0,transparent 48%),linear-gradient(155deg,#29223e,#11111d 75%);box-shadow:0 8px 20px #0006;color:#fff;text-align:left}
+.sbai-poster-sample:after{content:"";position:absolute;inset:36% 8% 25%;border:1px solid #ffffff50;border-radius:5px;background:linear-gradient(145deg,#ffffff18,#ffffff03);pointer-events:none}
+.sbai-poster-sample span{font-size:7px;font-weight:800;letter-spacing:.13em;color:#d8c6ff}
+.sbai-poster-sample strong{position:relative;z-index:1;font-size:clamp(9px,2.5vw,13px);line-height:1.05;letter-spacing:-.04em;text-shadow:0 2px 8px #0008}
+.sbai-poster-sample small{position:relative;z-index:1;font-size:7px;line-height:1.25;color:#e2d9f7}
+.sbai-poster-gallery .sample-left{transform:rotate(-2deg) scale(.94);transform-origin:center}
+.sbai-poster-gallery .sample-right{transform:rotate(2deg) scale(.94);transform-origin:center;background:radial-gradient(ellipse at 30% 30%,#b45a9c 0,transparent 48%),linear-gradient(155deg,#38233b,#11111d 75%)}
+@media(max-width:360px){.sbai-poster-gallery{gap:6px}.sbai-poster-sample{padding:7px 5px}.sbai-poster-gallery .sbai-media{border-radius:8px}}

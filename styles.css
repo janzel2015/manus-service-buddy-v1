@@ -703,3 +703,48 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
 #generatedVideo, #generatedPosterV2 { display: block; width: 100%; height: 100%; object-fit: cover; }
 #generatedVideo[hidden], #generatedPosterV2[hidden] { display: none; }
 #posterMedia .poster-ratio { font-size: 10px; }
+
+
+/* OrangeTech poster-02 inspired AI Marketing UI — shared by Video and Poster */
+.sbai-marketing{background:#0d0d17!important;color:#f5f4ff!important;padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+.sbai-app{max-width:430px;padding:0 20px}
+.sbai-topbar{height:82px;min-height:82px;gap:9px;padding:9px 10px;background:#191927;border:1px solid #29293b;border-radius:15px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.sbai-back{width:24px;flex:0 0 24px}
+.sbai-business-brand{width:62px;height:62px;flex:0 0 62px;padding:0;border:1px solid #61518e;border-radius:15px;background:#11111e;overflow:hidden;display:grid;place-items:center}
+.sbai-business-logo{width:100%;height:100%;object-fit:contain;padding:4px}
+.sbai-business-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+.sbai-business-copy label{font-size:11px;line-height:1.1;color:#a9a8bd;font-weight:600}
+.sbai-business-copy input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#fff;font-family:inherit;font-size:clamp(14px,4vw,18px);font-weight:800;line-height:1.2;text-overflow:ellipsis}
+.sbai-business-copy input:focus{border-bottom:1px solid #8c65ff}
+.sbai-business-copy span{font-size:10px;line-height:1.2;color:#aaa9bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbai-menu{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#4b4964;border:1px solid #88849f}
+.sbai-menu svg{width:20px;height:20px}
+.sbai-tabs{gap:9px;margin-top:13px;margin-bottom:13px}
+.sbai-tab{height:48px;border-radius:12px;background:#292938;color:#a4a3b6;font-size:17px;font-weight:800}
+.sbai-tab.active{background:linear-gradient(105deg,#6846e8 0%,#9850e9 52%,#bd4ed1 100%);box-shadow:0 5px 16px rgba(123,75,226,.25)}
+.sbai-media{width:min(100%,250px);height:auto;aspect-ratio:9/16;margin:14px auto 0;border:1px solid #39364f;border-radius:13px;background:#171725;box-shadow:0 8px 25px rgba(0,0,0,.24)}
+.sbai-media.square{height:auto}
+.sbai-media video{object-fit:contain}
+.sbai-empty-preview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#dedcf0;background:radial-gradient(ellipse at 50% 38%,rgba(117,77,218,.28),transparent 48%),linear-gradient(155deg,#202034,#10101b);text-align:center;padding:20px}
+.sbai-empty-preview[hidden]{display:none}
+.sbai-empty-preview strong{font-size:16px;font-weight:800}
+.sbai-empty-preview small{font-size:11px;color:#aaa8c2}
+.sbai-empty-play{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;padding-left:4px;border:1px solid #9b83f5;background:linear-gradient(135deg,#6948e6,#a34cce);color:white;font-size:20px;box-shadow:0 6px 20px #6d4aed55}
+.sbai-ready{font-size:22px;margin:18px 0 12px;text-align:center}
+.sbai-actions{gap:9px}
+.sbai-outline{height:46px;border-radius:12px;background:#171724;border-color:#414057;font-size:clamp(12px,3.5vw,14px)}
+.sbai-label{margin:18px 0 8px;font-size:14px;color:#b4b2c8}
+.sbai-select-wrap{height:54px;border-radius:13px;background:#171724;border-color:#35354b;padding:0 14px}
+.sbai-select{font-size:17px}
+.sbai-adtext{min-height:82px;border-radius:13px;background:#171724;border-color:#35354b;padding:12px}
+.sbai-adtext textarea{font-size:14px;line-height:1.45}
+.sbai-suggest{height:50px;margin-top:14px;border-radius:12px;font-size:16px;background:linear-gradient(105deg,#6846e8,#8b55ee 55%,#bd4ed1);box-shadow:0 6px 18px rgba(117,76,225,.2)}
+.sbai-chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.sbai-chip{min-height:58px;border-radius:10px;background:#242338;color:#d0cde4;font-size:11px;line-height:1.25;padding:8px 7px}
+.sbai-chip.selected{outline:1px solid #9b80f4;background:#342950}
+.sbai-generate{height:58px;margin-top:16px;border-radius:12px;font-size:clamp(17px,4.8vw,20px);box-shadow:0 8px 22px rgba(128,76,232,.25)}
+.sbai-status{font-size:12px;line-height:1.45;margin:9px 0 0}
+.sbai-poster-text h2{font-size:clamp(19px,5vw,25px)}
+.sbai-book{bottom:50px}
+@media(max-width:360px){.sbai-app{padding-left:14px;padding-right:14px}.sbai-topbar{gap:6px;padding-left:7px;padding-right:7px}.sbai-business-brand{width:52px;height:52px;flex-basis:52px}.sbai-menu{width:36px;height:36px;flex-basis:36px}.sbai-chips{gap:5px}.sbai-chip{font-size:10px;padding:7px 5px}.sbai-actions{grid-template-columns:1fr 1fr}.sbai-outline{white-space:normal;text-align:center;line-height:1.15}}
+@media(prefers-reduced-motion:reduce){.sbai-marketing .sbai-generate,.sbai-marketing .sbai-generate:after{animation:none}}

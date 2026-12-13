@@ -15,8 +15,11 @@
   <title>Kap Carpentry — Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+  <link rel="preload" href="/styles.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/styles.css"></noscript>
+  <style>html{min-height:100%;background:#0c1028}body{margin:0;min-height:100vh;background:#0c1028;color:#f8f7ff;font-family:Inter,Arial,sans-serif}.phone-shell{position:relative;width:100%;max-width:430px;min-height:100vh;margin:0 auto;overflow:hidden}.empty-state{margin:38px -1px 0;color:#aaafd3;text-align:center;font-size:15.5px;line-height:1.45;font-weight:500}</style>
   <style>
     /* ===== AI Marketing page — exact UI from design ===== */
     .marketing-view {
@@ -895,7 +898,7 @@
 
     <section class="sbai-screen show" id="videoPanel" role="tabpanel" aria-labelledby="videoTab">
       <div class="sbai-media" id="videoMedia">
-        <img class="sbai-photo" id="videoPlaceholder" src="/assets/workshop.jpg" alt="Carpentry workshop" onerror="this.style.display='none'">
+        
         <div class="sbai-shade"></div>
         <video id="generatedVideo" controls playsinline hidden></video>
         <button class="sbai-play" id="videoPlayButton" type="button" aria-label="Preview video"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></button>
@@ -976,7 +979,7 @@
 
     <section class="sbai-screen" id="posterPanel" role="tabpanel" aria-labelledby="posterTab" hidden>
       <div class="sbai-media square" id="posterMedia">
-        <img class="sbai-photo" id="posterPlaceholder" src="/assets/workshop.jpg" alt="Carpentry workshop" onerror="this.style.display='none'">
+        
         <div class="sbai-shade"></div>
         <img class="sbai-generated-poster" id="generatedPosterV2" alt="Generated promotional poster" hidden>
         <div class="sbai-poster-text" id="posterOverlayText"><h2>CUSTOM CABINETS &amp; HOME REPAIRS</h2><div class="free">FREE ESTIMATE</div><div class="name">KAP CARPENTRY</div></div>

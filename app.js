@@ -636,3 +636,22 @@ generatedVideo?.addEventListener("ended", () => {
 document.querySelector(".marketing-add")?.addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
 
 posterDownload?.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });
+
+
+// Native lazy loading for non-critical images added by app views.
+function markNonCriticalImagesLazy(root) {
+  (root || document).querySelectorAll?.("img:not(.brand-logo):not(.drawer-logo-icon):not(.sbai-generated-poster)").forEach((image) => {
+    if (!image.hasAttribute("loading")) image.loading = "lazy";
+    image.decoding = "async";
+  });
+}
+markNonCriticalImagesLazy();
+if ("MutationObserver" in window) {
+  new MutationObserver((records) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node.nodeType !== 1) return;
+      if (node.matches?.("img")) markNonCriticalImagesLazy(node.parentNode || document);
+      else markNonCriticalImagesLazy(node);
+    }));
+  }).observe(document.body, { childList: true, subtree: true });
+}

@@ -1172,7 +1172,7 @@
       lines.slice(0, maxLines || 2).forEach(function (value, index) { ctx.fillText(value, x, y + index * lineHeight); });
       return Math.min(lines.length, maxLines || 2);
     }
-    async function createBrandedArtwork(source, service, copy) {
+    async function createBrandedArtwork(source, service, copy, variantIndex) {
       var image = await loadBrandImage(source);
       if (!image) throw new Error("Could not load the generated poster image for branding.");
       var canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1920;
@@ -1180,36 +1180,70 @@
       var scale = Math.max(canvas.width / image.width, canvas.height / image.height);
       var drawWidth = image.width * scale, drawHeight = image.height * scale;
       ctx.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
-      var gradient = ctx.createLinearGradient(0, 1180, 0, 1920);
-      gradient.addColorStop(0, "rgba(5,12,28,0)");
-      gradient.addColorStop(.28, "rgba(5,12,28,.76)");
-      gradient.addColorStop(1, "rgba(5,12,28,.96)");
-      ctx.fillStyle = gradient; ctx.fillRect(0, 1120, 1080, 800);
-      var headline = copy && copy.headline ? copy.headline : "";
-      var subheadline = copy && copy.subheadline ? copy.subheadline : "";
-      if (headline) { ctx.fillStyle = "#fff"; ctx.font = "800 54px Arial"; wrapCanvasText(ctx, headline, 72, 1350, 930, 66, 2); }
-      if (subheadline) { ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = "500 30px Arial"; wrapCanvasText(ctx, subheadline, 72, headline ? 1490 : 1370, 930, 40, 2); }
-      var cta = copy && copy.cta ? copy.cta : "MESSAGE US TODAY";
-      ctx.font = "700 28px Arial";
-      var ctaWidth = Math.min(500, ctx.measureText(cta).width + 64);
-      ctx.fillStyle = "#f47a24"; ctx.beginPath(); ctx.roundRect(72, 1570, ctaWidth, 66, 24); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.fillText(cta, 104, 1614);
+
+      // Three deliberate campaign art directions inspired by the supplied service-ad references.
+      var palettes = [
+        { main:"#087fbd", deep:"#063b70", accent:"#48c8f2", light:"#ffffff", badge:"#e7f8ff" },
+        { main:"#c91f2c", deep:"#171923", accent:"#ff3d35", light:"#ffffff", badge:"#fff0ed" },
+        { main:"#102b55", deep:"#07162f", accent:"#ff8b24", light:"#ffffff", badge:"#fff1df" }
+      ];
+      var palette = palettes[Number.isInteger(variantIndex) ? ((variantIndex % 3) + 3) % 3 : 2];
+      var headline = copy && copy.headline ? copy.headline : String(service).toUpperCase() + " YOU CAN TRUST";
+      var subheadline = copy && copy.subheadline ? copy.subheadline : "Quality local service. Message us today.";
+      var cta = copy && copy.cta ? copy.cta.toUpperCase() : "MESSAGE US TODAY";
+      var badge = copy && copy.badge ? copy.badge.toUpperCase() : "PROFESSIONAL SERVICE";
+
+      // Soft top shade keeps the headline readable without covering the service photo.
+      var topShade = ctx.createLinearGradient(0, 0, 0, 760);
+      topShade.addColorStop(0, palette.deep + "e8");
+      topShade.addColorStop(.72, palette.deep + "70");
+      topShade.addColorStop(1, palette.deep + "00");
+      ctx.fillStyle = topShade; ctx.fillRect(0, 0, 1080, 780);
+
+      // Branded bottom information panel, with a strong accent edge and rounded offer badge.
+      var panel = ctx.createLinearGradient(0, 1120, 0, 1920);
+      panel.addColorStop(0, palette.deep + "00");
+      panel.addColorStop(.20, palette.deep + "e8");
+      panel.addColorStop(1, palette.deep);
+      ctx.fillStyle = panel; ctx.fillRect(0, 1050, 1080, 870);
+      ctx.fillStyle = palette.accent; ctx.fillRect(0, 1110, 18, 650);
+
+      ctx.fillStyle = palette.badge; ctx.beginPath(); ctx.roundRect(66, 150, 500, 66, 28); ctx.fill();
+      ctx.fillStyle = palette.deep; ctx.font = "800 25px Arial"; ctx.fillText(badge.slice(0, 34), 96, 193);
+
+      ctx.fillStyle = palette.light;
+      ctx.font = "900 78px Arial";
+      wrapCanvasText(ctx, headline, 66, 330, 930, 92, 3);
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.font = "500 34px Arial";
+      wrapCanvasText(ctx, subheadline, 70, 1250, 930, 48, 3);
+
+      ctx.font = "800 31px Arial";
+      var ctaWidth = Math.min(620, Math.max(340, ctx.measureText(cta).width + 90));
+      ctx.fillStyle = palette.accent; ctx.beginPath(); ctx.roundRect(66, 1430, ctaWidth, 86, 28); ctx.fill();
+      ctx.fillStyle = palette.deep; ctx.fillText(cta, 110, 1485);
+
+      // Footer branding uses the user's saved logo and exact business name.
+      ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.fillRect(0, 1635, 1080, 285);
       var logo = await loadBrandImage(getBrandLogoSource());
       if (logo) {
-        ctx.save(); ctx.beginPath(); ctx.arc(132, 1770, 66, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
-        ctx.fillStyle = "#fff"; ctx.fillRect(66, 1704, 132, 132);
+        ctx.save(); ctx.beginPath(); ctx.arc(132, 1775, 66, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.fillStyle = "#fff"; ctx.fillRect(66, 1709, 132, 132);
         var logoScale = Math.min(112 / logo.width, 112 / logo.height);
         var logoW = logo.width * logoScale, logoH = logo.height * logoScale;
-        ctx.drawImage(logo, 132 - logoW / 2, 1770 - logoH / 2, logoW, logoH); ctx.restore();
+        ctx.drawImage(logo, 132 - logoW / 2, 1775 - logoH / 2, logoW, logoH); ctx.restore();
       } else {
-        ctx.fillStyle = "#f47a24"; ctx.beginPath(); ctx.arc(132, 1770, 62, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "800 52px Arial"; ctx.textAlign = "center";
-        ctx.fillText(getBusinessName().trim().charAt(0).toUpperCase(), 132, 1788); ctx.textAlign = "left";
+        ctx.fillStyle = palette.accent; ctx.beginPath(); ctx.arc(132, 1775, 62, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "900 52px Arial"; ctx.textAlign = "center";
+        ctx.fillText(getBusinessName().trim().charAt(0).toUpperCase(), 132, 1793); ctx.textAlign = "left";
       }
-      ctx.fillStyle = "#fff"; ctx.font = "800 42px Arial"; wrapCanvasText(ctx, getBusinessName().toUpperCase(), 230, 1755, 780, 48, 2);
-      ctx.fillStyle = "#ffbd78"; ctx.font = "700 28px Arial"; wrapCanvasText(ctx, String(service).toUpperCase(), 230, 1830, 780, 34, 1);
-      var output = canvas.toDataURL("image/jpeg", .88);
-      if (output.length > 3.8 * 1024 * 1024) output = canvas.toDataURL("image/jpeg", .76);
+      ctx.fillStyle = "#fff"; ctx.font = "900 40px Arial";
+      wrapCanvasText(ctx, getBusinessName().toUpperCase(), 230, 1760, 790, 48, 2);
+      ctx.fillStyle = palette.accent; ctx.font = "800 27px Arial";
+      wrapCanvasText(ctx, String(service).toUpperCase(), 230, 1850, 790, 34, 1);
+
+      var output = canvas.toDataURL("image/jpeg", .9);
+      if (output.length > 3.8 * 1024 * 1024) output = canvas.toDataURL("image/jpeg", .78);
       return output;
     }
     if (brandNameInput) {
@@ -1427,7 +1461,7 @@
           if (!posterResponse.ok) throw new Error(await parseError(posterResponse));
           var posterData = await posterResponse.json();
           if (!posterData.imageDataUrl) throw new Error('Grok did not return the video opening image.');
-          var brandedFrame = await createBrandedArtwork(posterData.imageDataUrl, service, posterData.copy || null);
+          var brandedFrame = await createBrandedArtwork(posterData.imageDataUrl, service, posterData.copy || null, 2);
           setStatus('videoStatus', 'Step 2 of 4 · Starting Grok 10-second 480p video render…');
           label.textContent = 'Starting Grok render…';
           var startResponse = await fetch('/api/marketing/video-start', {
@@ -1518,9 +1552,9 @@
 
     async function renderPosterVariant(index, prompt, service, business) {
       var creativeDirections = [
-        'Visual direction: bold premium editorial campaign, dramatic hero composition, refined typography-safe negative space.',
-        'Visual direction: warm trustworthy neighborhood service campaign, authentic customer moment, bright natural light.',
-        'Visual direction: modern high-impact social ad, dynamic composition, distinctive color palette and strong visual storytelling.'
+        'Visual direction 1 — BLUE PROFESSIONAL SERVICE FLYER: bright clean blue-and-white campaign, large photographic hero subject, energetic blue geometric accents, polished neighborhood-service advertisement, clean space for headline and offer.',
+        'Visual direction 2 — RED AND BLACK MECHANIC CAMPAIGN: bold red, charcoal and white palette, dramatic workshop lighting, strong diagonal graphic energy, close-up action photograph, powerful high-contrast promotional flyer.',
+        'Visual direction 3 — NAVY AND ORANGE PREMIUM REPAIR AD: deep navy blue with vivid orange accents, premium appliance-repair campaign, crisp hero photograph, elegant structured composition and confident service-business advertising.'
       ];
       var response = await fetch('/api/marketing/poster', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1529,7 +1563,7 @@
       if (!response.ok) throw new Error(await parseError(response));
       var data = await response.json();
       if (!data.imageDataUrl) throw new Error('Grok did not return poster design ' + (index + 1) + '.');
-      var brandedPoster = await createBrandedArtwork(data.imageDataUrl, service, data.copy || null);
+      var brandedPoster = await createBrandedArtwork(data.imageDataUrl, service, data.copy || null, index);
       var image = posterImages[index];
       image.onload = function () {
         var empty = image.parentElement.querySelector('.sbai-poster-empty');

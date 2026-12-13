@@ -1060,6 +1060,19 @@
   </div>
 </main>
 
+
+    <div class="media-lightbox" id="mediaLightbox" role="dialog" aria-modal="true" aria-label="Generated media preview" hidden>
+      <div class="media-lightbox-bar">
+        <span class="media-lightbox-title" id="mediaLightboxTitle">Preview</span>
+        <div class="media-lightbox-controls">
+          <button type="button" id="mediaZoomButton" aria-label="Zoom preview">Zoom</button>
+          <button type="button" id="mediaLightboxClose" aria-label="Close preview">✕</button>
+        </div>
+      </div>
+      <div class="media-lightbox-stage" id="mediaLightboxStage"></div>
+      <p class="media-lightbox-hint">Tap Zoom to enlarge. Press Escape or Close to return.</p>
+    </div>
+
     <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-item active" type="button" data-tab="Home"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></button>
       <button class="nav-item" type="button" data-tab="Bookings"><span class="nav-icon calendar-icon" aria-hidden="true">▢</span><span>Bookings</span></button>
@@ -1108,6 +1121,50 @@
     var videoBusy = false, posterBusy = false, videoObjectUrl = '';
     var drawer = document.getElementById('menuDrawer');
     var backdrop = document.querySelector('.drawer-backdrop');
+
+
+    // Full-screen preview for generated poster/video; original media stays in its panel.
+    var lightbox = document.getElementById('mediaLightbox');
+    var lightboxStage = document.getElementById('mediaLightboxStage');
+    var lightboxTitle = document.getElementById('mediaLightboxTitle');
+    var zoomButton = document.getElementById('mediaZoomButton');
+    var activeLightboxMedia = null;
+    function openMediaLightbox(source, title, isVideo) {
+      if (!lightbox || !source) return;
+      lightboxStage.replaceChildren();
+      var preview = document.createElement(isVideo ? 'video' : 'img');
+      preview.src = source;
+      if (isVideo) { preview.controls = true; preview.playsInline = true; preview.autoplay = true; }
+      else { preview.alt = title + ' full-screen preview'; }
+      lightboxStage.appendChild(preview);
+      activeLightboxMedia = preview;
+      lightboxTitle.textContent = title;
+      zoomButton.textContent = 'Zoom';
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      document.getElementById('mediaLightboxClose').focus();
+    }
+    function closeMediaLightbox() {
+      if (!lightbox || lightbox.hidden) return;
+      var preview = lightboxStage.querySelector('video');
+      if (preview) preview.pause();
+      lightbox.hidden = true;
+      lightboxStage.replaceChildren();
+      activeLightboxMedia = null;
+      document.body.style.overflow = '';
+    }
+    document.getElementById('mediaLightboxClose').addEventListener('click', closeMediaLightbox);
+    zoomButton.addEventListener('click', function () {
+      if (!activeLightboxMedia) return;
+      var zoomed = activeLightboxMedia.classList.toggle('zoomed');
+      zoomButton.textContent = zoomed ? 'Fit' : 'Zoom';
+    });
+    lightbox.addEventListener('click', function (event) {
+      if (event.target === lightbox) closeMediaLightbox();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMediaLightbox();
+    });
 
     function setStatus(id, message, error) {
       var el = document.getElementById(id);
@@ -1225,7 +1282,8 @@
       var button = document.getElementById('generateVideoBtn');
       var label = button.querySelector('.mk-generate-label');
       videoBusy = true; button.disabled = true; label.textContent = 'Generating with Grok…';
-      setStatus('videoStatus', 'Sending your text prompt to Grok. Video generation may take a little while…');
+      setStatus('videoStatus', 'Step 1 of 3 · Sending your prompt to Grok…');
+      document.getElementById('videoStatus').dataset.progress = 'true';
       try {
         var response = await fetch('/api/marketing/video', {
           method: 'POST',
@@ -1233,6 +1291,7 @@
           body: JSON.stringify({ service: service, business: BUSINESS_NAME, prompt: prompt })
         });
         if (!response.ok) throw new Error(await parseError(response));
+        setStatus('videoStatus', 'Step 2 of 3 · Grok is rendering your video…');
         var blob = await response.blob();
         if (!blob.size) throw new Error('Grok returned an empty video file.');
         if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
@@ -1247,11 +1306,13 @@
         var download = document.getElementById('videoDownload');
         download.href = videoObjectUrl;
         download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-video.mp4';
-        setStatus('videoStatus', 'Your Grok AI video is ready. Preview it above or download the MP4.');
+        setStatus('videoStatus', 'Step 3 of 3 · Video ready. Preview it or download the MP4.');
+        document.getElementById('videoStatus').dataset.progress = 'false';
       } catch (error) {
         setStatus('videoStatus', error.message || 'Video generation failed. Please try again.', true);
       } finally {
         videoBusy = false; button.disabled = false; label.textContent = 'Generate Video Ad';
+        document.getElementById('videoStatus').dataset.progress = 'false';
       }
     }
     document.getElementById('generateVideoBtn').addEventListener('click', generateVideo);
@@ -1261,10 +1322,13 @@
         document.getElementById('videoMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      video.play().catch(function () { video.controls = true; });
+      openMediaLightbox(videoObjectUrl, 'Generated video', true);
     }
     document.getElementById('videoPreviewButton').addEventListener('click', previewVideo);
     document.getElementById('videoPlayButton').addEventListener('click', previewVideo);
+    document.getElementById('generatedPosterV2').addEventListener('click', function () {
+      if (!this.hidden) openMediaLightbox(this.src, 'Generated poster', false);
+    });
 
     async function generatePoster() {
       if (posterBusy) return;
@@ -1274,7 +1338,8 @@
       var button = document.getElementById('generatePosterBtn');
       var label = button.querySelector('.mk-generate-label');
       posterBusy = true; button.disabled = true; label.textContent = 'Generating poster…';
-      setStatus('posterStatus', 'Generating your poster with Grok Imagine…');
+      setStatus('posterStatus', 'Step 1 of 3 · Sending your design to Grok Imagine…');
+      document.getElementById('posterStatus').dataset.progress = 'true';
       try {
         var response = await fetch('/api/marketing/poster', {
           method: 'POST',
@@ -1284,6 +1349,7 @@
         if (!response.ok) throw new Error(await parseError(response));
         var data = await response.json();
         if (!data.imageDataUrl) throw new Error('Grok did not return a poster image.');
+        setStatus('posterStatus', 'Step 2 of 3 · Preparing your poster preview…');
         var image = document.getElementById('generatedPosterV2');
         image.src = data.imageDataUrl;
         image.hidden = false;
@@ -1294,16 +1360,20 @@
         var download = document.getElementById('posterDownloadV2');
         download.href = data.imageDataUrl;
         download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.' + (data.mimeType === 'image/png' ? 'png' : 'jpg');
-        setStatus('posterStatus', 'Your AI poster is ready. Preview it above or download the image.');
+        setStatus('posterStatus', 'Step 3 of 3 · Poster ready. Preview it or download the image.');
+        document.getElementById('posterStatus').dataset.progress = 'false';
       } catch (error) {
         setStatus('posterStatus', error.message || 'Poster generation failed. Please try again.', true);
       } finally {
         posterBusy = false; button.disabled = false; label.textContent = 'Generate Poster Ad';
+        document.getElementById('posterStatus').dataset.progress = 'false';
       }
     }
     document.getElementById('generatePosterBtn').addEventListener('click', generatePoster);
     document.getElementById('posterPreviewButton').addEventListener('click', function () {
-      document.getElementById('posterMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var image = document.getElementById('generatedPosterV2');
+      if (!image.hidden && image.src) openMediaLightbox(image.src, 'Generated poster', false);
+      else document.getElementById('posterMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     if (posterService && videoService) {
       videoService.addEventListener('change', function () { posterService.value = videoService.value; });

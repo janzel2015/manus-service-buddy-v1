@@ -1143,7 +1143,9 @@
     var backdrop = document.querySelector('.drawer-backdrop');
 
     function getBusinessName() {
-      return (brandNameInput && brandNameInput.value.trim()) || localStorage.getItem("sb-profile-name") || BUSINESS_NAME;
+      var typedName = brandNameInput && brandNameInput.value.trim();
+      var savedName = localStorage.getItem("sb-profile-name");
+      return typedName && typedName !== BUSINESS_NAME ? typedName : (savedName || typedName || BUSINESS_NAME);
     }
     function getBrandLogoSource() {
       if (savedBrandLogo) return savedBrandLogo;
@@ -1407,25 +1409,32 @@
       var label = button.querySelector('.mk-generate-label');
       videoBusy = true; button.disabled = true; label.textContent = 'Preparing branded video…';
       try {
-        setStatus('videoStatus', 'Step 1 of 4 · Creating a vertical branded opening frame…');
-        var posterResponse = await fetch('/api/marketing/poster', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, business: business, prompt: prompt, format: 'portrait', bakeText: false })
-        });
-        if (!posterResponse.ok) throw new Error(await parseError(posterResponse));
-        var posterData = await posterResponse.json();
-        if (!posterData.imageDataUrl) throw new Error('Grok did not return the video opening image.');
-        var brandedFrame = await createBrandedArtwork(posterData.imageDataUrl, service, posterData.copy || null);
-        setStatus('videoStatus', 'Step 2 of 4 · Starting Grok 10-second 480p video render…');
-        label.textContent = 'Starting Grok render…';
-        var startResponse = await fetch('/api/marketing/video-start', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, business: business, prompt: prompt, imageDataUrl: brandedFrame })
-        });
-        if (!startResponse.ok) throw new Error(await parseError(startResponse));
-        var job = await startResponse.json();
-        if (!job || typeof job.requestId !== 'string') throw new Error('Grok did not return a video job ID.');
-        localStorage.setItem('sb-active-video-job', job.requestId);
+        var existingJobId = localStorage.getItem('sb-active-video-job');
+        var job;
+        if (existingJobId) {
+          job = { requestId: existingJobId };
+          setStatus('videoStatus', 'Resuming your saved Grok video render…');
+        } else {
+          setStatus('videoStatus', 'Step 1 of 4 · Creating a vertical branded opening frame…');
+          var posterResponse = await fetch('/api/marketing/poster', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ service: service, business: business, prompt: prompt, format: 'portrait', bakeText: false })
+          });
+          if (!posterResponse.ok) throw new Error(await parseError(posterResponse));
+          var posterData = await posterResponse.json();
+          if (!posterData.imageDataUrl) throw new Error('Grok did not return the video opening image.');
+          var brandedFrame = await createBrandedArtwork(posterData.imageDataUrl, service, posterData.copy || null);
+          setStatus('videoStatus', 'Step 2 of 4 · Starting Grok 10-second 480p video render…');
+          label.textContent = 'Starting Grok render…';
+          var startResponse = await fetch('/api/marketing/video-start', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ service: service, business: business, prompt: prompt, imageDataUrl: brandedFrame })
+          });
+          if (!startResponse.ok) throw new Error(await parseError(startResponse));
+          job = await startResponse.json();
+          if (!job || typeof job.requestId !== 'string') throw new Error('Grok did not return a video job ID.');
+          localStorage.setItem('sb-active-video-job', job.requestId);
+        }
         setStatus('videoStatus', 'Step 3 of 4 · Grok is rendering your video. This may take a few minutes…');
         label.textContent = 'Rendering video…';
         var deadline = Date.now() + 240000;
@@ -1439,7 +1448,10 @@
           if (!statusResponse.ok) throw new Error(await parseError(statusResponse));
           result = await statusResponse.json();
           if (result.status === 'done' && result.videoUrl) break;
-          if (result.status === 'failed' || result.status === 'expired') throw new Error(result.error || 'Grok could not finish this video. Please try again.');
+          if (result.status === 'failed' || result.status === 'expired') {
+            localStorage.removeItem('sb-active-video-job');
+            throw new Error(result.error || 'Grok could not finish this video. Please try again.');
+          }
           setStatus('videoStatus', 'Step 3 of 4 · Rendering in Grok… ' + (result.providerStatus || 'processing'));
         }
         if (!result || result.status !== 'done' || !result.videoUrl) {

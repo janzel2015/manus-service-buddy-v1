@@ -896,6 +896,21 @@
       <button class="sbai-tab" id="posterTab" type="button" role="tab" aria-selected="false" aria-controls="posterPanel">Poster</button>
     </div>
 
+    <section class="sbai-branding" aria-label="Business ad branding">
+      <div class="sbai-branding-title">Your business branding</div>
+      <label class="sbai-branding-name" for="brandBusinessName">Business / brand name
+        <input id="brandBusinessName" type="text" maxlength="80" value="Kap Carpentry" autocomplete="organization">
+      </label>
+      <div class="sbai-branding-logo-row">
+        <img id="brandLogoPreview" alt="Business logo preview" src="/assets/kap-logo.jpg">
+        <label class="sbai-logo-upload" for="brandLogoFile">＋ Add / change logo
+          <input id="brandLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <button id="clearBrandLogo" class="sbai-logo-clear" type="button">Remove</button>
+      </div>
+      <p>Business name, service and logo are added to the finished poster and branded video opening frame.</p>
+    </section>
+
     <section class="sbai-screen show" id="videoPanel" role="tabpanel" aria-labelledby="videoTab">
       <div class="sbai-media" id="videoMedia">
         
@@ -978,12 +993,12 @@
     </section>
 
     <section class="sbai-screen" id="posterPanel" role="tabpanel" aria-labelledby="posterTab" hidden>
-      <div class="sbai-media square" id="posterMedia">
+      <div class="sbai-media portrait" id="posterMedia">
         
         <div class="sbai-shade"></div>
         <img class="sbai-generated-poster" id="generatedPosterV2" alt="Generated promotional poster" hidden>
         <div class="sbai-poster-text" id="posterOverlayText"><h2>CUSTOM CABINETS &amp; HOME REPAIRS</h2><div class="free">FREE ESTIMATE</div><div class="name">KAP CARPENTRY</div></div>
-        <button class="sbai-book" type="button">Book Now</button><span class="sbai-badge poster-ratio">1:1 • HD</span>
+        <button class="sbai-book" type="button">Book Now</button><span class="sbai-badge poster-ratio">9:16 • HD</span>
       </div>
       <h3 class="sbai-ready">Your poster is ready</h3>
       <div class="sbai-actions">
@@ -1109,7 +1124,12 @@
 
   <script>
   (function () {
-    var BUSINESS_NAME = 'Kap Carpentry';
+    var BUSINESS_NAME = (localStorage.getItem("sb-profile-name") || "Kap Carpentry").trim();
+    var brandNameInput = document.getElementById("brandBusinessName");
+    var brandLogoInput = document.getElementById("brandLogoFile");
+    var brandLogoPreview = document.getElementById("brandLogoPreview");
+    var clearBrandLogoButton = document.getElementById("clearBrandLogo");
+    var savedBrandLogo = localStorage.getItem("sb-business-logo-data") || "";
     var videoTab = document.getElementById('videoTab');
     var posterTab = document.getElementById('posterTab');
     var videoPanel = document.getElementById('videoPanel');
@@ -1122,6 +1142,109 @@
     var drawer = document.getElementById('menuDrawer');
     var backdrop = document.querySelector('.drawer-backdrop');
 
+    function getBusinessName() {
+      return (brandNameInput && brandNameInput.value.trim()) || localStorage.getItem("sb-profile-name") || BUSINESS_NAME;
+    }
+    function getBrandLogoSource() {
+      if (savedBrandLogo) return savedBrandLogo;
+      return getBusinessName().trim().toLowerCase() === "kap carpentry" ? "/assets/kap-logo.jpg" : "";
+    }
+    function loadBrandImage(source) {
+      return new Promise(function (resolve) {
+        if (!source) return resolve(null);
+        var image = new Image();
+        image.onload = function () { resolve(image); };
+        image.onerror = function () { resolve(null); };
+        image.src = source;
+      });
+    }
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      var words = String(text || "").split(/\s+/);
+      var line = "", lines = [];
+      words.forEach(function (word) {
+        var next = line ? line + " " + word : word;
+        if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; }
+        else line = next;
+      });
+      if (line) lines.push(line);
+      lines.slice(0, maxLines || 2).forEach(function (value, index) { ctx.fillText(value, x, y + index * lineHeight); });
+      return Math.min(lines.length, maxLines || 2);
+    }
+    async function createBrandedArtwork(source, service, copy) {
+      var image = await loadBrandImage(source);
+      if (!image) throw new Error("Could not load the generated poster image for branding.");
+      var canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1920;
+      var ctx = canvas.getContext("2d");
+      var scale = Math.max(canvas.width / image.width, canvas.height / image.height);
+      var drawWidth = image.width * scale, drawHeight = image.height * scale;
+      ctx.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+      var gradient = ctx.createLinearGradient(0, 1180, 0, 1920);
+      gradient.addColorStop(0, "rgba(5,12,28,0)");
+      gradient.addColorStop(.28, "rgba(5,12,28,.76)");
+      gradient.addColorStop(1, "rgba(5,12,28,.96)");
+      ctx.fillStyle = gradient; ctx.fillRect(0, 1120, 1080, 800);
+      var headline = copy && copy.headline ? copy.headline : "";
+      var subheadline = copy && copy.subheadline ? copy.subheadline : "";
+      if (headline) { ctx.fillStyle = "#fff"; ctx.font = "800 54px Arial"; wrapCanvasText(ctx, headline, 72, 1350, 930, 66, 2); }
+      if (subheadline) { ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = "500 30px Arial"; wrapCanvasText(ctx, subheadline, 72, headline ? 1490 : 1370, 930, 40, 2); }
+      var cta = copy && copy.cta ? copy.cta : "MESSAGE US TODAY";
+      ctx.font = "700 28px Arial";
+      var ctaWidth = Math.min(500, ctx.measureText(cta).width + 64);
+      ctx.fillStyle = "#f47a24"; ctx.beginPath(); ctx.roundRect(72, 1570, ctaWidth, 66, 24); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText(cta, 104, 1614);
+      var logo = await loadBrandImage(getBrandLogoSource());
+      if (logo) {
+        ctx.save(); ctx.beginPath(); ctx.arc(132, 1770, 66, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.fillStyle = "#fff"; ctx.fillRect(66, 1704, 132, 132);
+        var logoScale = Math.min(112 / logo.width, 112 / logo.height);
+        var logoW = logo.width * logoScale, logoH = logo.height * logoScale;
+        ctx.drawImage(logo, 132 - logoW / 2, 1770 - logoH / 2, logoW, logoH); ctx.restore();
+      } else {
+        ctx.fillStyle = "#f47a24"; ctx.beginPath(); ctx.arc(132, 1770, 62, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "800 52px Arial"; ctx.textAlign = "center";
+        ctx.fillText(getBusinessName().trim().charAt(0).toUpperCase(), 132, 1788); ctx.textAlign = "left";
+      }
+      ctx.fillStyle = "#fff"; ctx.font = "800 42px Arial"; wrapCanvasText(ctx, getBusinessName().toUpperCase(), 230, 1755, 780, 48, 2);
+      ctx.fillStyle = "#ffbd78"; ctx.font = "700 28px Arial"; wrapCanvasText(ctx, String(service).toUpperCase(), 230, 1830, 780, 34, 1);
+      var output = canvas.toDataURL("image/jpeg", .88);
+      if (output.length > 3.8 * 1024 * 1024) output = canvas.toDataURL("image/jpeg", .76);
+      return output;
+    }
+    if (brandNameInput) {
+      brandNameInput.value = BUSINESS_NAME;
+      brandNameInput.addEventListener("change", function () {
+        var value = brandNameInput.value.trim().slice(0, 80) || "Kap Carpentry";
+        brandNameInput.value = value; localStorage.setItem("sb-profile-name", value); BUSINESS_NAME = value;
+      });
+    }
+    if (brandLogoPreview) brandLogoPreview.src = getBrandLogoSource() || "/assets/logo.png";
+    if (brandLogoInput) brandLogoInput.addEventListener("change", function () {
+      var file = brandLogoInput.files && brandLogoInput.files[0];
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 4 * 1024 * 1024) {
+        setStatus("videoStatus", "Choose a PNG, JPG or WebP logo smaller than 4 MB.", true); brandLogoInput.value = ""; return;
+      }
+      var reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          var source = await loadBrandImage(String(reader.result || ""));
+          if (!source) throw new Error("Could not read that logo image.");
+          var canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
+          var ctx = canvas.getContext("2d");
+          var scale = Math.min(512 / source.width, 512 / source.height);
+          var w = source.width * scale, h = source.height * scale;
+          ctx.drawImage(source, (512 - w) / 2, (512 - h) / 2, w, h);
+          savedBrandLogo = canvas.toDataURL("image/png"); localStorage.setItem("sb-business-logo-data", savedBrandLogo);
+          brandLogoPreview.src = savedBrandLogo; setStatus("videoStatus", "Business logo saved on this device. It will be added to new ads.");
+        } catch (error) { setStatus("videoStatus", error.message || "Could not save the logo.", true); }
+      };
+      reader.readAsDataURL(file);
+    });
+    if (clearBrandLogoButton) clearBrandLogoButton.addEventListener("click", function () {
+      savedBrandLogo = ""; localStorage.removeItem("sb-business-logo-data");
+      brandLogoPreview.src = getBrandLogoSource() || "/assets/logo.png";
+      setStatus("videoStatus", "Custom logo removed. New ads will use your business name.");
+    });
 
     // Full-screen preview for generated poster/video; original media stays in its panel.
     var lightbox = document.getElementById('mediaLightbox');
@@ -1235,7 +1358,7 @@
         var response = await fetch('/api/marketing/suggest', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, business: BUSINESS_NAME, count: 4, maxLen: 200, format: type })
+          body: JSON.stringify({ service: service, business: getBusinessName(), count: 4, maxLen: 200, format: type })
         });
         if (!response.ok) throw new Error(await parseError(response));
         var data = await response.json();
@@ -1278,50 +1401,65 @@
       if (videoBusy) return;
       var prompt = videoPrompt.value.trim();
       var service = videoService.value || 'Carpenter';
+      var business = getBusinessName();
       if (!prompt) { setStatus('videoStatus', 'Enter ad text or choose an AI suggestion first.', true); videoPrompt.focus(); return; }
       var button = document.getElementById('generateVideoBtn');
       var label = button.querySelector('.mk-generate-label');
-      videoBusy = true; button.disabled = true; label.textContent = 'Generating with Grok…';
-      setStatus('videoStatus', 'Step 1 of 3 · Sending your prompt to Grok…');
-      document.getElementById('videoStatus').dataset.progress = 'true';
+      videoBusy = true; button.disabled = true; label.textContent = 'Preparing branded video…';
       try {
-        var response = await fetch('/api/marketing/video', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, business: BUSINESS_NAME, prompt: prompt })
+        setStatus('videoStatus', 'Step 1 of 4 · Creating a vertical branded opening frame…');
+        var posterResponse = await fetch('/api/marketing/poster', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: service, business: business, prompt: prompt, format: 'portrait', bakeText: false })
         });
-        if (!response.ok) throw new Error(await parseError(response));
-        setStatus('videoStatus', 'Step 2 of 3 · Preparing your hosted video…');
-        var videoData = await response.json();
-        if (!videoData || typeof videoData.videoUrl !== 'string' || !/^https:\/\//i.test(videoData.videoUrl)) {
-          throw new Error('Grok did not return a valid hosted video link.');
+        if (!posterResponse.ok) throw new Error(await parseError(posterResponse));
+        var posterData = await posterResponse.json();
+        if (!posterData.imageDataUrl) throw new Error('Grok did not return the video opening image.');
+        var brandedFrame = await createBrandedArtwork(posterData.imageDataUrl, service, posterData.copy || null);
+        setStatus('videoStatus', 'Step 2 of 4 · Starting Grok 10-second 480p video render…');
+        label.textContent = 'Starting Grok render…';
+        var startResponse = await fetch('/api/marketing/video-start', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: service, business: business, prompt: prompt, imageDataUrl: brandedFrame })
+        });
+        if (!startResponse.ok) throw new Error(await parseError(startResponse));
+        var job = await startResponse.json();
+        if (!job || typeof job.requestId !== 'string') throw new Error('Grok did not return a video job ID.');
+        localStorage.setItem('sb-active-video-job', job.requestId);
+        setStatus('videoStatus', 'Step 3 of 4 · Grok is rendering your video. This may take a few minutes…');
+        label.textContent = 'Rendering video…';
+        var deadline = Date.now() + 240000;
+        var result = null;
+        while (Date.now() < deadline) {
+          await new Promise(function (resolve) { setTimeout(resolve, 4500); });
+          var statusResponse = await fetch('/api/marketing/video-status', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestId: job.requestId })
+          });
+          if (!statusResponse.ok) throw new Error(await parseError(statusResponse));
+          result = await statusResponse.json();
+          if (result.status === 'done' && result.videoUrl) break;
+          if (result.status === 'failed' || result.status === 'expired') throw new Error(result.error || 'Grok could not finish this video. Please try again.');
+          setStatus('videoStatus', 'Step 3 of 4 · Rendering in Grok… ' + (result.providerStatus || 'processing'));
         }
-        if (videoSourceUrl && videoSourceUrl.indexOf('blob:') === 0) URL.revokeObjectURL(videoSourceUrl);
-        videoSourceUrl = videoData.videoUrl;
+        if (!result || result.status !== 'done' || !result.videoUrl) {
+          throw new Error('Video is still rendering. Your job ID is saved; please retry the status check shortly.');
+        }
+        localStorage.removeItem('sb-active-video-job');
+        videoSourceUrl = result.videoUrl;
         var video = document.getElementById('generatedVideo');
-        video.src = videoSourceUrl;
-        video.hidden = false;
-        video.load();
+        video.src = videoSourceUrl; video.hidden = false; video.load();
         document.getElementById('videoPlaceholder').hidden = true;
         document.querySelector('#videoMedia .sbai-shade').hidden = true;
         document.getElementById('videoPlayButton').hidden = true;
         var download = document.getElementById('videoDownload');
-        download.href = videoSourceUrl;
-        download.target = '_blank';
-        download.rel = 'noopener';
-        download.removeAttribute('download');
-        download.title = videoData.hosted
-          ? 'Hosted by xAI for up to 30 days. Open the link and save a copy to your device.'
-          : 'Temporary Grok video link. Open it and save a copy now.';
-        setStatus('videoStatus', videoData.hosted
-          ? 'Step 3 of 3 · Video ready. Preview it or open the hosted MP4 link to save a copy.'
-          : 'Step 3 of 3 · Video ready. This is a temporary Grok link—open it and save a copy now.');
-        document.getElementById('videoStatus').dataset.progress = 'false';
+        download.href = videoSourceUrl; download.target = '_blank'; download.rel = 'noopener'; download.removeAttribute('download');
+        download.title = result.hosted ? 'Hosted by xAI for up to 30 days. Open the link and save a copy to your device.' : 'Temporary Grok video link. Open it and save a copy now.';
+        setStatus('videoStatus', 'Step 4 of 4 · Your branded 9:16 video is ready. 10 seconds · 480p.');
       } catch (error) {
         setStatus('videoStatus', error.message || 'Video generation failed. Please try again.', true);
       } finally {
         videoBusy = false; button.disabled = false; label.textContent = 'Generate Video Ad';
-        document.getElementById('videoStatus').dataset.progress = 'false';
       }
     }
     document.getElementById('generateVideoBtn').addEventListener('click', generateVideo);
@@ -1343,39 +1481,35 @@
       if (posterBusy) return;
       var prompt = posterPrompt.value.trim();
       var service = posterService.value || 'Carpenter';
+      var business = getBusinessName();
       if (!prompt) { setStatus('posterStatus', 'Enter ad text or choose an AI suggestion first.', true); posterPrompt.focus(); return; }
       var button = document.getElementById('generatePosterBtn');
       var label = button.querySelector('.mk-generate-label');
       posterBusy = true; button.disabled = true; label.textContent = 'Generating poster…';
-      setStatus('posterStatus', 'Step 1 of 3 · Sending your design to Grok Imagine…');
-      document.getElementById('posterStatus').dataset.progress = 'true';
+      setStatus('posterStatus', 'Step 1 of 2 · Generating a 9:16 poster background…');
       try {
         var response = await fetch('/api/marketing/poster', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, business: BUSINESS_NAME, prompt: prompt })
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: service, business: business, prompt: prompt, format: 'portrait', bakeText: false })
         });
         if (!response.ok) throw new Error(await parseError(response));
         var data = await response.json();
         if (!data.imageDataUrl) throw new Error('Grok did not return a poster image.');
-        setStatus('posterStatus', 'Step 2 of 3 · Preparing your poster preview…');
+        setStatus('posterStatus', 'Step 2 of 2 · Applying your business name, service and logo…');
+        var brandedPoster = await createBrandedArtwork(data.imageDataUrl, service, data.copy || null);
         var image = document.getElementById('generatedPosterV2');
-        image.src = data.imageDataUrl;
-        image.hidden = false;
+        image.src = brandedPoster; image.hidden = false;
         document.getElementById('posterPlaceholder').hidden = true;
         document.getElementById('posterOverlayText').hidden = true;
         document.querySelector('#posterMedia .sbai-shade').hidden = true;
         document.querySelector('#posterMedia .sbai-book').hidden = true;
         var download = document.getElementById('posterDownloadV2');
-        download.href = data.imageDataUrl;
-        download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.' + (data.mimeType === 'image/png' ? 'png' : 'jpg');
-        setStatus('posterStatus', 'Step 3 of 3 · Poster ready. Preview it or download the image.');
-        document.getElementById('posterStatus').dataset.progress = 'false';
+        download.href = brandedPoster; download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.jpg';
+        setStatus('posterStatus', 'Your branded 9:16 poster is ready to preview or download.');
       } catch (error) {
         setStatus('posterStatus', error.message || 'Poster generation failed. Please try again.', true);
       } finally {
         posterBusy = false; button.disabled = false; label.textContent = 'Generate Poster Ad';
-        document.getElementById('posterStatus').dataset.progress = 'false';
       }
     }
     document.getElementById('generatePosterBtn').addEventListener('click', generatePoster);

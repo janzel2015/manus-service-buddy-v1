@@ -6,7 +6,9 @@ import { handleMarketingRequest } from "../lib/marketing.js";
 const providers = {
   caption: async () => ({ caption: "Friendly service. #LocalBusiness" }),
   poster: async () => ({ imageDataUrl: "data:image/png;base64,aW1hZ2U=" }),
-  video: async () => Buffer.from("mock-video-bytes")
+  video: async () => Buffer.from("mock-video-bytes"),
+  suggest: async ({ service, business, format }) => ({ suggestions: [{ label: "Test suggestion", prompt: business + " " + service + " campaign" }], source: "test", format }),
+  videoStatus: async ({ requestId }) => ({ status: "pending", requestId })
 };
 
 let server;
@@ -57,4 +59,18 @@ test("video endpoint returns MP4 bytes with no-store caching", async () => {
 test("prompts are bounded", async () => {
   const response = await fetch(`${baseUrl}/api/marketing/caption`, { method: "POST", headers: jsonHeaders(), body: JSON.stringify({ ...basePayload, prompt: "x".repeat(2401) }) });
   assert.equal(response.status, 400);
+});
+
+
+test("video-suggest route uses the video suggestion format", async () => {
+  const response = await fetch(`${baseUrl}/api/marketing/video-suggest`, { method: "POST", headers: jsonHeaders(), body: JSON.stringify({ ...basePayload, business: "Kap Carpentry" }) });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.format, "video");
+});
+
+test("video-status route returns a pending job state", async () => {
+  const response = await fetch(`${baseUrl}/api/marketing/video-status`, { method: "POST", headers: jsonHeaders(), body: JSON.stringify({ requestId: "mock-job-123" }) });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "pending");
 });

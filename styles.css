@@ -686,3 +686,20 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
   .sbai-status[data-progress="true"]::before { animation:none; }
   .media-lightbox-stage img,.media-lightbox-stage video { transition:none; }
 }
+
+
+/* Consistent vertical creative canvas and persistent business branding controls */
+.sbai-branding { margin: 12px 14px 18px; padding: 14px; border: 1px solid #d9e5e8; border-radius: 16px; background: #f3fbfa; color: #173b40; }
+.sbai-branding-title { margin-bottom: 10px; font-size: 14px; font-weight: 800; }
+.sbai-branding-name { display: grid; gap: 6px; color: #29474b; font-size: 12px; font-weight: 700; }
+.sbai-branding-name input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #c7d7d9; border-radius: 10px; background: #fff; color: #172d32; font: inherit; font-size: 14px; }
+.sbai-branding-logo-row { display: flex; align-items: center; gap: 9px; margin-top: 11px; }
+#brandLogoPreview { width: 48px; height: 48px; flex: 0 0 48px; border: 1px solid #d6e0e2; border-radius: 12px; background: #fff; object-fit: contain; }
+.sbai-logo-upload { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border-radius: 10px; background: #0b8580; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+.sbai-logo-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sbai-logo-clear { min-height: 38px; padding: 0 10px; border: 1px solid #c7d7d9; border-radius: 10px; background: #fff; color: #345; font-size: 12px; font-weight: 700; }
+.sbai-branding p { margin: 9px 0 0; color: #567074; font-size: 11px; line-height: 1.45; }
+#videoMedia, #posterMedia { width: min(100% - 28px, 360px); aspect-ratio: 9 / 16 !important; margin-left: auto; margin-right: auto; overflow: hidden; }
+#generatedVideo, #generatedPosterV2 { display: block; width: 100%; height: 100%; object-fit: cover; }
+#generatedVideo[hidden], #generatedPosterV2[hidden] { display: none; }
+#posterMedia .poster-ratio { font-size: 10px; }

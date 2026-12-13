@@ -15,8 +15,11 @@
   <title>Kap Carpentry — Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+  <link rel="preload" href="/styles.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/styles.css"></noscript>
+  <style>html{min-height:100%;background:#0c1028}body{margin:0;min-height:100vh;background:#0c1028;color:#f8f7ff;font-family:Inter,Arial,sans-serif}.phone-shell{position:relative;width:100%;max-width:430px;min-height:100vh;margin:0 auto;overflow:hidden}.empty-state{margin:38px -1px 0;color:#aaafd3;text-align:center;font-size:15.5px;line-height:1.45;font-weight:500}</style>
   <style>
     /* ===== AI Marketing page — exact UI from design ===== */
     .marketing-view {
@@ -687,7 +690,161 @@
     .drawer-brand-new .drawer-logo-word { height: 30px; max-width: 150px; object-fit: contain; display: block; }
     .drawer-brand-new .drawer-logo-sub { font-size: 12px; opacity: 0.85; margin: 4px 0 0; }
     .drawer-logo-icon.is-hidden, .drawer-logo-word.is-hidden { display: none; }
-  </style>
+  
+    /* AI Marketing Studio — dark two-mode layout */
+    .ai-marketing-v2{background:#0d0d17!important;color:#fff;padding-bottom:34px;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .ai-marketing-v2 .marketing-header{background:#1a1a28;border-radius:12px;margin:14px 14px 16px;padding:10px 12px;min-height:56px}
+    .ai-marketing-v2 .top-logo-icon{width:34px;height:34px}.ai-marketing-v2 .top-logo-word{height:24px}
+    .ai-marketing-v2 .top-logo-sub{font-size:11px;color:#b8b8c9}
+    .ai-marketing-v2 .mk-merchant{background:#181826;border:1px solid #2a2a3d;color:#fff;margin:0 14px 14px;padding:11px;border-radius:14px}
+    .ai-marketing-v2 .mk-merchant-name{color:#fff;font-size:16px}.ai-marketing-v2 .mk-merchant-counts{color:#d8d8e4;font-size:12px}
+    .ai-marketing-v2 .mk-merchant-divider{background:#39394d}.ai-marketing-v2 .mk-merchant-pill{background:#6d4aed}
+    .ai-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 16px}
+    .ai-tab{height:42px;border:0;border-radius:11px;background:#262636;color:#aaaabe;font:700 15px Inter, sans-serif}
+    .ai-tab.active{background:linear-gradient(90deg,#6a4ae6,#a64bb9);color:#fff}
+    .ai-panel{padding:0 14px}.ai-panel[hidden]{display:none!important}
+    .ai-panel-heading{display:flex;gap:11px;align-items:center;margin:8px 0 18px}
+    .ai-step{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#29233f;color:#b9a7ff;font-weight:800;font-size:12px;flex:none}
+    .ai-panel-heading h2{margin:0;color:#fff;font-size:19px;font-weight:800}.ai-panel-heading p{margin:4px 0 0;color:#a9a9bd;font-size:12px;line-height:1.4}
+    .ai-field-label{display:block;color:#a9a9bd;font-size:13px;font-weight:600;margin:14px 0 7px}
+    .ai-field-label .ai-label{display:block;margin-bottom:7px}
+    .ai-marketing-v2 .mk-select-wrap{margin:0 0 12px}.ai-marketing-v2 .mk-select{background-color:#14141f;color:#fff;border-color:#35354b;border-radius:11px;padding-top:11px;padding-bottom:11px}
+    .ai-marketing-v2 .mk-select-box{display:block}.ai-marketing-v2 .mk-select-icon{top:50%}
+    .ai-textarea{background:#14141f;color:#eee;border:1.5px solid #35354b;border-radius:11px;min-height:112px;padding:12px 13px;font-size:14px;width:100%;resize:vertical}
+    .ai-textarea:focus{border-color:#8464f4;outline:0;box-shadow:0 0 0 3px #6d4aed33}
+    .ai-suggest-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 9px;color:#d9d9e8;font-size:13px;font-weight:700}
+    .ai-marketing-v2 .mk-ai-suggest-btn{background:linear-gradient(90deg,#6a4ae6,#a64bb9);font-size:11px;padding:8px 11px}
+    .ai-suggestion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .ai-suggestion-chip{min-height:48px;border:1px solid #35354b;border-radius:10px;background:#232338;color:#d6d4e8;padding:9px;text-align:left;font:600 12px/1.35 Inter,sans-serif}
+    .ai-suggestion-chip:active,.ai-suggestion-chip.selected{border-color:#8c70f5;background:#30264d}
+    .ai-suggest-status{font-size:12px;color:#b9a7ff;margin:8px 0 0}.ai-suggest-status.is-error{color:#f0b36d}
+    .ai-marketing-v2 .mk-generate{width:100%;margin:18px 0 10px;border-radius:11px;padding:13px 16px;font-size:17px;justify-content:center;background:linear-gradient(90deg,#6a4ae6,#8b55ee 55%,#d65cf0);box-shadow:0 7px 18px #6d4aed44}
+    .ai-marketing-v2 .mk-generate:disabled{opacity:.6;cursor:wait}
+    .ai-marketing-v2 .marketing-status{margin:8px 0 12px;color:#c9baff;font-size:13px}
+    .ai-video-preview,.ai-poster-preview{margin:18px 0 10px;padding:11px;border:1px solid #33334a;border-radius:14px;background:#181826}
+    .ai-video-preview video,.ai-poster-preview img{width:100%;max-height:480px;display:block;object-fit:contain;border-radius:9px;background:#080810}
+    .ai-preview-meta{display:flex;flex-direction:column;gap:4px;margin:10px 0}.ai-preview-meta strong{font-size:15px}.ai-preview-meta span{font-size:11px;color:#aaaabe}
+    .ai-marketing-v2 .mk-download-video{display:flex;width:100%;margin-top:10px;background:#29213f;border:1px solid #51417b;border-radius:10px;color:#fff}
+    .ai-poster-preview img{max-height:560px}
+    @media(max-width:360px){.ai-marketing-v2 .mk-merchant-counts{font-size:10px}.ai-marketing-v2 .mk-merchant-logo{width:44px;height:44px}.ai-panel-heading h2{font-size:17px}}
+
+
+    /* Pixel-matched Service Buddy AI Marketing screen from supplied reference */
+    .sbai-marketing{background:#0d0d17!important;color:#fff!important;padding:calc(env(safe-area-inset-top,0px) + 20px) 0 calc(110px + env(safe-area-inset-bottom,0px))!important;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    .sbai-app{width:100%;max-width:430px;margin:0 auto;padding:0 22px;position:relative}
+    .sbai-topbar{height:48px;background:#1a1a28;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 12px}
+    .sbai-back{width:28px;height:30px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+    .sbai-back svg{width:24px;height:24px;stroke:#c9c9d6;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .sbai-brand{display:flex;align-items:center;gap:8px;font-size:clamp(16px,4.7vw,19px);font-weight:700;letter-spacing:.1px;white-space:nowrap}
+    .sbai-brand svg{width:20px;height:20px;fill:#7b5cff;flex:none}
+    .sbai-menu{width:27px;height:27px;border-radius:8px;background:#52526e;border:1px solid #8a8aa8;display:grid;place-items:center;padding:0}
+    .sbai-menu svg{width:14px;height:14px;stroke:#fff;stroke-width:2.2;stroke-linecap:round;fill:none}
+    .sbai-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+    .sbai-tab{height:39px;border:0;border-radius:11px;background:#262636;color:#8e8ea3;font-size:16px;font-weight:700;font-family:inherit}
+    .sbai-tab.active{background:linear-gradient(90deg,#6a4ae6,#a64bb9);color:#fff}
+    .sbai-screen{display:none}.sbai-screen.show{display:block}.sbai-screen[hidden]{display:none!important}
+    .sbai-media{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 78% 20%,rgba(255,238,200,.55),transparent 28%),radial-gradient(circle at 30% 80%,rgba(214,160,100,.35),transparent 35%),linear-gradient(160deg,#5a3d22,#8a5e36 45%,#3c2815);height:217px}
+    .sbai-media.square{height:258px}
+    .sbai-photo,.sbai-media video,.sbai-generated-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .sbai-media video{z-index:2;background:#090912;object-fit:contain}
+    .sbai-generated-poster{z-index:3;object-fit:contain;background:#090912}
+    .sbai-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.25));pointer-events:none}
+    .sbai-play{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:49px;height:49px;border:0;border-radius:50%;background:rgba(14,14,26,.92);display:grid;place-items:center}
+    .sbai-play svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+    .sbai-badge{position:absolute;z-index:5;bottom:14px;background:rgba(10,10,20,.7);border-radius:8px;padding:3px 7px;font-size:11.5px;font-weight:600}
+    .sbai-badge.left{left:12px}.sbai-badge.ratio{right:46px}.sbai-badge.quality{right:12px}
+    .sbai-progress{position:absolute;z-index:5;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.28)}
+    .sbai-progress i{display:block;width:28%;height:100%;border-radius:2px;background:#7b5cff}
+    .sbai-ready{font-size:25px;font-weight:700;margin:35px 0 15px;letter-spacing:-.2px;color:#fff}
+    .sbai-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .sbai-outline{height:42px;border-radius:11px;background:#14141f;border:1.5px solid #3a3a52;color:#fff;font-family:inherit;font-size:clamp(13px,3.8vw,16px);font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;white-space:nowrap}
+    .sbai-outline svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .sbai-label{display:block;color:#a9a9bd;font-size:15px;margin:17px 0 8px}
+    .sbai-select-wrap{height:40px;border-radius:11px;background:#14141f;border:1.5px solid #2c2c40;display:flex;align-items:center;padding:0 12px;gap:13px;position:relative}
+    .sbai-select-icon{width:25px;height:25px;stroke:#7b5cff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .sbai-select{appearance:none;-webkit-appearance:none;min-width:0;width:100%;height:100%;border:0;outline:0;background:transparent;color:#fff;font-family:inherit;font-size:20px;font-weight:600;padding:0 24px 0 0;position:relative;z-index:1}
+    .sbai-select option{background:#181826;color:#fff}
+    .sbai-chevron{position:absolute;right:10px;width:19px;height:19px;stroke:#b8b8c9;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+    .sbai-adtext{min-height:66px;border-radius:11px;background:#14141f;border:1.5px solid #2c2c40;padding:10px 12px;display:flex;align-items:center;gap:10px}
+    .sbai-adtext textarea{width:100%;min-width:0;resize:vertical;min-height:44px;border:0;outline:0;background:transparent;color:#d8d8e4;font:15px/1.4 inherit;font-family:inherit;font-size:15px;line-height:1.4}
+    .sbai-edit-icon{font-size:21px;color:#8d8da6;flex:none}
+    .sbai-suggest{width:100%;height:42px;margin-top:15px;justify-content:center;position:relative;border:0;border-radius:11px;color:#fff;font-family:inherit;font-weight:700;font-size:17px;display:flex;align-items:center;background:linear-gradient(90deg,#6a4ae6,#7b55f0 60%,#8a58f5)}
+    .sbai-suggest svg{width:19px;height:19px;fill:#9d86ff;position:absolute;left:14px}
+    .sbai-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+    .sbai-chip{background:#232338;border:0;border-radius:9px;padding:8px 7px;font-size:12px;line-height:1.2;color:#c8c8dc;text-align:left;min-height:48px;position:relative;font-family:inherit;overflow-wrap:anywhere}
+    .sbai-chip.sp{padding-left:13px}.sbai-chip.sp:before{content:"✦";position:absolute;left:4px;top:6px;font-size:9px;color:#8f77ff}
+    .sbai-chip.selected{outline:1px solid #8f77ff;background:#30264d}
+    .sbai-generate{width:100%;height:48px;margin-top:14px;border:0;border-radius:11px;color:#fff;font-family:inherit;font-weight:700;font-size:clamp(17px,5vw,21px);display:flex;align-items:center;justify-content:center;gap:9px;position:relative;background:linear-gradient(90deg,#6a4ae6,#8b55ee 55%,#d65cf0)}
+    .sbai-generate svg{width:22px;height:22px;fill:#9d86ff;position:absolute;left:16px}
+    .sbai-generate:disabled{opacity:.65}
+    .sbai-status{margin:8px 0 0;color:#c9baff;font-size:12px;line-height:1.4}.sbai-status[hidden]{display:none}
+    .sbai-poster-text{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;padding:14px 12px 0;text-align:center;pointer-events:none}
+    .sbai-poster-text h2{font-size:25px;line-height:1.14;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.45);letter-spacing:-.2px}
+    .sbai-poster-text .free{color:#f2c14e;font-weight:800;font-size:17px;margin-top:10px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+    .sbai-poster-text .name{font-size:25px;font-weight:800;margin-top:2px;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+    .sbai-book{position:absolute;z-index:5;left:50%;bottom:62px;transform:translateX(-50%);background:#6d4aed;color:#fff;border:0;border-radius:10px;padding:11px 31px;font-size:17px;font-weight:700;font-family:inherit}
+    .sbai-badge.poster-ratio{right:12px;bottom:12px;font-size:13px;padding:5px 9px;border-radius:9px;background:rgba(10,10,20,.8)}
+    .sbai-poster-download-preview{margin-top:10px}.sbai-poster-download-preview img{width:100%;max-height:300px;object-fit:contain}
+    @media(max-width:360px){.sbai-app{padding-left:15px;padding-right:15px}.sbai-chips{gap:5px}.sbai-chip{font-size:10.5px;padding:7px 5px}.sbai-ready{font-size:23px}}
+
+
+    /* AI Marketing button motion: flowing gradient, periodic shimmer, tactile press */
+    .sbai-marketing .sbai-generate{
+      overflow:hidden;
+      isolation:isolate;
+      background:linear-gradient(110deg,#6846e8 0%,#9850e9 32%,#d85bdc 62%,#7048e8 100%);
+      background-size:240% 240%;
+      animation:sbai-gradient-flow 7s ease-in-out infinite;
+      box-shadow:0 7px 22px rgba(128,76,232,.24);
+      transition:transform .28s cubic-bezier(.2,.9,.25,1.35),box-shadow .22s ease;
+      will-change:background-position,transform;
+    }
+    .sbai-marketing .sbai-generate::after{
+      content:"";
+      position:absolute;
+      z-index:1;
+      top:-65%;
+      bottom:-65%;
+      left:-48%;
+      width:34%;
+      pointer-events:none;
+      transform:translateX(-180%) skewX(-22deg);
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.08) 22%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 78%,transparent);
+      animation:sbai-shimmer 5.4s ease-in-out infinite;
+    }
+    .sbai-marketing .sbai-generate > *{position:relative;z-index:2}
+    .sbai-marketing .sbai-generate svg{z-index:2}
+    /* Tactile press feedback on every enabled button across the app */
+    button:not(:disabled){
+      transition:transform .24s cubic-bezier(.2,.9,.25,1.35),filter .18s ease;
+      -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
+    }
+    button:not(:disabled):active{
+      transform:scale(.95);
+      filter:brightness(1.08);
+    }
+    .sbai-marketing .sbai-generate:active{
+      transform:scale(.95);
+      box-shadow:0 3px 12px rgba(128,76,232,.3);
+    }
+    @keyframes sbai-gradient-flow{
+      0%,100%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+    }
+    @keyframes sbai-shimmer{
+      0%,58%{transform:translateX(-180%) skewX(-22deg);opacity:0}
+      64%{opacity:1}
+      82%{transform:translateX(480%) skewX(-22deg);opacity:.85}
+      100%{transform:translateX(480%) skewX(-22deg);opacity:0}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .sbai-marketing .sbai-generate,
+      .sbai-marketing .sbai-generate::after{animation:none}
+      button:not(:disabled){transition:none}
+    }
+
+</style>
   <script defer src="/logo-top.js"></script>
   <script defer src="/app.js"></script>
 </head>
@@ -727,52 +884,34 @@
     </main>
 
     <!-- ========== AI Marketing (exact UI from design) ========== -->
-    <main class="marketing-view" id="marketingView" aria-label="AI Marketing" hidden>
-      <header class="marketing-header">
-        <img id="topLogoIcon" class="top-logo-icon" src="/assets/logo.png" alt="Service Buddy AI icon">
-        <div class="top-logo-word-wrap">
-          <img id="topLogoWord" class="top-logo-word" src="/assets/logo-02.png" alt="Service Buddy AI">
-          <p class="brand-text-logo">Service <span class="buddy">Buddy</span> AI</p>
-          <p class="top-logo-sub">Text → Poster → Automatic Video</p>
-        </div>
-        <button id="marketingMenuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </header>
+    <main class="marketing-view sbai-marketing" id="marketingView" aria-label="AI Marketing" hidden>
+  <div class="sbai-app">
+    <header class="sbai-topbar">
+      <button class="sbai-back" id="marketingBackButton" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sbai-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/><path d="M19 2l.8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8z"/></svg>Service Buddy AI</div>
+      <button id="marketingMenuButton" class="sbai-menu" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12"/></svg></button>
+    </header>
+    <div class="sbai-tabs" role="tablist" aria-label="Marketing format">
+      <button class="sbai-tab active" id="videoTab" type="button" role="tab" aria-selected="true" aria-controls="videoPanel">Video</button>
+      <button class="sbai-tab" id="posterTab" type="button" role="tab" aria-selected="false" aria-controls="posterPanel">Poster</button>
+    </div>
 
-      <section class="mk-showcase" aria-label="Example promotional designs">
-        <article class="mk-showcase-card mk-showcase-wood">
-          <div class="mk-showcase-art" aria-hidden="true">🪚</div>
-          <div class="mk-showcase-copy"><strong>Custom Cabinets<br>&amp; Home Repairs</strong><span>FREE ESTIMATE · KAP CARPENTRY</span><button type="button" data-prompt="Custom cabinets and home repairs. Message us for a free estimate.">Book Now — Est. 2024</button></div>
-        </article>
-        <article class="mk-showcase-card mk-showcase-room">
-          <div class="mk-showcase-art" aria-hidden="true">🏡</div>
-          <div class="mk-showcase-copy"><strong>Doors &amp; Cabinets<br>Renovation</strong><span>Quality Craftsmanship · Fast &amp; Reliable</span><button type="button" data-prompt="Upgrade your home with quality doors and cabinet renovation. Contact us today.">Book Now — Est. 2024</button></div>
-        </article>
-        <article class="mk-showcase-card mk-showcase-tools">
-          <div class="mk-showcase-art" aria-hidden="true">🔨</div>
-          <div class="mk-showcase-copy"><strong>Custom Cabinets<br>&amp; Home Repairs</strong><span>FREE ESTIMATE · KAP CARPENTRY</span><button type="button" data-prompt="Transform your space with custom cabinets and reliable home repairs.">Book Now — Est. 2024</button></div>
-        </article>
-      </section>
-
-      <section class="mk-merchant" aria-label="Merchant">
-        <img id="merchantLogo" class="mk-merchant-logo" src="/assets/kap-logo.jpg" alt="Kap Carpentry logo">
-        <div style="flex:1 1 auto;min-width:0">
-          <p class="mk-merchant-name">Kap Carpentry</p>
-          <span class="mk-merchant-pill">Merchant #1007</span>
-        </div>
-        <div class="mk-merchant-divider" aria-hidden="true"></div>
-        <div class="mk-merchant-counts" aria-label="Credits left">
-          <div class="count-row"><span class="icon-crown" aria-hidden="true">👑</span> <span id="postersLeft">8</span> posters left</div>
-          <div class="count-row"><span class="icon-play" aria-hidden="true">▶</span> <span id="videosLeft">4</span> videos left</div>
-        </div>
-      </section>
-
-      <div class="mk-step"><span class="mk-num">1</span><h3>Your service</h3></div>
-      <label class="mk-select-wrap" aria-label="Your service">
-        <span class="mk-select-box">
-          <span class="mk-select-icon" aria-hidden="true">🔨</span>
-          <select class="mk-select" id="serviceSelect">
+    <section class="sbai-screen show" id="videoPanel" role="tabpanel" aria-labelledby="videoTab">
+      <div class="sbai-media" id="videoMedia">
+        
+        <div class="sbai-shade"></div>
+        <video id="generatedVideo" controls playsinline hidden></video>
+        <button class="sbai-play" id="videoPlayButton" type="button" aria-label="Preview video"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></button>
+        <span class="sbai-badge left">00:10</span><span class="sbai-badge ratio">9:16</span><span class="sbai-badge quality">480p</span>
+        <div class="sbai-progress"><i></i></div>
+      </div>
+      <h3 class="sbai-ready">Your video is ready</h3>
+      <div class="sbai-actions">
+        <button class="sbai-outline" id="videoPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
+        <a class="sbai-outline" id="videoDownload" href="#" download="service-buddy-ai-video.mp4"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download MP4</a>
+      </div>
+      <label class="sbai-label" for="videoServiceSelect">Service selector</label>
+      <div class="sbai-select-wrap"><svg class="sbai-select-icon" viewBox="0 0 24 24"><path d="M14 4l5 5-3 3-5-5zM13 6L4 15l3 3 9-9"/><rect x="15" y="15" width="6" height="4.5" rx="1"/></svg><select class="sbai-select" id="videoServiceSelect">
             <option>Carpenter</option>
             <option>Plumber</option>
             <option>Electrician</option>
@@ -823,99 +962,116 @@
             <option>Home Baker</option>
             <option>Tailor / Dressmaker</option>
             <option>Shoe and Bag Repair</option>
-          </select>
-        </span>
-      </label>
-
-      <div class="mk-step"><span class="mk-num">2</span><h3>Write your ad</h3></div>
-      <div class="mk-textarea-wrap">
-        <textarea class="mk-textarea" id="posterPrompt" maxlength="200" rows="3" placeholder="Describe your offer…">Custom cabinets and home repairs. Message us for a free estimate.</textarea>
-        <span class="mk-char" id="posterCharCount">64/200</span>
+          </select><svg class="sbai-chevron" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div>
+      <label class="sbai-label" for="videoPrompt">Ad text</label>
+      <div class="sbai-adtext"><textarea id="videoPrompt" maxlength="1200" rows="2">Handcrafted wood furniture, precision &amp; care. See the craft in action — quality that lasts.</textarea><span class="sbai-edit-icon" aria-hidden="true">✎</span></div>
+      <button class="sbai-suggest" id="aiVideoSuggestBtn" type="button"><svg viewBox="0 0 24 24"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/></svg>AI Video Suggestions</button>
+      <div class="sbai-chips" id="videoSuggestions">
+        <button class="sbai-chip sp" type="button" data-target="videoPrompt" data-prompt="Show tools and wood shavings in a warm, authentic carpentry workshop.">Show tools &amp; wood shavings</button>
+        <button class="sbai-chip sp" type="button" data-target="videoPrompt" data-prompt="A smooth workshop timelapse showing a carpenter making custom furniture.">Workshop timelapse</button>
+        <button class="sbai-chip" type="button" data-target="videoPrompt" data-prompt="Close-up shots of precise craftsmanship, measuring, cutting and finishing wood.">Close-up: precise craftsmanship</button>
+        <button class="sbai-chip sp" type="button" data-target="videoPrompt" data-prompt="End with a friendly call-to-action inviting customers to contact Kap Carpentry.">Friendly call-to-action</button>
       </div>
+      <p class="sbai-status" id="videoSuggestStatus" role="status" hidden></p>
+      <button class="sbai-generate" id="generateVideoBtn" type="button"><svg viewBox="0 0 24 24"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/></svg><span class="mk-generate-label">Generate Video Ad</span></button>
+      <p class="sbai-status" id="videoStatus" role="status" aria-live="polite" hidden></p>
+    </section>
 
-      <!-- AI + service-aware prompt suggestions -->
-      <div class="mk-suggestions" id="promptSuggestions" aria-label="Suggested ad prompts">
-        <div class="mk-suggestions-head">
-          <p class="mk-suggestions-label">Try a suggestion</p>
-          <button type="button" class="mk-ai-suggest-btn" id="aiSuggestBtn" title="Generate prompts with AI (includes service name)">
-            <span class="spin" aria-hidden="true"></span>
-            <span class="ai-label">✨ AI suggest</span>
-          </button>
-        </div>
-        <p class="mk-suggestions-status" id="suggestStatus" hidden></p>
-        <button type="button" class="mk-chip" data-prompt="Carpentry · free estimate">Carpentry ·<br>free estimate</button>
-        <button type="button" class="mk-chip" data-prompt="Quality Carpentry">Quality<br>Carpentry</button>
-        <button type="button" class="mk-chip" data-prompt="Transform your space with custom craftsmanship">Transform<br>your space</button>
-        <button type="button" class="mk-chip" data-prompt="Book Kap Carpentry today">Book<br>Kap Carpentry</button>
-        <!-- chips injected by JS (service name + optional Modal AI) -->
+    <section class="sbai-screen" id="posterPanel" role="tabpanel" aria-labelledby="posterTab" hidden>
+      <div class="sbai-media square" id="posterMedia">
+        
+        <div class="sbai-shade"></div>
+        <img class="sbai-generated-poster" id="generatedPosterV2" alt="Generated promotional poster" hidden>
+        <div class="sbai-poster-text" id="posterOverlayText"><h2>CUSTOM CABINETS &amp; HOME REPAIRS</h2><div class="free">FREE ESTIMATE</div><div class="name">KAP CARPENTRY</div></div>
+        <button class="sbai-book" type="button">Book Now</button><span class="sbai-badge poster-ratio">1:1 • HD</span>
       </div>
+      <h3 class="sbai-ready">Your poster is ready</h3>
+      <div class="sbai-actions">
+        <button class="sbai-outline" id="posterPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
+        <a class="sbai-outline" id="posterDownloadV2" href="#" download="service-buddy-ai-poster.png"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download Image</a>
+      </div>
+      <label class="sbai-label" for="posterServiceSelect">Service selector</label>
+      <div class="sbai-select-wrap"><svg class="sbai-select-icon" viewBox="0 0 24 24"><path d="M14 4l5 5-3 3-5-5zM13 6L4 15l3 3 9-9"/><rect x="15" y="15" width="6" height="4.5" rx="1"/></svg><select class="sbai-select" id="posterServiceSelect">
+            <option>Carpenter</option>
+            <option>Plumber</option>
+            <option>Electrician</option>
+            <option>Barber</option>
+            <option>Massage Therapist</option>
+            <option>House Cleaning</option>
+            <option>Aircon Technician</option>
+            <option>Painter</option>
+            <option>Appliance Repair</option>
+            <option>Gardening / Gardener</option>
+            <option>Nail Technician</option>
+            <option>Makeup Artist</option>
+            <option>Laundry Services</option>
+            <option>Motorcycle Mechanic</option>
+            <option>Pest Control</option>
+            <option>Roofer</option>
+            <option>Welder</option>
+            <option>Mason / Concrete Worker</option>
+            <option>Tile Installer</option>
+            <option>Glass and Aluminum Installer</option>
+            <option>Locksmith</option>
+            <option>Furniture Maker</option>
+            <option>Handyman</option>
+            <option>CCTV Installer</option>
+            <option>Solar Panel Installer</option>
+            <option>Hair Stylist</option>
+            <option>Facial / Skin Care Therapist</option>
+            <option>Eyelash Technician</option>
+            <option>Eyebrow / Microblading Artist</option>
+            <option>Personal Trainer</option>
+            <option>Yoga Instructor</option>
+            <option>Home Caregiver</option>
+            <option>Private Tutor</option>
+            <option>Music Teacher</option>
+            <option>Language Tutor</option>
+            <option>Computer Technician</option>
+            <option>Graphic Designer</option>
+            <option>Video Editor</option>
+            <option>Photographer</option>
+            <option>Virtual Assistant</option>
+            <option>Private Driver</option>
+            <option>Delivery / Errand Service</option>
+            <option>Pet Groomer</option>
+            <option>Pet Sitter</option>
+            <option>Dog Trainer</option>
+            <option>Event Planner</option>
+            <option>Caterer</option>
+            <option>Home Baker</option>
+            <option>Tailor / Dressmaker</option>
+            <option>Shoe and Bag Repair</option>
+          </select><svg class="sbai-chevron" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div>
+      <label class="sbai-label" for="posterPromptV2">Ad text</label>
+      <div class="sbai-adtext"><textarea id="posterPromptV2" maxlength="1200" rows="2">Handcrafted wood furniture, precision &amp; care. See the craft in action — quality that lasts.</textarea><span class="sbai-edit-icon" aria-hidden="true">✎</span></div>
+      <button class="sbai-suggest" id="aiPosterSuggestBtn" type="button"><svg viewBox="0 0 24 24"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/></svg>AI Poster Suggestions</button>
+      <div class="sbai-chips" id="posterSuggestions">
+        <button class="sbai-chip sp" type="button" data-target="posterPromptV2" data-prompt="Promote free estimates for custom cabinets and home repairs by Kap Carpentry.">Free estimate offer</button>
+        <button class="sbai-chip sp" type="button" data-target="posterPromptV2" data-prompt="Highlight premium handcrafted furniture, careful workmanship and lasting quality.">Premium craftsmanship</button>
+        <button class="sbai-chip" type="button" data-target="posterPromptV2" data-prompt="Show dependable local home repair services from Kap Carpentry.">Reliable home repairs</button>
+        <button class="sbai-chip sp" type="button" data-target="posterPromptV2" data-prompt="Show a beautiful kitchen transformation with custom cabinets by Kap Carpentry.">Kitchen transformation</button>
+      </div>
+      <p class="sbai-status" id="posterSuggestStatus" role="status" hidden></p>
+      <div class="sbai-poster-download-preview" id="posterPreview" hidden></div>
+      <button class="sbai-generate" id="generatePosterBtn" type="button"><svg viewBox="0 0 24 24"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/></svg><span class="mk-generate-label">Generate Poster Ad</span></button>
+      <p class="sbai-status" id="posterStatus" role="status" aria-live="polite" hidden></p>
+    </section>
+  </div>
+</main>
 
-      <button class="mk-generate create-poster" id="generateBtn" type="button">
-        <span class="spark" aria-hidden="true">✨</span> <span class="mk-generate-label">Generate my ad →</span>
-      </button>
 
-      <!-- Loading screen (shown while generating) -->
-      <div class="mk-loading" id="posterLoading" role="status" aria-live="polite" aria-busy="true" hidden>
-        <div class="mk-spinner" aria-hidden="true"></div>
-        <p class="mk-loading-title">Creating your poster…</p>
-        <p class="mk-loading-sub" id="loadingSub">Designing layout, colors &amp; copy for Kap Carpentry</p>
-        <div class="mk-loading-steps" aria-hidden="true">
-          <span class="mk-loading-dot"></span>
-          <span class="mk-loading-dot"></span>
-          <span class="mk-loading-dot"></span>
+    <div class="media-lightbox" id="mediaLightbox" role="dialog" aria-modal="true" aria-label="Generated media preview" hidden>
+      <div class="media-lightbox-bar">
+        <span class="media-lightbox-title" id="mediaLightboxTitle">Preview</span>
+        <div class="media-lightbox-controls">
+          <button type="button" id="mediaZoomButton" aria-label="Zoom preview">Zoom</button>
+          <button type="button" id="mediaLightboxClose" aria-label="Close preview">✕</button>
         </div>
       </div>
-
-      <article class="promo-preview" id="promoPreview" aria-label="Promotional poster preview" hidden>
-        <img class="generated-poster" id="generatedPoster" alt="AI-generated promotional poster" hidden>
-        <video class="generated-video" id="generatedVideo" controls playsinline hidden></video>
-        <!-- Designed poster matching the reference UI -->
-        <div class="promo-copy" id="promoFallback" style="display:block;padding:0;min-height:170px;position:relative;overflow:hidden;border-radius:16px;">
-          <div style="position:absolute;inset:0;background:linear-gradient(105deg,#0d3a4a 0%,#1a5a6a 40%,transparent 70%),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect fill=%22%231a3a4a%22 width=%22400%22 height=%22200%22/%3E%3C/svg%3E') center/cover;display:flex;flex-direction:column;justify-content:center;padding:18px 16px;">
-            <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:.04em;text-transform:uppercase;opacity:.9;">MAKE YOUR</div>
-            <div style="font-size:28px;font-weight:900;line-height:1;margin:2px 0 4px;">
-              <span style="color:#ff8a00;">HOME</span>
-            </div>
-            <div style="font-size:22px;font-weight:900;color:#0a9a94;line-height:1.05;margin-bottom:8px;">WORK BETTER</div>
-            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:10px;" id="posterBodyLine">Custom Cabinets<br>&amp; Home Repairs</div>
-            <div style="display:inline-flex;align-items:center;gap:6px;background:#0a8a86;color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;width:fit-content;">
-              <span>📞</span> Message Us Today!
-            </div>
-          </div>
-          <div style="position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:10px;font-weight:800;color:#0a4a52;text-align:center;line-height:1.1;">KAP<br>CARPENTRY</div>
-        </div>
-        <span class="promo-glitter" aria-hidden="true">✨<br>✦</span>
-      </article>
-
-      <section class="mk-video-card" id="videoCard" aria-label="Poster to video" hidden>
-        <div class="mk-video-head">
-          <span class="mk-check">✓</span>
-          <strong>Poster → Video</strong>
-          <span class="mk-auto">Automatically created</span>
-        </div>
-        <div class="mk-video-row">
-          <div class="mk-video-thumb" id="videoThumb">
-            <img id="videoThumbImg" src="/assets/kap-logo.jpg" alt="Promotional video preview" style="opacity:.85">
-            <span class="mk-play" aria-hidden="true">▶</span>
-            <span class="mk-duration">0:15</span>
-          </div>
-          <div style="flex:1 1 auto;min-width:0">
-            <p class="mk-video-ready">Your promotional video is ready!</p>
-        <a class="mk-download-video" id="videoDownload" download="kap-marketing-video.webm" href="#">⬇ Download Video</a>
-          </div>
-        </div>
-        <button type="button" class="mk-generate create-video" id="createVideoAction" disabled>▶ Animate poster into video</button>
-      </section>
-
-      <p class="marketing-status" id="marketingStatus" role="status" aria-live="polite" hidden></p>
-
-      <div class="mk-bottom-actions" id="bottomActions" hidden>
-        <a class="mk-download-poster" id="posterDownload" download="kap-marketing-poster.webp" href="#">⬇ Download Poster</a>
-        <button class="caption-button mk-caption-btn" type="button" id="captionBtn">📋 Get Caption &amp; Hashtags</button>
-      </div>
-      <output class="caption-output" id="captionOutput" hidden></output>
-
-    </main>
+      <div class="media-lightbox-stage" id="mediaLightboxStage"></div>
+      <p class="media-lightbox-hint">Tap Zoom to enlarge. Press Escape or Close to return.</p>
+    </div>
 
     <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-item active" type="button" data-tab="Home"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></button>
@@ -953,710 +1109,275 @@
 
   <script>
   (function () {
-    // Grok-powered backend endpoint; the API key stays server-side.
-    // Example: '/api/ai-suggest' or a Modal web endpoint URL
-    var AI_SUGGEST_URL = window.AI_SUGGEST_URL || '/api/marketing/suggest';
     var BUSINESS_NAME = 'Kap Carpentry';
+    var videoTab = document.getElementById('videoTab');
+    var posterTab = document.getElementById('posterTab');
+    var videoPanel = document.getElementById('videoPanel');
+    var posterPanel = document.getElementById('posterPanel');
+    var videoService = document.getElementById('videoServiceSelect');
+    var posterService = document.getElementById('posterServiceSelect');
+    var videoPrompt = document.getElementById('videoPrompt');
+    var posterPrompt = document.getElementById('posterPromptV2');
+    var videoBusy = false, posterBusy = false, videoObjectUrl = '';
+    var drawer = document.getElementById('menuDrawer');
+    var backdrop = document.querySelector('.drawer-backdrop');
 
-    var generateBtn = document.getElementById('generateBtn');
-    var loadingEl = document.getElementById('posterLoading');
-    var loadingSub = document.getElementById('loadingSub');
-    var promoPreview = document.getElementById('promoPreview');
-    var videoCard = document.getElementById('videoCard');
-    var bottomActions = document.getElementById('bottomActions');
-    var promptTa = document.getElementById('posterPrompt');
-    var charCount = document.getElementById('posterCharCount');
-    var postersLeftEl = document.getElementById('postersLeft');
-    var videosLeftEl = document.getElementById('videosLeft');
-    var statusEl = document.getElementById('marketingStatus');
-    var captionBtn = document.getElementById('captionBtn');
-    var captionOut = document.getElementById('captionOutput');
-    var suggestions = document.getElementById('promptSuggestions');
-    var serviceSelect = document.getElementById('serviceSelect');
-    var aiSuggestBtn = document.getElementById('aiSuggestBtn');
-    var suggestStatus = document.getElementById('suggestStatus');
-    var labelEl = generateBtn && generateBtn.querySelector('.mk-generate-label');
-    var generating = false;
-    var suggestBusy = false;
 
-    var LOADING_MESSAGES = [
-      'Designing layout, colors & copy for Kap Carpentry',
-      'Picking the best headline for your service…',
-      'Adding your brand logo & call-to-action…',
-      'Almost done — polishing the final poster…'
-    ];
-
-    function getService() {
-      return (serviceSelect && serviceSelect.value) || 'Carpentry';
+    // Full-screen preview for generated poster/video; original media stays in its panel.
+    var lightbox = document.getElementById('mediaLightbox');
+    var lightboxStage = document.getElementById('mediaLightboxStage');
+    var lightboxTitle = document.getElementById('mediaLightboxTitle');
+    var zoomButton = document.getElementById('mediaZoomButton');
+    var activeLightboxMedia = null;
+    function openMediaLightbox(source, title, isVideo) {
+      if (!lightbox || !source) return;
+      lightboxStage.replaceChildren();
+      var preview = document.createElement(isVideo ? 'video' : 'img');
+      preview.src = source;
+      if (isVideo) { preview.controls = true; preview.playsInline = true; preview.autoplay = true; }
+      else { preview.alt = title + ' full-screen preview'; }
+      lightboxStage.appendChild(preview);
+      activeLightboxMedia = preview;
+      lightboxTitle.textContent = title;
+      zoomButton.textContent = 'Zoom';
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      document.getElementById('mediaLightboxClose').focus();
     }
-
-    function setBusy(on) {
-      generating = on;
-      if (!generateBtn) return;
-      generateBtn.disabled = on;
-      generateBtn.classList.toggle('is-busy', on);
-      if (labelEl) labelEl.textContent = on ? 'Generating…' : 'Generate my ad →';
+    function closeMediaLightbox() {
+      if (!lightbox || lightbox.hidden) return;
+      var preview = lightboxStage.querySelector('video');
+      if (preview) preview.pause();
+      lightbox.hidden = true;
+      lightboxStage.replaceChildren();
+      activeLightboxMedia = null;
+      document.body.style.overflow = '';
     }
+    document.getElementById('mediaLightboxClose').addEventListener('click', closeMediaLightbox);
+    zoomButton.addEventListener('click', function () {
+      if (!activeLightboxMedia) return;
+      var zoomed = activeLightboxMedia.classList.toggle('zoomed');
+      zoomButton.textContent = zoomed ? 'Fit' : 'Zoom';
+    });
+    lightbox.addEventListener('click', function (event) {
+      if (event.target === lightbox) closeMediaLightbox();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMediaLightbox();
+    });
 
-    function showLoading(show) {
-      if (!loadingEl) return;
-      if (show) {
-        loadingEl.hidden = false;
-        loadingEl.classList.add('is-active');
-        loadingEl.setAttribute('aria-busy', 'true');
-        if (promoPreview) promoPreview.hidden = true;
-        if (videoCard) videoCard.hidden = true;
-        if (bottomActions) bottomActions.hidden = true;
-        if (captionOut) captionOut.hidden = true;
-      } else {
-        loadingEl.classList.remove('is-active');
-        loadingEl.hidden = true;
-        loadingEl.setAttribute('aria-busy', 'false');
-      }
-    }
-
-    function showResult(videoReady) {
-      showLoading(false);
-      if (promoPreview) promoPreview.hidden = false;
-      if (bottomActions) bottomActions.hidden = false;
-      if (videoCard) videoCard.hidden = !videoReady;
-      if (statusEl) {
-        statusEl.hidden = false;
-        statusEl.textContent = videoReady
-          ? 'Poster and promotional video are ready. Download either file below.'
-          : 'Poster generated successfully. Video rendering is currently unavailable.';
-      }
-    }
-
-    function decrementCounter(el) {
+    function setStatus(id, message, error) {
+      var el = document.getElementById(id);
       if (!el) return;
-      var n = parseInt(el.textContent, 10);
-      if (!isNaN(n) && n > 0) el.textContent = String(n - 1);
+      el.hidden = !message;
+      el.textContent = message || '';
+      el.classList.toggle('is-error', !!error);
     }
-
-    function setLoadingMessage(message) {
-      if (loadingSub) loadingSub.textContent = message;
+    function setTab(which) {
+      var isVideo = which === 'video';
+      videoTab.classList.toggle('active', isVideo);
+      posterTab.classList.toggle('active', !isVideo);
+      videoTab.setAttribute('aria-selected', String(isVideo));
+      posterTab.setAttribute('aria-selected', String(!isVideo));
+      videoPanel.hidden = !isVideo;
+      posterPanel.hidden = isVideo;
+      videoPanel.classList.toggle('show', isVideo);
+      posterPanel.classList.toggle('show', !isVideo);
     }
+    videoTab.addEventListener('click', function () { setTab('video'); });
+    posterTab.addEventListener('click', function () { setTab('poster'); });
 
-    function setMarketingError(message) {
-      showLoading(false);
-      if (statusEl) {
-        statusEl.hidden = false;
-        statusEl.textContent = message;
-        statusEl.style.color = '#b45309';
-      }
+    function openDrawer() {
+      if (!drawer || !backdrop) return;
+      drawer.classList.add('open');
+      backdrop.hidden = false;
+      requestAnimationFrame(function () { backdrop.classList.add('visible'); });
+      drawer.setAttribute('aria-hidden', 'false');
+      drawer.removeAttribute('inert');
+      document.body.classList.add('drawer-open');
+      document.getElementById('marketingMenuButton').setAttribute('aria-expanded', 'true');
     }
+    function closeDrawer() {
+      if (!drawer || !backdrop) return;
+      drawer.classList.remove('open');
+      backdrop.classList.remove('visible');
+      drawer.setAttribute('aria-hidden', 'true');
+      drawer.setAttribute('inert', '');
+      document.body.classList.remove('drawer-open');
+      backdrop.hidden = true;
+      document.getElementById('marketingMenuButton').setAttribute('aria-expanded', 'false');
+    }
+    document.getElementById('marketingMenuButton').addEventListener('click', openDrawer);
+    document.querySelector('.drawer-close')?.addEventListener('click', closeDrawer);
+    backdrop?.addEventListener('click', closeDrawer);
+    document.getElementById('marketingBackButton').addEventListener('click', function () {
+      document.getElementById('marketingView').hidden = true;
+      document.querySelector('.dashboard').hidden = false;
+      closeDrawer();
+    });
 
-    async function readApiError(response) {
+    async function parseError(response) {
       var message = 'Request failed (HTTP ' + response.status + ').';
-      try {
-        var data = await response.json();
-        if (data && data.error) message = data.error;
-      } catch (_) {}
+      try { var data = await response.json(); if (data && data.error) message = data.error; } catch (_) {}
       return message;
     }
-
-    function loadImage(src) {
-      return new Promise(function (resolve, reject) {
-        var image = new Image();
-        image.onload = function () { resolve(image); };
-        image.onerror = function () { reject(new Error('Could not load generated poster image.')); };
-        image.src = src;
-      });
-    }
-
-    function wrapCanvasText(ctx, text, maxWidth) {
-      var words = String(text || '').split(/\s+/);
-      var lines = [];
-      var line = '';
-      words.forEach(function (word) {
-        var test = line ? line + ' ' + word : word;
-        if (line && ctx.measureText(test).width > maxWidth) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      });
-      if (line) lines.push(line);
-      return lines;
-    }
-
-    // ---- Branded poster compositor -------------------------------------
-    // Uses the short ad copy from /api/marketing/poster (copy.headline,
-    // copy.subheadline, copy.cta, copy.badge) instead of the full brief,
-    // auto-fits every text block so nothing overflows or overlaps, and
-    // places the text in the zone the image was composed for
-    // (layout.textZone), with a soft scrim behind it.
-
-    var POSTER_FONT = 'Inter, "Helvetica Neue", Arial, sans-serif';
-    var POSTER_ACCENT = '#ff9a2e';
-
-    function posterHeadlineFromText(text) {
-      var clean = String(text || '').replace(/\s+/g, ' ').trim();
-      var match = clean.match(/^.*?[.!?](\s|$)/);
-      var first = (match ? match[0] : clean).trim();
-      var words = first.split(' ');
-      if (words.length > 7) first = words.slice(0, 7).join(' ').replace(/[,;:]$/, '') + '…';
-      return first;
-    }
-
-    function fitCanvasText(ctx, text, weight, maxWidth, maxLines, startSize, minSize) {
-      for (var size = startSize; size >= minSize; size -= 2) {
-        ctx.font = weight + ' ' + size + 'px ' + POSTER_FONT;
-        var lines = wrapCanvasText(ctx, text, maxWidth);
-        var fits = lines.length <= maxLines && lines.every(function (l) {
-          return ctx.measureText(l).width <= maxWidth;
-        });
-        if (fits) return { size: size, lines: lines };
-      }
-      ctx.font = weight + ' ' + minSize + 'px ' + POSTER_FONT;
-      var cut = wrapCanvasText(ctx, text, maxWidth).slice(0, maxLines);
-      var last = cut[cut.length - 1] || '';
-      while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
-      cut[cut.length - 1] = last.replace(/\s+$/, '') + '…';
-      return { size: minSize, lines: cut };
-    }
-
-    function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    async function createBrandedPoster(backgroundDataUrl, posterData, adText, service) {
+    async function fetchSuggestions(type) {
+      var isVideo = type === 'video';
+      var service = (isVideo ? videoService : posterService).value || 'Carpenter';
+      var button = document.getElementById(isVideo ? 'aiVideoSuggestBtn' : 'aiPosterSuggestBtn');
+      var statusId = isVideo ? 'videoSuggestStatus' : 'posterSuggestStatus';
+      var list = document.getElementById(isVideo ? 'videoSuggestions' : 'posterSuggestions');
+      var target = isVideo ? videoPrompt : posterPrompt;
+      button.disabled = true;
+      button.textContent = '✦ Creating suggestions…';
+      setStatus(statusId, 'Grok is creating ' + type + ' ideas for ' + service + '…');
       try {
-        if (document.fonts && document.fonts.load) {
-          await Promise.all([
-            document.fonts.load('800 40px Inter'),
-            document.fonts.load('500 20px Inter')
-          ]);
-        }
-      } catch (_) {}
-
-      var image = await loadImage(backgroundDataUrl);
-      var width = image.naturalWidth || 1024;
-      var height = image.naturalHeight || 1536;
-      var canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      var ctx = canvas.getContext('2d');
-      ctx.drawImage(image, 0, 0, width, height);
-
-      var data = posterData || {};
-      var copy = data.copy || {};
-      var zone = data.layout && data.layout.textZone === 'top' ? 'top' : 'bottom';
-
-      var headline = copy.headline || posterHeadlineFromText(adText);
-      var subheadline = copy.subheadline || '';
-      var cta = copy.cta || 'Message Us Today';
-      var badge = copy.badge || '';
-      var business = BUSINESS_NAME || 'Local Service Provider';
-      var tag = String(service || 'Local service').toUpperCase() + (badge ? '  ·  ' + badge.toUpperCase() : '');
-
-      var pad = Math.round(width * 0.075);
-      var maxW = width - pad * 2;
-      var gap = Math.round(width * 0.03);
-
-      // Measure every block first so the layout never overlaps.
-      var tagFit = fitCanvasText(ctx, tag, '700', maxW, 1, Math.round(width * 0.03), Math.round(width * 0.022));
-      var headFit = fitCanvasText(ctx, headline, '800', maxW, 3, Math.round(width * 0.1), Math.round(width * 0.058));
-      var subFit = subheadline
-        ? fitCanvasText(ctx, subheadline, '500', maxW, 2, Math.round(width * 0.038), Math.round(width * 0.03))
-        : { size: 0, lines: [] };
-      var ctaSize = Math.round(width * 0.034);
-      ctx.font = '700 ' + ctaSize + 'px ' + POSTER_FONT;
-      var ctaH = Math.round(ctaSize * 2.3);
-      var ctaW = Math.min(maxW, Math.round(ctx.measureText(cta).width + ctaSize * 2.6));
-
-      var headLH = Math.round(headFit.size * 1.08);
-      var subLH = Math.round(subFit.size * 1.35);
-      var blockH = tagFit.size + gap * 0.8 + headLH * headFit.lines.length +
-        (subFit.lines.length ? gap * 0.7 + subLH * subFit.lines.length : 0) + gap * 1.3 + ctaH;
-
-      var footerSize = Math.round(width * 0.032);
-      var footerY = height - pad - footerSize;
-      var blockTop = zone === 'top'
-        ? Math.round(pad * 1.1)
-        : Math.round(footerY - gap * 1.6 - blockH);
-
-      // Scrims: one behind the text block, one behind the footer.
-      var shade;
-      if (zone === 'top') {
-        var shadeEnd = Math.min(height, blockTop + blockH + height * 0.16);
-        shade = ctx.createLinearGradient(0, 0, 0, shadeEnd);
-        shade.addColorStop(0, 'rgba(8,12,20,0.78)');
-        shade.addColorStop(0.65, 'rgba(8,12,20,0.5)');
-        shade.addColorStop(1, 'rgba(8,12,20,0)');
-        ctx.fillStyle = shade;
-        ctx.fillRect(0, 0, width, shadeEnd);
-        var foot = ctx.createLinearGradient(0, height * 0.82, 0, height);
-        foot.addColorStop(0, 'rgba(8,12,20,0)');
-        foot.addColorStop(1, 'rgba(8,12,20,0.7)');
-        ctx.fillStyle = foot;
-        ctx.fillRect(0, height * 0.82, width, height * 0.18);
-      } else {
-        var shadeStart = Math.max(0, blockTop - height * 0.18);
-        shade = ctx.createLinearGradient(0, shadeStart, 0, height);
-        shade.addColorStop(0, 'rgba(8,12,20,0)');
-        shade.addColorStop(0.35, 'rgba(8,12,20,0.55)');
-        shade.addColorStop(1, 'rgba(8,12,20,0.86)');
-        ctx.fillStyle = shade;
-        ctx.fillRect(0, shadeStart, width, height - shadeStart);
-      }
-
-      ctx.textBaseline = 'top';
-      ctx.shadowColor = 'rgba(0,0,0,0.35)';
-      ctx.shadowBlur = Math.round(width * 0.012);
-      var y = blockTop;
-
-      ctx.font = '700 ' + tagFit.size + 'px ' + POSTER_FONT;
-      ctx.fillStyle = POSTER_ACCENT;
-      ctx.fillText(tagFit.lines[0] || '', pad, y);
-      y += tagFit.size + gap * 0.8;
-
-      ctx.font = '800 ' + headFit.size + 'px ' + POSTER_FONT;
-      ctx.fillStyle = '#ffffff';
-      headFit.lines.forEach(function (line) {
-        ctx.fillText(line, pad, y);
-        y += headLH;
-      });
-
-      if (subFit.lines.length) {
-        y += gap * 0.7;
-        ctx.font = '500 ' + subFit.size + 'px ' + POSTER_FONT;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        subFit.lines.forEach(function (line) {
-          ctx.fillText(line, pad, y);
-          y += subLH;
-        });
-      }
-
-      y += gap * 1.3;
-      ctx.shadowColor = 'rgba(0,0,0,0.25)';
-      roundRectPath(ctx, pad, y, ctaW, ctaH, ctaH / 2);
-      ctx.fillStyle = POSTER_ACCENT;
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.font = '700 ' + ctaSize + 'px ' + POSTER_FONT;
-      ctx.fillStyle = '#1b1206';
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      ctx.fillText(cta, pad + ctaW / 2, y + ctaH / 2 + 1, ctaW - ctaSize);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-
-      // Footer: business name with a thin accent rule.
-      ctx.shadowColor = 'rgba(0,0,0,0.35)';
-      ctx.fillStyle = POSTER_ACCENT;
-      ctx.fillRect(pad, footerY + footerSize * 0.25, Math.round(width * 0.04), Math.max(2, Math.round(width * 0.004)));
-      ctx.font = '700 ' + footerSize + 'px ' + POSTER_FONT;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(business, pad + Math.round(width * 0.055), footerY - footerSize * 0.05, maxW - width * 0.055);
-
-      // JPEG keeps the image payload within the backend's 3 MB upload limit.
-      return canvas.toDataURL('image/jpeg', 0.86);
-    }
-
-    // Creates a short poster-animation locally as WebM.
-    // This avoids cross-origin FFmpeg workers when the server provider is unavailable.
-    async function createAnimatedVideo(posterDataUrl) {
-      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
-        throw new Error('This browser cannot record canvas video. Please use an updated Chrome browser.');
-      }
-      setLoadingMessage('Animating your poster…');
-      var image = await loadImage(posterDataUrl);
-      var maxW = 720, maxH = 1280;
-      var scale = Math.min(1, maxW / image.naturalWidth, maxH / image.naturalHeight);
-      var width = Math.max(2, Math.round(image.naturalWidth * scale / 2) * 2);
-      var height = Math.max(2, Math.round(image.naturalHeight * scale / 2) * 2);
-      var canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      var ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) throw new Error('Could not initialize the video canvas.');
-
-      var stream = canvas.captureStream(24);
-      var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm;codecs=vp8';
-      var recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
-      var chunks = [];
-      recorder.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
-      var stopped = new Promise(function (resolve, reject) {
-        recorder.onstop = resolve;
-        recorder.onerror = function () { reject(new Error('Browser video recording failed.')); };
-      });
-      var duration = 8000;
-      var startedAt = 0;
-      function drawFrame(now) {
-        if (!startedAt) startedAt = now;
-        var progress = Math.min(1, (now - startedAt) / duration);
-        var zoom = 1 + 0.10 * progress;
-        var drawW = width * zoom;
-        var drawH = height * zoom;
-        var x = (width - drawW) / 2;
-        var y = (height - drawH) / 2;
-        ctx.fillStyle = '#101827';
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(image, x, y, drawW, drawH);
-        // Gentle horizontal drift and a subtle end fade for a polished promo clip.
-        var drift = Math.sin(progress * Math.PI * 2) * width * 0.012;
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = 'rgba(4,12,25,' + (0.02 + progress * 0.08) + ')';
-        ctx.fillRect(drift, 0, width, height);
-        ctx.restore();
-        if (progress < 1) requestAnimationFrame(drawFrame);
-        else recorder.stop();
-      }
-      recorder.start(250);
-      requestAnimationFrame(drawFrame);
-      await stopped;
-      stream.getTracks().forEach(function (track) { track.stop(); });
-      var webmBlob = new Blob(chunks, { type: 'video/webm' });
-      if (!webmBlob.size) throw new Error('The browser produced an empty video recording.');
-
-      return webmBlob;
-    }
-
-    async function generatePosterAndVideo(adText) {
-      var service = getService();
-      var posterResponse = await fetch('/api/marketing/poster', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ service: service, prompt: adText })
-      });
-      if (!posterResponse.ok) throw new Error(await readApiError(posterResponse));
-
-      var posterData = await posterResponse.json();
-      if (!posterData || !posterData.imageDataUrl) {
-        throw new Error('Poster API did not return imageDataUrl.');
-      }
-
-      setLoadingMessage('Rendering your merchant name and advertising text…');
-      var finalPoster = await createBrandedPoster(posterData.imageDataUrl, posterData, adText, service);
-      var posterImage = document.getElementById('generatedPoster');
-      var fallback = document.getElementById('promoFallback');
-      if (posterImage) {
-        posterImage.src = finalPoster;
-        posterImage.hidden = false;
-      }
-      if (fallback) fallback.style.display = 'none';
-      var posterDownload = document.getElementById('posterDownload');
-      if (posterDownload) {
-        posterDownload.href = finalPoster;
-        posterDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.jpg';
-      }
-      decrementCounter(postersLeftEl);
-
-      // Prefer the server renderer, but keep video creation working when
-      // Hugging Face Inference Providers has no credits or is unavailable.
-      var videoBlob;
-      try {
-        setLoadingMessage('Animating your poster with Hugging Face…');
-        var videoResponse = await fetch('/api/marketing/video', {
+        var response = await fetch('/api/marketing/suggest', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: service, prompt: adText, imageDataUrl: finalPoster })
+          body: JSON.stringify({ service: service, business: BUSINESS_NAME, count: 4, maxLen: 200, format: type })
         });
-        if (!videoResponse.ok) throw new Error(await readApiError(videoResponse));
-        videoBlob = await videoResponse.blob();
-        if (!videoBlob.size) throw new Error('Hugging Face returned an empty video.');
-      } catch (serverVideoError) {
-        console.warn('Server video rendering unavailable; using browser fallback.', serverVideoError);
-        videoBlob = await createAnimatedVideo(finalPoster);
+        if (!response.ok) throw new Error(await parseError(response));
+        var data = await response.json();
+        var items = data.suggestions || data.prompts || [];
+        if (!items.length) throw new Error('Grok returned no suggestions. Please try again.');
+        list.innerHTML = '';
+        items.forEach(function (item) {
+          var prompt = typeof item === 'string' ? item : (item.prompt || item.text || '');
+          var label = typeof item === 'string' ? item : (item.label || prompt);
+          if (!prompt) return;
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'sbai-chip' + (list.children.length % 2 === 0 ? ' sp' : '');
+          chip.dataset.target = target.id;
+          chip.dataset.prompt = prompt;
+          chip.textContent = label;
+          list.appendChild(chip);
+        });
+        setStatus(statusId, data.source === 'grok' ? '✦ Grok AI suggestions ready. Tap one to use it.' : (data.warning || 'Suggestions ready.'));
+      } catch (error) {
+        setStatus(statusId, error.message || 'Could not load AI suggestions.', true);
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/></svg>' + (isVideo ? 'AI Video Suggestions' : 'AI Poster Suggestions');
       }
+    }
+    document.getElementById('aiVideoSuggestBtn').addEventListener('click', function () { fetchSuggestions('video'); });
+    document.getElementById('aiPosterSuggestBtn').addEventListener('click', function () { fetchSuggestions('poster'); });
+    document.addEventListener('click', function (event) {
+      var chip = event.target.closest('.sbai-chip');
+      if (!chip) return;
+      var target = document.getElementById(chip.dataset.target);
+      if (!target) return;
+      target.value = chip.dataset.prompt || chip.textContent;
+      target.focus();
+      chip.parentElement.querySelectorAll('.sbai-chip').forEach(function (item) { item.classList.toggle('selected', item === chip); });
+    });
 
-      var videoUrl = URL.createObjectURL(videoBlob);
-      var videoEl = document.getElementById('generatedVideo');
-      if (videoEl) {
-        videoEl.src = videoUrl;
-        videoEl.hidden = false;
+    async function generateVideo() {
+      if (videoBusy) return;
+      var prompt = videoPrompt.value.trim();
+      var service = videoService.value || 'Carpenter';
+      if (!prompt) { setStatus('videoStatus', 'Enter ad text or choose an AI suggestion first.', true); videoPrompt.focus(); return; }
+      var button = document.getElementById('generateVideoBtn');
+      var label = button.querySelector('.mk-generate-label');
+      videoBusy = true; button.disabled = true; label.textContent = 'Generating with Grok…';
+      setStatus('videoStatus', 'Step 1 of 3 · Sending your prompt to Grok…');
+      document.getElementById('videoStatus').dataset.progress = 'true';
+      try {
+        var response = await fetch('/api/marketing/video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: service, business: BUSINESS_NAME, prompt: prompt })
+        });
+        if (!response.ok) throw new Error(await parseError(response));
+        setStatus('videoStatus', 'Step 2 of 3 · Grok is rendering your video…');
+        var blob = await response.blob();
+        if (!blob.size) throw new Error('Grok returned an empty video file.');
+        if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+        videoObjectUrl = URL.createObjectURL(blob);
+        var video = document.getElementById('generatedVideo');
+        video.src = videoObjectUrl;
+        video.hidden = false;
+        video.load();
+        document.getElementById('videoPlaceholder').hidden = true;
+        document.querySelector('#videoMedia .sbai-shade').hidden = true;
+        document.getElementById('videoPlayButton').hidden = true;
+        var download = document.getElementById('videoDownload');
+        download.href = videoObjectUrl;
+        download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-video.mp4';
+        setStatus('videoStatus', 'Step 3 of 3 · Video ready. Preview it or download the MP4.');
+        document.getElementById('videoStatus').dataset.progress = 'false';
+      } catch (error) {
+        setStatus('videoStatus', error.message || 'Video generation failed. Please try again.', true);
+      } finally {
+        videoBusy = false; button.disabled = false; label.textContent = 'Generate Video Ad';
+        document.getElementById('videoStatus').dataset.progress = 'false';
       }
-      if (posterImage) posterImage.hidden = true;
-      var videoDownload = document.getElementById('videoDownload');
-      if (videoDownload) {
-        videoDownload.href = videoUrl;
-        videoDownload.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-promo.webm';
-      }
-      var thumb = document.getElementById('videoThumbImg');
-      if (thumb) thumb.src = finalPoster;
-      decrementCounter(videosLeftEl);
-      showResult(true);
     }
-
-    function updateCharCount() {
-      if (!promptTa || !charCount) return;
-      var max = promptTa.maxLength > 0 ? promptTa.maxLength : 200;
-      charCount.textContent = promptTa.value.length + '/' + max;
-    }
-
-    /** Local templates — always inject service + business name */
-    function localSuggestions(service) {
-      var s = service || 'Carpentry';
-      var b = BUSINESS_NAME;
-      return [
-        {
-          label: s + ' · free estimate',
-          prompt: b + ' — expert ' + s.toLowerCase() + '. Free estimates. Message us today!'
-        },
-        {
-          label: 'Quality ' + s,
-          prompt: 'Quality ' + s.toLowerCase() + ' by ' + b + '. On time, fair prices. Book a free consult.'
-        },
-        {
-          label: 'Transform your space',
-          prompt: b + ' ' + s + ': transform your space this week. Message for a quote.'
-        },
-        {
-          label: 'Book ' + b,
-          prompt: 'Need ' + s.toLowerCase() + '? Book ' + b + ' today — free on-site estimate.'
-        }
-      ];
-    }
-
-    function clearChips() {
-      if (!suggestions) return;
-      var chips = suggestions.querySelectorAll('.mk-chip');
-      for (var i = 0; i < chips.length; i++) chips[i].remove();
-    }
-
-    function renderChips(list, fromAi) {
-      clearChips();
-      if (!suggestions || !list || !list.length) return;
-      list.forEach(function (item) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'mk-chip' + (fromAi ? ' is-ai' : '');
-        btn.setAttribute('data-prompt', item.prompt);
-        btn.textContent = item.label || item.prompt;
-        suggestions.appendChild(btn);
-      });
-    }
-
-    function setSuggestStatus(msg, isError) {
-      if (!suggestStatus) return;
-      if (!msg) {
-        suggestStatus.hidden = true;
-        suggestStatus.textContent = '';
-        suggestStatus.classList.remove('is-error');
+    document.getElementById('generateVideoBtn').addEventListener('click', generateVideo);
+    function previewVideo() {
+      var video = document.getElementById('generatedVideo');
+      if (video.hidden) {
+        document.getElementById('videoMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      suggestStatus.hidden = false;
-      suggestStatus.textContent = msg;
-      suggestStatus.classList.toggle('is-error', !!isError);
+      openMediaLightbox(videoObjectUrl, 'Generated video', true);
     }
+    document.getElementById('videoPreviewButton').addEventListener('click', previewVideo);
+    document.getElementById('videoPlayButton').addEventListener('click', previewVideo);
+    document.getElementById('generatedPosterV2').addEventListener('click', function () {
+      if (!this.hidden) openMediaLightbox(this.src, 'Generated poster', false);
+    });
 
-    /**
-     * Call the Grok-powered backend (never expose the API key in the browser).
-     * Expected response: { suggestions: [ { label, prompt } ] }
-     * or { prompts: ["..."] }
-     */
-    function fetchAiSuggestions(service) {
-      return fetch(AI_SUGGEST_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          service: service,
-          business: BUSINESS_NAME,
-          count: 4,
-          maxLen: 160
-        })
-      }).then(function (res) {
-        if (!res.ok) throw new Error('AI suggest HTTP ' + res.status);
-        return res.json();
-      }).then(function (data) {
-        var raw = data.suggestions || data.prompts || data.items || [];
-        var mapped = raw.map(function (item) {
-          if (typeof item === 'string') {
-            var t = item.trim();
-            if (t.toLowerCase().indexOf(service.toLowerCase()) === -1) {
-              t = service + ': ' + t;
-            }
-            if (t.toLowerCase().indexOf(BUSINESS_NAME.toLowerCase()) === -1) {
-              t = BUSINESS_NAME + ' — ' + t;
-            }
-            return {
-              label: t.length > 42 ? t.slice(0, 40) + '…' : t,
-              prompt: t.slice(0, 200)
-            };
-          }
-          var prompt = (item.prompt || item.text || '').trim();
-          var label = (item.label || prompt).trim();
-          if (prompt && prompt.toLowerCase().indexOf(service.toLowerCase()) === -1) {
-            prompt = service + ': ' + prompt;
-          }
-          if (prompt && prompt.toLowerCase().indexOf(BUSINESS_NAME.toLowerCase()) === -1) {
-            prompt = BUSINESS_NAME + ' — ' + prompt;
-          }
-          return {
-            label: label.length > 42 ? label.slice(0, 40) + '…' : label,
-            prompt: prompt.slice(0, 200)
-          };
-        }).filter(function (x) { return x.prompt; });
-        mapped._source = data.source || 'local';
-          mapped._warning = data.warning || data.error || '';
-        return mapped;
-      });
-    }
-
-    function loadSuggestions(preferAi) {
-      var service = getService();
-      // Always show local first (instant, includes service name)
-      renderChips(localSuggestions(service), false);
-
-      if (!preferAi) {
-        setSuggestStatus('Includes “' + service + '” · tap ✨ AI suggest (Grok)');
-        return Promise.resolve();
-      }
-
-      if (suggestBusy) return Promise.resolve();
-      suggestBusy = true;
-      if (aiSuggestBtn) {
-        aiSuggestBtn.disabled = true;
-        aiSuggestBtn.classList.add('is-loading');
-      }
-      setSuggestStatus('Asking AI for ' + service + ' prompts…');
-
-      return fetchAiSuggestions(service)
-        .then(function (list) {
-          if (list && list.length) {
-            var fromAi = list._source === 'grok';
-            renderChips(list, fromAi);
-            if (list._source === 'local') {
-              setSuggestStatus((list._warning || 'Grok AI unavailable — showing built-in Pinoy suggestions. Check XAI_API_KEY and Grok model access in Vercel.'), true);
-            } else {
-              setSuggestStatus('AI suggestions for ' + service + ' · includes business name');
-            }
-          } else {
-            renderChips(localSuggestions(service), false);
-            setSuggestStatus('AI returned empty — showing local tips for ' + service, true);
-          }
-        })
-        .catch(function () {
-          // Fallback: local templates with service name (no key / offline)
-          renderChips(localSuggestions(service), false);
-          setSuggestStatus('Grok AI unavailable — showing local Pinoy suggestions for ' + service + '. Check XAI_API_KEY and Grok model access.', true);
-        })
-        .finally(function () {
-          suggestBusy = false;
-          if (aiSuggestBtn) {
-            aiSuggestBtn.disabled = false;
-            aiSuggestBtn.classList.remove('is-loading');
-          }
+    async function generatePoster() {
+      if (posterBusy) return;
+      var prompt = posterPrompt.value.trim();
+      var service = posterService.value || 'Carpenter';
+      if (!prompt) { setStatus('posterStatus', 'Enter ad text or choose an AI suggestion first.', true); posterPrompt.focus(); return; }
+      var button = document.getElementById('generatePosterBtn');
+      var label = button.querySelector('.mk-generate-label');
+      posterBusy = true; button.disabled = true; label.textContent = 'Generating poster…';
+      setStatus('posterStatus', 'Step 1 of 3 · Sending your design to Grok Imagine…');
+      document.getElementById('posterStatus').dataset.progress = 'true';
+      try {
+        var response = await fetch('/api/marketing/poster', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: service, business: BUSINESS_NAME, prompt: prompt })
         });
+        if (!response.ok) throw new Error(await parseError(response));
+        var data = await response.json();
+        if (!data.imageDataUrl) throw new Error('Grok did not return a poster image.');
+        setStatus('posterStatus', 'Step 2 of 3 · Preparing your poster preview…');
+        var image = document.getElementById('generatedPosterV2');
+        image.src = data.imageDataUrl;
+        image.hidden = false;
+        document.getElementById('posterPlaceholder').hidden = true;
+        document.getElementById('posterOverlayText').hidden = true;
+        document.querySelector('#posterMedia .sbai-shade').hidden = true;
+        document.querySelector('#posterMedia .sbai-book').hidden = true;
+        var download = document.getElementById('posterDownloadV2');
+        download.href = data.imageDataUrl;
+        download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.' + (data.mimeType === 'image/png' ? 'png' : 'jpg');
+        setStatus('posterStatus', 'Step 3 of 3 · Poster ready. Preview it or download the image.');
+        document.getElementById('posterStatus').dataset.progress = 'false';
+      } catch (error) {
+        setStatus('posterStatus', error.message || 'Poster generation failed. Please try again.', true);
+      } finally {
+        posterBusy = false; button.disabled = false; label.textContent = 'Generate Poster Ad';
+        document.getElementById('posterStatus').dataset.progress = 'false';
+      }
     }
-
-    // Chips → textarea
-    if (suggestions) {
-      suggestions.addEventListener('click', function (e) {
-        var chip = e.target.closest('.mk-chip');
-        if (!chip || !promptTa) return;
-        promptTa.value = chip.getAttribute('data-prompt') || chip.textContent;
-        updateCharCount();
-        promptTa.focus();
-      });
-    }
-
-    if (aiSuggestBtn) {
-      aiSuggestBtn.addEventListener('click', function (event) {
-        event.preventDefault();
-        if (suggestBusy) return;
-        loadSuggestions(true);
-      });
-    }
-
-    // Auto-refresh chips when service changes (always inject service name)
-    if (serviceSelect) {
-      serviceSelect.addEventListener('change', function () {
-        loadSuggestions(false);
-        // Optional: auto-fill textarea with first suggestion
-        var first = localSuggestions(getService())[0];
-        if (first && promptTa && (!promptTa.value || promptTa.dataset.autoFilled === '1')) {
-          promptTa.value = first.prompt;
-          promptTa.dataset.autoFilled = '1';
-          updateCharCount();
-        }
-      });
-    }
-
-    if (promptTa) {
-      promptTa.addEventListener('input', function () {
-        promptTa.dataset.autoFilled = '0';
-        updateCharCount();
-      });
-      updateCharCount();
-    }
-
-    // Initial chips with current service name
-    loadSuggestions(false);
-
-    // Real API flow: generate the poster, then automatically request a video.
-    if (generateBtn) {
-      generateBtn.addEventListener('click', async function () {
-        if (generating) return;
-        var text = (promptTa && promptTa.value.trim()) || '';
-        if (!text) {
-          if (statusEl) {
-            statusEl.hidden = false;
-            statusEl.textContent = 'Write a short ad or tap a suggestion first.';
-          }
-          if (promptTa) promptTa.focus();
-          return;
-        }
-        if (postersLeftEl && Number(postersLeftEl.textContent) <= 0) {
-          setMarketingError('No poster credits remaining. Please contact the administrator.');
-          return;
-        }
-        if (videosLeftEl && Number(videosLeftEl.textContent) <= 0) {
-          setMarketingError('No video credits remaining. Please contact the administrator.');
-          return;
-        }
-
-        setBusy(true);
-        showLoading(true);
-        var oldVideo = document.getElementById('generatedVideo');
-        var oldPoster = document.getElementById('generatedPoster');
-        if (oldVideo) {
-          oldVideo.pause();
-          oldVideo.removeAttribute('src');
-          oldVideo.load();
-          oldVideo.hidden = true;
-        }
-        if (oldPoster) oldPoster.hidden = true;
-        var oldFallback = document.getElementById('promoFallback');
-        if (oldFallback) oldFallback.style.display = 'block';
-        if (statusEl) {
-          statusEl.hidden = true;
-          statusEl.style.color = '';
-        }
-        setLoadingMessage('Generating a real advertising image for ' + getService() + '…');
-        try {
-          await generatePosterAndVideo(text);
-        } catch (error) {
-          setMarketingError(error && error.message ? error.message : 'Poster generation failed. Please try again.');
-        } finally {
-          setBusy(false);
-        }
-      });
-    }
-
-    if (captionBtn && captionOut) {
-      captionBtn.addEventListener('click', function () {
-        var service = getService();
-        var ad = (promptTa && promptTa.value.trim()) || 'Quality work, free estimates.';
-        captionOut.hidden = false;
-        captionOut.innerHTML =
-          '<strong>Caption</strong><br>' +
-          ad + ' 🔨 Book ' + BUSINESS_NAME + ' today.<br><br>' +
-          '<strong>Hashtags</strong><br>' +
-          '#KapCarpentry #' + service.replace(/\s+/g, '') + ' #HomeImprovement #FreeEstimate #LocalTrades';
-      });
+    document.getElementById('generatePosterBtn').addEventListener('click', generatePoster);
+    document.getElementById('posterPreviewButton').addEventListener('click', function () {
+      var image = document.getElementById('generatedPosterV2');
+      if (!image.hidden && image.src) openMediaLightbox(image.src, 'Generated poster', false);
+      else document.getElementById('posterMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    if (posterService && videoService) {
+      videoService.addEventListener('change', function () { posterService.value = videoService.value; });
+      posterService.addEventListener('change', function () { videoService.value = posterService.value; });
     }
   })();
   </script>

@@ -82,40 +82,45 @@ function setCurrentPage(index, shouldScroll = false) {
 }
 
 if (track && viewport && pagination) {
-for (let page = 0; page < pageCount; page += 1) {
-  const pageElement = document.createElement("div");
-  pageElement.className = "category-page";
-  pageElement.setAttribute("role", "group");
-  pageElement.setAttribute("aria-label", `Category page ${page + 1} of ${pageCount}`);
-  categories.slice(page * perPage, (page + 1) * perPage).forEach(([name, emoji, color]) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "category-card";
-    card.setAttribute("aria-label", name);
-    card.innerHTML = `<span class="category-emoji" aria-hidden="true">${emoji}</span><span class="category-name">${name}</span>`;
-    card.addEventListener("click", () => {
-      document.querySelectorAll(".category-card.selected").forEach((selected) => selected.classList.remove("selected"));
-      card.classList.add("selected");
-      showToast(`${name} selected`);
-      loadMerchantsForCategory(name);
+  // Construct carousel nodes off-DOM and attach each collection once.
+  // This avoids repeated live-tree layout/style recalculation during startup.
+  const pagesFragment = document.createDocumentFragment();
+  const dotsFragment = document.createDocumentFragment();
+  for (let page = 0; page < pageCount; page += 1) {
+    const pageElement = document.createElement("div");
+    pageElement.className = "category-page";
+    pageElement.setAttribute("role", "group");
+    pageElement.setAttribute("aria-label", `Category page ${page + 1} of ${pageCount}`);
+    categories.slice(page * perPage, (page + 1) * perPage).forEach(([name, emoji]) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "category-card";
+      card.setAttribute("aria-label", name);
+      card.innerHTML = `<span class="category-emoji" aria-hidden="true">${emoji}</span><span class="category-name">${name}</span>`;
+      card.addEventListener("click", () => {
+        track.querySelector(".category-card.selected")?.classList.remove("selected");
+        card.classList.add("selected");
+        showToast(`${name} selected`);
+        loadMerchantsForCategory(name);
+      });
+      pageElement.append(card);
     });
-    pageElement.append(card);
-  });
-  track.append(pageElement);
-  const dot = document.createElement("button");
-  dot.type = "button";
-  dot.className = "page-dot";
-  dot.setAttribute("aria-label", `Go to category page ${page + 1}`);
-  dot.addEventListener("click", () => setCurrentPage(page, true));
-  pagination.append(dot);
-}
-
-viewport.addEventListener("scroll", () => {
-  const nextPage = Math.round(viewport.scrollLeft / viewport.clientWidth);
-  if (nextPage !== currentPage) setCurrentPage(nextPage);
-}, { passive: true });
-window.addEventListener("resize", () => setCurrentPage(Math.round(viewport.scrollLeft / viewport.clientWidth)));
-setCurrentPage(0);
+    pagesFragment.append(pageElement);
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "page-dot";
+    dot.setAttribute("aria-label", `Go to category page ${page + 1}`);
+    dot.addEventListener("click", () => setCurrentPage(page, true));
+    dotsFragment.append(dot);
+  }
+  track.append(pagesFragment);
+  pagination.append(dotsFragment);
+  viewport.addEventListener("scroll", () => {
+    const nextPage = Math.round(viewport.scrollLeft / viewport.clientWidth);
+    if (nextPage !== currentPage) setCurrentPage(nextPage);
+  }, { passive: true });
+  window.addEventListener("resize", () => setCurrentPage(Math.round(viewport.scrollLeft / viewport.clientWidth)));
+  setCurrentPage(0);
 }
 
 
@@ -631,3 +636,22 @@ generatedVideo?.addEventListener("ended", () => {
 document.querySelector(".marketing-add")?.addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
 
 posterDownload?.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });
+
+
+// Native lazy loading for non-critical images added by app views.
+function markNonCriticalImagesLazy(root) {
+  (root || document).querySelectorAll?.("img:not(.brand-logo):not(.drawer-logo-icon):not(.sbai-generated-poster)").forEach((image) => {
+    if (!image.hasAttribute("loading")) image.loading = "lazy";
+    image.decoding = "async";
+  });
+}
+markNonCriticalImagesLazy();
+if ("MutationObserver" in window) {
+  new MutationObserver((records) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node.nodeType !== 1) return;
+      if (node.matches?.("img")) markNonCriticalImagesLazy(node.parentNode || document);
+      else markNonCriticalImagesLazy(node);
+    }));
+  }).observe(document.body, { childList: true, subtree: true });
+}

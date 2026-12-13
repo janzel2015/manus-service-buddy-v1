@@ -1041,18 +1041,20 @@
     var posterTab = document.getElementById('posterTab');
     var videoPanel = document.getElementById('videoPanel');
     var posterPanel = document.getElementById('posterPanel');
-    var videoService = document.getElementById('serviceSelect');
+    var videoService = document.getElementById('videoServiceSelect');
     var posterService = document.getElementById('posterServiceSelect');
     var videoPrompt = document.getElementById('videoPrompt');
     var posterPrompt = document.getElementById('posterPromptV2');
     var videoBusy = false, posterBusy = false, videoObjectUrl = '';
+    var drawer = document.getElementById('menuDrawer');
+    var backdrop = document.querySelector('.drawer-backdrop');
 
     function setStatus(id, message, error) {
       var el = document.getElementById(id);
       if (!el) return;
       el.hidden = !message;
       el.textContent = message || '';
-      el.style.color = error ? '#f0b36d' : '';
+      el.classList.toggle('is-error', !!error);
     }
     function setTab(which) {
       var isVideo = which === 'video';
@@ -1062,11 +1064,40 @@
       posterTab.setAttribute('aria-selected', String(!isVideo));
       videoPanel.hidden = !isVideo;
       posterPanel.hidden = isVideo;
-      videoPanel.classList.toggle('active', isVideo);
-      posterPanel.classList.toggle('active', !isVideo);
+      videoPanel.classList.toggle('show', isVideo);
+      posterPanel.classList.toggle('show', !isVideo);
     }
     videoTab.addEventListener('click', function () { setTab('video'); });
     posterTab.addEventListener('click', function () { setTab('poster'); });
+
+    function openDrawer() {
+      if (!drawer || !backdrop) return;
+      drawer.classList.add('open');
+      backdrop.hidden = false;
+      requestAnimationFrame(function () { backdrop.classList.add('visible'); });
+      drawer.setAttribute('aria-hidden', 'false');
+      drawer.removeAttribute('inert');
+      document.body.classList.add('drawer-open');
+      document.getElementById('marketingMenuButton').setAttribute('aria-expanded', 'true');
+    }
+    function closeDrawer() {
+      if (!drawer || !backdrop) return;
+      drawer.classList.remove('open');
+      backdrop.classList.remove('visible');
+      drawer.setAttribute('aria-hidden', 'true');
+      drawer.setAttribute('inert', '');
+      document.body.classList.remove('drawer-open');
+      backdrop.hidden = true;
+      document.getElementById('marketingMenuButton').setAttribute('aria-expanded', 'false');
+    }
+    document.getElementById('marketingMenuButton').addEventListener('click', openDrawer);
+    document.querySelector('.drawer-close')?.addEventListener('click', closeDrawer);
+    backdrop?.addEventListener('click', closeDrawer);
+    document.getElementById('marketingBackButton').addEventListener('click', function () {
+      document.getElementById('marketingView').hidden = true;
+      document.querySelector('.dashboard').hidden = false;
+      closeDrawer();
+    });
 
     async function parseError(response) {
       var message = 'Request failed (HTTP ' + response.status + ').';
@@ -1081,7 +1112,7 @@
       var list = document.getElementById(isVideo ? 'videoSuggestions' : 'posterSuggestions');
       var target = isVideo ? videoPrompt : posterPrompt;
       button.disabled = true;
-      button.classList.add('is-loading');
+      button.textContent = '✦ Creating suggestions…';
       setStatus(statusId, 'Grok is creating ' + type + ' ideas for ' + service + '…');
       try {
         var response = await fetch('/api/marketing/suggest', {
@@ -1100,41 +1131,40 @@
           if (!prompt) return;
           var chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'ai-suggestion-chip';
+          chip.className = 'sbai-chip' + (list.children.length % 2 === 0 ? ' sp' : '');
           chip.dataset.target = target.id;
           chip.dataset.prompt = prompt;
           chip.textContent = label;
           list.appendChild(chip);
         });
-        setStatus(statusId, (data.source === 'grok' ? '✦ Grok AI suggestions ready. Tap one to use it.' : (data.warning || 'Showing available suggestions.')));
+        setStatus(statusId, data.source === 'grok' ? '✦ Grok AI suggestions ready. Tap one to use it.' : (data.warning || 'Suggestions ready.'));
       } catch (error) {
         setStatus(statusId, error.message || 'Could not load AI suggestions.', true);
       } finally {
         button.disabled = false;
-        button.classList.remove('is-loading');
+        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 3l1.8 5.7L17.5 10.5l-5.7 1.8L10 18l-1.8-5.7L2.5 10.5l5.7-1.8z"/></svg>' + (isVideo ? 'AI Video Suggestions' : 'AI Poster Suggestions');
       }
     }
     document.getElementById('aiVideoSuggestBtn').addEventListener('click', function () { fetchSuggestions('video'); });
     document.getElementById('aiPosterSuggestBtn').addEventListener('click', function () { fetchSuggestions('poster'); });
     document.addEventListener('click', function (event) {
-      var chip = event.target.closest('.ai-suggestion-chip');
+      var chip = event.target.closest('.sbai-chip');
       if (!chip) return;
       var target = document.getElementById(chip.dataset.target);
       if (!target) return;
       target.value = chip.dataset.prompt || chip.textContent;
       target.focus();
-      chip.parentElement.querySelectorAll('.ai-suggestion-chip').forEach(function (item) { item.classList.toggle('selected', item === chip); });
+      chip.parentElement.querySelectorAll('.sbai-chip').forEach(function (item) { item.classList.toggle('selected', item === chip); });
     });
 
     async function generateVideo() {
       if (videoBusy) return;
       var prompt = videoPrompt.value.trim();
       var service = videoService.value || 'Carpenter';
-      if (!prompt) { setStatus('videoStatus', 'Choose an AI suggestion or enter a video description first.', true); videoPrompt.focus(); return; }
+      if (!prompt) { setStatus('videoStatus', 'Enter ad text or choose an AI suggestion first.', true); videoPrompt.focus(); return; }
       var button = document.getElementById('generateVideoBtn');
       var label = button.querySelector('.mk-generate-label');
       videoBusy = true; button.disabled = true; label.textContent = 'Generating with Grok…';
-      document.getElementById('videoPreview').hidden = true;
       setStatus('videoStatus', 'Sending your text prompt to Grok. Video generation may take a little while…');
       try {
         var response = await fetch('/api/marketing/video', {
@@ -1149,13 +1179,14 @@
         videoObjectUrl = URL.createObjectURL(blob);
         var video = document.getElementById('generatedVideo');
         video.src = videoObjectUrl;
+        video.hidden = false;
         video.load();
+        document.getElementById('videoPlaceholder').hidden = true;
+        document.querySelector('#videoMedia .sbai-shade').hidden = true;
+        document.getElementById('videoPlayButton').hidden = true;
         var download = document.getElementById('videoDownload');
         download.href = videoObjectUrl;
         download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-video.mp4';
-        document.getElementById('videoPreview').hidden = false;
-        var count = document.getElementById('videosLeft');
-        if (count && Number(count.textContent) > 0) count.textContent = String(Number(count.textContent) - 1);
         setStatus('videoStatus', 'Your Grok AI video is ready. Preview it above or download the MP4.');
       } catch (error) {
         setStatus('videoStatus', error.message || 'Video generation failed. Please try again.', true);
@@ -1164,16 +1195,25 @@
       }
     }
     document.getElementById('generateVideoBtn').addEventListener('click', generateVideo);
+    function previewVideo() {
+      var video = document.getElementById('generatedVideo');
+      if (video.hidden) {
+        document.getElementById('videoMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      video.play().catch(function () { video.controls = true; });
+    }
+    document.getElementById('videoPreviewButton').addEventListener('click', previewVideo);
+    document.getElementById('videoPlayButton').addEventListener('click', previewVideo);
 
     async function generatePoster() {
       if (posterBusy) return;
       var prompt = posterPrompt.value.trim();
       var service = posterService.value || 'Carpenter';
-      if (!prompt) { setStatus('posterStatus', 'Choose an AI suggestion or enter poster ad text first.', true); posterPrompt.focus(); return; }
+      if (!prompt) { setStatus('posterStatus', 'Enter ad text or choose an AI suggestion first.', true); posterPrompt.focus(); return; }
       var button = document.getElementById('generatePosterBtn');
       var label = button.querySelector('.mk-generate-label');
       posterBusy = true; button.disabled = true; label.textContent = 'Generating poster…';
-      document.getElementById('posterPreview').hidden = true;
       setStatus('posterStatus', 'Generating your poster with Grok Imagine…');
       try {
         var response = await fetch('/api/marketing/poster', {
@@ -1186,12 +1226,14 @@
         if (!data.imageDataUrl) throw new Error('Grok did not return a poster image.');
         var image = document.getElementById('generatedPosterV2');
         image.src = data.imageDataUrl;
+        image.hidden = false;
+        document.getElementById('posterPlaceholder').hidden = true;
+        document.getElementById('posterOverlayText').hidden = true;
+        document.querySelector('#posterMedia .sbai-shade').hidden = true;
+        document.querySelector('#posterMedia .sbai-book').hidden = true;
         var download = document.getElementById('posterDownloadV2');
         download.href = data.imageDataUrl;
         download.download = 'service-buddy-' + service.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-poster.' + (data.mimeType === 'image/png' ? 'png' : 'jpg');
-        document.getElementById('posterPreview').hidden = false;
-        var count = document.getElementById('postersLeft');
-        if (count && Number(count.textContent) > 0) count.textContent = String(Number(count.textContent) - 1);
         setStatus('posterStatus', 'Your AI poster is ready. Preview it above or download the image.');
       } catch (error) {
         setStatus('posterStatus', error.message || 'Poster generation failed. Please try again.', true);
@@ -1200,6 +1242,9 @@
       }
     }
     document.getElementById('generatePosterBtn').addEventListener('click', generatePoster);
+    document.getElementById('posterPreviewButton').addEventListener('click', function () {
+      document.getElementById('posterMedia').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     if (posterService && videoService) {
       videoService.addEventListener('change', function () { posterService.value = videoService.value; });
       posterService.addEventListener('change', function () { videoService.value = posterService.value; });

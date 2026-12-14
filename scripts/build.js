@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 
 try {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const outDir = path.join(here, "..", "public");
+  const projectRoot = path.join(here, "..");
+  const outDir = path.join(projectRoot, "public");
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   const anon = process.env.SUPABASE_ANON_KEY
     || process.env.SUPABASE_PUBLISHABLE_KEY
@@ -25,8 +26,11 @@ try {
     + `  SUPABASE_URL: ${JSON.stringify(url)},\n`
     + `  SUPABASE_ANON_KEY: ${JSON.stringify(anon)}\n`
     + "};\n";
+  // Vercel publishes the repository root (outputDirectory: ".").
+  // Write the requested root URL and keep the public copy for local/static hosts.
+  await writeFile(path.join(projectRoot, "config.js"), content, "utf8");
   await writeFile(path.join(outDir, "config.js"), content, "utf8");
-  console.log("[build] Wrote public/config.js, SUPABASE_URL set:", Boolean(url));
+  console.log("[build] Wrote config.js and public/config.js, SUPABASE_URL set:", Boolean(url));
 } catch (error) {
   console.warn("[build] WARNING: could not write public/config.js:", error?.message || error);
 }

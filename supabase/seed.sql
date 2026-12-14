@@ -206,3 +206,41 @@ where not exists (
     and ms.name = sc.service_name
     and ms.is_active = true
 );
+
+
+-- Demo merchant profile image paths.
+-- Upload matching PNG files into the repository's /profile folder.
+update public.merchants
+set logo_url = 'profile/' || slug || '.png'
+where slug in (
+  'northstar-home-fix',
+  'brightwire-electrical',
+  'bluetap-plumbing',
+  'freshnest-cleaning',
+  'coolbreeze-aircon-care',
+  'fixright-appliance-hub',
+  'roadready-auto-service',
+  'glowup-beauty-studio',
+  'casa-fiesta-catering',
+  'gather-grace-events',
+  'bytebuddy-computer-care',
+  'safehome-pest-solutions',
+  'iloilo-handypro',
+  'metrovolt-services',
+  'pipewise-iloilo',
+  'neatstreet-cleaning-co',
+  'islandcool-aircon',
+  'appliance-aid-panay',
+  'panay-motor-works',
+  'bloom-beauty-corner',
+  'savorbox-catering',
+  'moments-made-events',
+  'techtayo-support',
+  'bugshield-home-care',
+  'sagay-home-helpers',
+  'kabankalan-powercare',
+  'guimaras-pipe-pump',
+  'aklan-shine-cleaning',
+  'antique-coolcare',
+  'panay-device-doctors'
+);

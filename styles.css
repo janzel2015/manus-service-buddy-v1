@@ -816,7 +816,7 @@ html, body { background:#080e29; }
 .home-hero-sub span { color:#ff8b27; }
 .home-hero-cta { min-height:43px; min-width:205px; padding:0 18px; border:0; border-radius:14px; display:inline-flex; align-items:center; justify-content:space-between; gap:14px; color:#fff; background:linear-gradient(100deg,#ff650c,#ff7918); font-size:17px; font-weight:900; box-shadow:0 7px 16px rgba(255,94,12,.25); cursor:pointer; }
 .home-hero-cta span { font-size:24px; line-height:1; }
-.home-hero-robot { position:absolute; z-index:1; right:7px; bottom:23px; font-size:clamp(70px,21vw,105px); line-height:1; filter:drop-shadow(0 7px 7px rgba(0,0,0,.35)); transform:rotate(-4deg); }
+.home-hero-robot { position:absolute; z-index:1; right:0; bottom:3px; width:clamp(112px,34vw,150px); height:clamp(132px,39vw,166px); object-fit:contain; object-position:center bottom; filter:drop-shadow(0 7px 7px rgba(0,0,0,.35)); pointer-events:none; }
 .home-hero-sparkle { position:absolute; color:#f7e8a5; z-index:1; }
 .sparkle-one { right:35%; top:22px; font-size:24px; }
 .sparkle-two { right:7%; top:40px; font-size:28px; }

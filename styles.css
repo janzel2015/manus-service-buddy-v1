@@ -920,3 +920,28 @@ html, body { background:#080e29; }
 @media(max-width:370px){#directoryList .pro-card{grid-template-columns:60px minmax(0,1fr) 62px;gap:8px;padding:10px}.pro-avatar-wrap,.pro-avatar,.pro-avatar-fallback{width:60px;height:60px}.pro-avatar-wrap{flex-basis:60px}.pro-gallery-btn{width:60px;height:62px}.pro-details h3{font-size:14px}.pro-actions .book-merchant-btn,.pro-call-btn,.pro-price{font-size:10px;padding:7px}}
 
 .pro-avatar-fallback[hidden]{display:none!important}
+
+
+/* Reference-matched Top AI Recommended Pros merchant layout */
+.directory-section{margin:25px 0 12px;padding:0 1px}
+.directory-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}
+.directory-heading h2{margin:0;color:#fff;font-size:21px;line-height:1.15;font-weight:850;letter-spacing:-.65px}
+.directory-heading .directory-clear{border:0;background:transparent;color:#ff7918;font-size:13px;font-weight:850;white-space:nowrap}
+.directory-status{margin:0 3px 10px;color:#c7cbe0;font-size:12px}
+#directoryList{display:grid;gap:13px}
+#directoryList .pro-card{min-height:142px;grid-template-columns:78px minmax(0,1fr) 78px;gap:12px;padding:13px 12px;border:1px solid #f0f0f0;border-radius:22px;background:linear-gradient(115deg,#fff 0%,#fff 75%,#f7f7f7 100%);color:#111936;box-shadow:0 9px 18px rgba(0,0,0,.18)}
+.pro-avatar-wrap{width:78px;height:78px}
+.pro-avatar,.pro-avatar-fallback{width:78px;height:78px;border-radius:22px;object-fit:cover;background:#e9edf4;color:#14214f;font-size:25px}
+.pro-details h3{margin:0 0 6px;color:#0b1236;font-size:16px;line-height:1.16;font-weight:850;letter-spacing:-.35px}
+.pro-details h3 span{color:#111936;font-weight:800}
+.pro-subtitle{display:none}
+.pro-location{margin:5px 0 8px;color:#303746;font-size:11.5px;font-weight:600}
+.pro-actions{gap:6px;margin-top:8px}
+.pro-actions .book-merchant-btn,.pro-call-btn,.pro-price{min-height:32px;padding:7px 9px;border-radius:0;font-size:11px}
+.pro-actions .book-merchant-btn{background:#ff7416!important}
+.pro-call-btn{border-radius:12px;background:#078879}
+.pro-price{border-radius:7px;background:#f36b24}
+.pro-gallery-btn{width:76px;height:76px;border:2px solid #8ba3c3;border-radius:18px;background:linear-gradient(145deg,#6ec7ff 0%,#0874dc 45%,#06296e 100%);box-shadow:inset 0 2px 6px #ffffffb8,0 3px 8px #061c4b55}
+.pro-gallery-btn span{font-size:37px;text-shadow:0 1px 2px #123}
+.pro-gallery-btn small{font-size:9px;letter-spacing:.05em}
+@media(max-width:380px){#directoryList .pro-card{min-height:128px;grid-template-columns:64px minmax(0,1fr) 62px;gap:8px;padding:10px}.pro-avatar-wrap,.pro-avatar,.pro-avatar-fallback{width:64px;height:64px}.pro-avatar-wrap{flex-basis:64px}.pro-gallery-btn{width:60px;height:64px}.pro-details h3{font-size:14px}.pro-actions .book-merchant-btn,.pro-call-btn,.pro-price{font-size:10px;padding:7px 6px}}

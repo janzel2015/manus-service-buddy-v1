@@ -159,7 +159,8 @@ function renderMerchantCards(merchants) {
   const savedPhoto=String(merchant.logo_url||"").trim();
   const slug=String(merchant.slug||"").trim().toLowerCase();
   const profilePath=savedPhoto || (slug ? "/profile/"+encodeURIComponent(slug)+".png" : "");
-  const photo=/^(https?:)?\\/\\//i.test(profilePath) || profilePath.startsWith("data:") ? profilePath : (profilePath ? "/"+profilePath.replace(/^\\/+/, "") : "");
+  const isAbsolutePhoto=profilePath.startsWith("http://") || profilePath.startsWith("https://") || profilePath.startsWith("//") || profilePath.startsWith("data:");
+  const photo=isAbsolutePhoto ? profilePath : (profilePath ? "/"+profilePath.split("/").filter(Boolean).join("/") : "");
   const initials=String(merchant.name||"Pro").trim().split(" ").slice(0,2).map((part)=>part.charAt(0)).join("").toUpperCase();
   const fullName=String(merchant.name||"Service Pro").trim();
   const nameParts=fullName.split(" ").filter(Boolean);

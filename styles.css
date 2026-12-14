@@ -945,3 +945,33 @@ html, body { background:#080e29; }
 .pro-gallery-btn span{font-size:37px;text-shadow:0 1px 2px #123}
 .pro-gallery-btn small{font-size:9px;letter-spacing:.05em}
 @media(max-width:380px){#directoryList .pro-card{min-height:128px;grid-template-columns:64px minmax(0,1fr) 62px;gap:8px;padding:10px}.pro-avatar-wrap,.pro-avatar,.pro-avatar-fallback{width:64px;height:64px}.pro-avatar-wrap{flex-basis:64px}.pro-gallery-btn{width:60px;height:64px}.pro-details h3{font-size:14px}.pro-actions .book-merchant-btn,.pro-call-btn,.pro-price{font-size:10px;padding:7px 6px}}
+
+
+/* Final overflow correction: keep each pro card inside its parent */
+#directoryList,#directoryList *{box-sizing:border-box}
+#directoryList{width:100%;max-width:100%;min-width:0;overflow:hidden}
+#directoryList .pro-card{width:100%;max-width:100%;min-width:0;overflow:hidden;grid-template-columns:68px minmax(0,1fr) 68px;column-gap:10px;padding:12px 10px}
+#directoryList .pro-avatar-wrap{width:68px;height:68px;min-width:0}
+#directoryList .pro-avatar,#directoryList .pro-avatar-fallback{width:68px;height:68px;max-width:100%}
+#directoryList .pro-details{min-width:0;width:100%;overflow:hidden}
+#directoryList .pro-details h3{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,3.7vw,16px);line-height:1.2}
+#directoryList .pro-details h3 .pro-short-name,#directoryList .pro-details h3 .pro-category{white-space:nowrap}
+#directoryList .pro-actions{display:flex;width:100%;min-width:0;max-width:100%;flex-wrap:wrap;gap:5px;overflow:hidden}
+#directoryList .pro-actions .book-merchant-btn,#directoryList .pro-actions .pro-call-btn,#directoryList .pro-actions .pro-price{min-width:0;max-width:100%;font-size:clamp(9px,2.8vw,11px);padding:7px 7px;white-space:nowrap}
+#directoryList .pro-gallery-btn{width:68px;height:68px;min-width:0;max-width:100%;justify-self:end}
+@media(max-width:420px){
+ #directoryList .pro-card{grid-template-columns:58px minmax(0,1fr) 56px;gap:7px;padding:10px 8px}
+ #directoryList .pro-avatar-wrap,#directoryList .pro-avatar,#directoryList .pro-avatar-fallback{width:58px;height:58px}
+ #directoryList .pro-avatar-wrap{flex-basis:58px}
+ #directoryList .pro-gallery-btn{width:54px;height:58px}
+ #directoryList .pro-gallery-btn span{font-size:29px}
+ #directoryList .pro-gallery-btn small{font-size:8px}
+ #directoryList .pro-actions .book-merchant-btn,#directoryList .pro-actions .pro-call-btn,#directoryList .pro-actions .pro-price{font-size:9px;padding:6px 5px}
+}
+@media(max-width:340px){
+ #directoryList .pro-card{grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
+ #directoryList .pro-avatar-wrap,#directoryList .pro-avatar,#directoryList .pro-avatar-fallback{width:48px;height:48px}
+ #directoryList .pro-avatar-wrap{flex-basis:48px}
+ #directoryList .pro-gallery-btn{width:46px;height:50px}
+ #directoryList .pro-actions{gap:4px}
+}

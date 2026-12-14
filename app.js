@@ -175,6 +175,139 @@ function renderMerchantCards(merchants) {
 }
 
 
+/* Customer Facebook login gate for booking and calling */
+let customerSupabase = null;
+let customerAuthReady = false;
+let pendingCustomerAction = null;
+let customerLoginPopup = null;
+
+function initCustomerAuth() {
+  const cfg = window.SB_CONFIG || {};
+  if (!window.supabase?.createClient || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+  try {
+    customerSupabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    customerSupabase.auth.getSession().then(() => { customerAuthReady = true; }).catch(() => { customerAuthReady = true; });
+    customerSupabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user && pendingCustomerAction) {
+        const action = pendingCustomerAction;
+        pendingCustomerAction = null;
+        document.querySelector("#customerLoginDialog")?.remove();
+        if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
+        customerLoginPopup = null;
+        continueCustomerAction(action);
+      }
+    });
+  } catch (error) {
+    console.error("Customer authentication could not initialize:", error);
+  }
+}
+initCustomerAuth();
+
+function showCustomerLogin(action) {
+  pendingCustomerAction = action;
+  document.querySelector("#customerLoginDialog")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "customerLoginDialog";
+  overlay.className = "customer-login-overlay";
+  overlay.innerHTML = '<section class="customer-login-card" role="dialog" aria-modal="true" aria-labelledby="customerLoginTitle">' +
+    '<button type="button" class="customer-login-close" aria-label="Close">×</button>' +
+    '<div class="customer-login-mark">🔐</div><h2 id="customerLoginTitle">Login to continue</h2>' +
+    '<p>Sign in securely with Facebook to book this service or contact the provider.</p>' +
+    '<button type="button" class="customer-facebook-btn"><span aria-hidden="true">f</span> Continue with Facebook</button>' +
+    '<p class="customer-login-note" role="status">Your account is protected by Supabase authentication.</p></section>';
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay || event.target.closest(".customer-login-close")) {
+      pendingCustomerAction = null;
+      if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
+      customerLoginPopup = null;
+      overlay.remove();
+    }
+  });
+  overlay.querySelector(".customer-facebook-btn").addEventListener("click", startCustomerFacebookLogin);
+  document.body.append(overlay);
+}
+async function startCustomerFacebookLogin() {
+  const button = document.querySelector(".customer-facebook-btn");
+  const note = document.querySelector(".customer-login-note");
+  if (!customerSupabase) {
+    note.textContent = "Facebook login is not configured. Check the Supabase URL and anon key in Vercel environment variables.";
+    return;
+  }
+  // Open the popup immediately from the click gesture so browsers do not block it.
+  customerLoginPopup = window.open("about:blank", "customerFacebookLogin", "popup=yes,width=520,height=680");
+  if (!customerLoginPopup) {
+    note.textContent = "Your browser blocked the login pop-up. Allow pop-ups for this website and try again.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Connecting to Facebook…";
+  note.textContent = "Waiting for Facebook authentication…";
+  try {
+    const { data, error } = await customerSupabase.auth.signInWithOAuth({
+      provider: "facebook",
+      options: {
+        redirectTo: window.location.origin + window.location.pathname,
+        skipBrowserRedirect: true,
+        scopes: "public_profile,email"
+      }
+    });
+    if (error) throw error;
+    if (!data?.url) throw new Error("Supabase did not return a Facebook login URL.");
+    customerLoginPopup.location.href = data.url;
+    const started = Date.now();
+    const poll = window.setInterval(async () => {
+      if (!pendingCustomerAction) { window.clearInterval(poll); return; }
+      if (customerLoginPopup?.closed) {
+        window.clearInterval(poll);
+        button.disabled = false;
+        button.innerHTML = '<span aria-hidden="true">f</span> Continue with Facebook';
+        note.textContent = "Login window closed. You can try again.";
+        return;
+      }
+      try {
+        const { data: sessionData } = await customerSupabase.auth.getSession();
+        if (sessionData?.session?.user) {
+          window.clearInterval(poll);
+          const action = pendingCustomerAction;
+          pendingCustomerAction = null;
+          document.querySelector("#customerLoginDialog")?.remove();
+          if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
+          customerLoginPopup = null;
+          continueCustomerAction(action);
+        }
+      } catch {}
+      if (Date.now() - started > 120000) {
+        window.clearInterval(poll);
+        note.textContent = "Login timed out. Please try again.";
+        button.disabled = false;
+        button.innerHTML = '<span aria-hidden="true">f</span> Continue with Facebook';
+      }
+    }, 700);
+  } catch (error) {
+    if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
+    customerLoginPopup = null;
+    button.disabled = false;
+    button.innerHTML = '<span aria-hidden="true">f</span> Continue with Facebook';
+    note.textContent = error.message || "Facebook login could not start.";
+  }
+}
+function continueCustomerAction(action) {
+  if (!action) return;
+  if (action.type === "book") {
+    const button = directoryList?.querySelector('[data-book-merchant="' + CSS.escape(action.merchantId) + '"].book-merchant-btn');
+    if (button) openBookingDialog(button);
+    else showToast("Provider listing refreshed. Please tap Book Now again.");
+  } else if (action.type === "call" && action.href) {
+    window.location.href = action.href;
+  }
+}
+function customerHasSession() {
+  if (!customerSupabase) return false;
+  return customerSupabase.auth.getSession().then(({data}) => !!data?.session?.user).catch(() => false);
+}
+
 /* Customer booking flow for every merchant card */
 function closeBookingDialog() {
   document.querySelector("#bookingDialog")?.remove();
@@ -244,9 +377,21 @@ function openBookingDialog(button) {
   document.body.append(dialog);
   dialog.querySelector("input[name='customerName']")?.focus();
 }
-directoryList?.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-book-merchant]");
-  if (button) openBookingDialog(button);
+directoryList?.addEventListener("click", async (event) => {
+  const callLink = event.target.closest(".pro-call-btn");
+  if (callLink) {
+    event.preventDefault();
+    const allowed = await customerHasSession();
+    if (allowed) window.location.href = callLink.href;
+    else showCustomerLogin({ type: "call", href: callLink.href });
+    return;
+  }
+  const button = event.target.closest(".book-merchant-btn");
+  if (button) {
+    const allowed = await customerHasSession();
+    if (allowed) openBookingDialog(button);
+    else showCustomerLogin({ type: "book", merchantId: button.dataset.bookMerchant || "" });
+  }
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeBookingDialog();

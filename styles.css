@@ -873,3 +873,9 @@ html, body { background:#080e29; }
 /* Service Buddy AI full-width header wordmark */
 .welcome-brand-logo { display:block; width:min(100%, 250px); max-height:104px; height:auto; object-fit:contain; object-position:left center; flex:0 1 250px; }
 @media (max-width:380px) { .welcome-brand-logo { width:min(100%, 215px); flex-basis:215px; } }
+
+
+/* Static home background: disable the drifting starfield and decorative sparkles. */
+.phone-shell::before,
+.phone-shell::after { display: none !important; animation: none !important; }
+.home-hero-sparkle { display: none !important; animation: none !important; }

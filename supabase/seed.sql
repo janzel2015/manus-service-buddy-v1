@@ -77,10 +77,11 @@ join public.merchants m on m.slug = s.slug
 on conflict (merchant_id,name) do update set description=excluded.description, price=excluded.price, price_unit=excluded.price_unit;
 
 -- Exact service listings used by the homepage category filters.
--- Each category only returns merchants with this exact active service name.
-insert into public.merchant_services (merchant_id, name, description)
-select m.id, v.service_name, v.description
-from (values
+-- Every listed service is attached to active demo merchants in its matching category.
+-- Re-running this section safely updates existing demo service rows.
+
+with service_catalog(service_name, category_slug, description) as (
+  values
   ('Appliance Repair', 'appliance-repair', 'Demo service listing'),
   ('Gardening / Gardener', 'home-repair', 'Demo service listing'),
   ('Laundry', 'cleaning', 'Demo service listing'),
@@ -131,8 +132,77 @@ from (values
   ('Catering', 'catering', 'Demo service listing'),
   ('Elder Care', 'beauty-wellness', 'Demo service listing'),
   ('Other Services', 'home-repair', 'Demo service listing')
-) as v(service_name, category_slug, description)
-join public.service_categories c on c.slug = v.category_slug
+)
+insert into public.merchant_services (merchant_id, name, description, is_active)
+select m.id, sc.service_name, sc.description, true
+from service_catalog sc
+join public.service_categories c on c.slug = sc.category_slug
 join public.merchants m on m.category_id = c.id and m.is_active = true
 on conflict (merchant_id, name) do update
 set description = excluded.description, is_active = true;
+
+-- Verification: this result must return zero rows after the seed completes.
+with service_catalog(service_name, category_slug) as (
+  values
+  ('Appliance Repair', 'appliance-repair'),
+  ('Gardening / Gardener', 'home-repair'),
+  ('Laundry', 'cleaning'),
+  ('Nail Technician', 'beauty-wellness'),
+  ('Makeup Artist', 'beauty-wellness'),
+  ('Driver', 'automotive'),
+  ('Laundry Services', 'cleaning'),
+  ('Cook / Chef', 'catering'),
+  ('Carpenter', 'home-repair'),
+  ('Plumber', 'plumbing'),
+  ('Electrician', 'electrical'),
+  ('Painter', 'home-repair'),
+  ('House Cleaning', 'cleaning'),
+  ('AC Repair', 'air-conditioning'),
+  ('Hair Stylist', 'beauty-wellness'),
+  ('Barber', 'beauty-wellness'),
+  ('Mason', 'home-repair'),
+  ('Welder', 'home-repair'),
+  ('Roofer', 'home-repair'),
+  ('Pest Control', 'pest-control'),
+  ('Moving Service', 'home-repair'),
+  ('Car Wash', 'automotive'),
+  ('Phone Repair', 'it-computer'),
+  ('Computer Repair', 'it-computer'),
+  ('Tutor', 'it-computer'),
+  ('Photographer', 'events'),
+  ('Event Planner', 'events'),
+  ('Tailor', 'beauty-wellness'),
+  ('Pet Groomer', 'beauty-wellness'),
+  ('Babysitter', 'beauty-wellness'),
+  ('Massage Therapist', 'beauty-wellness'),
+  ('Fitness Trainer', 'beauty-wellness'),
+  ('Locksmith', 'home-repair'),
+  ('Handyman', 'home-repair'),
+  ('Flooring', 'home-repair'),
+  ('Window Cleaning', 'cleaning'),
+  ('Pool Service', 'home-repair'),
+  ('Car Mechanic', 'automotive'),
+  ('Delivery', 'automotive'),
+  ('Dry Cleaning', 'cleaning'),
+  ('Interior Design', 'home-repair'),
+  ('Plastering', 'home-repair'),
+  ('Gardener', 'home-repair'),
+  ('Floor Repair', 'home-repair'),
+  ('Roof Repair', 'home-repair'),
+  ('Appliance Install', 'appliance-repair'),
+  ('Shoe Repair', 'home-repair'),
+  ('Catering', 'catering'),
+  ('Elder Care', 'beauty-wellness'),
+  ('Other Services', 'home-repair')
+)
+select sc.service_name as service_without_demo_merchant, sc.category_slug
+from service_catalog sc
+where not exists (
+  select 1
+  from public.service_categories c
+  join public.merchants m on m.category_id = c.id and m.is_active = true
+  join public.merchant_services ms on ms.merchant_id = m.id
+  where c.slug = sc.category_slug
+    and ms.name = sc.service_name
+    and ms.is_active = true
+);

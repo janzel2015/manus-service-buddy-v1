@@ -308,6 +308,38 @@ function customerHasSession() {
   return customerSupabase.auth.getSession().then(({data}) => !!data?.session?.user).catch(() => false);
 }
 
+/* Public gallery: browsing is allowed without signing in. */
+function openMerchantGallery(button) {
+  document.querySelector("#merchantGalleryDialog")?.remove();
+  const merchantId = button.dataset.bookMerchant || "";
+  const merchantName = button.dataset.merchantName || "Service provider";
+  let gallery = [];
+  try { gallery = JSON.parse(button.dataset.gallery || "[]"); } catch {}
+  if (!gallery.length) gallery = demoServiceGallery;
+  const dialog = document.createElement("div");
+  dialog.id = "merchantGalleryDialog";
+  dialog.className = "booking-overlay";
+  dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantGalleryTitle">' +
+    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC PORTFOLIO</span><h2 id="merchantGalleryTitle">' + escapeDirectoryText(merchantName) + ' Gallery</h2></div><button type="button" class="booking-close" aria-label="Close gallery">×</button></div>' +
+    '<p class="booking-intro">You can browse this provider’s work without signing in. Sign in is only needed to book or contact the provider.</p>' +
+    '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Service gallery</strong><span>Recent work & examples</span></div><div class="booking-gallery-grid">' +
+    gallery.slice(0, 12).map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.image_url || item.url || "") + '" alt="' + escapeDirectoryText(item.caption || "Service work") + '"><figcaption>' + escapeDirectoryText(item.caption || "Service work") + '</figcaption></figure>').join("") +
+    '</div></div><div class="gallery-public-actions"><button type="button" class="book-merchant-btn gallery-book-btn" data-book-merchant="' + escapeDirectoryText(merchantId) + '" data-merchant-name="' + escapeDirectoryText(merchantName) + '" data-services="' + escapeDirectoryText(button.dataset.services || "[]") + '" data-gallery="' + escapeDirectoryText(JSON.stringify(gallery)) + '">Login to Book Now</button></div></section>';
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog || event.target.closest(".booking-close")) dialog.remove();
+  });
+  dialog.querySelector(".gallery-book-btn")?.addEventListener("click", (event) => {
+    const bookButton = event.currentTarget;
+    const action = { type: "book", merchantId };
+    customerHasSession().then((allowed) => {
+      dialog.remove();
+      if (allowed) openBookingDialog(bookButton);
+      else showCustomerLogin(action);
+    });
+  });
+  document.body.append(dialog);
+}
+
 /* Customer booking flow for every merchant card */
 function closeBookingDialog() {
   document.querySelector("#bookingDialog")?.remove();
@@ -378,6 +410,11 @@ function openBookingDialog(button) {
   dialog.querySelector("input[name='customerName']")?.focus();
 }
 directoryList?.addEventListener("click", async (event) => {
+  const galleryButton = event.target.closest(".pro-gallery-btn");
+  if (galleryButton) {
+    openMerchantGallery(galleryButton);
+    return;
+  }
   const callLink = event.target.closest(".pro-call-btn");
   if (callLink) {
     event.preventDefault();

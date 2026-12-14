@@ -846,7 +846,7 @@
 
 </style>
   <script defer src="/logo-top.js"></script>
-  <script defer src="/config.js"></script>
+  <script defer src="/api/config.js"></script>
   <script defer src="/app.js"></script>
 
   <style>
@@ -1745,18 +1745,9 @@
       });
       document.body.appendChild(installButton);
     }
-    window.addEventListener("beforeinstallprompt", (event) => {
-      // Suppress the browser mini-infobar only because our own install button
-      // immediately gives the user a way to open the native install dialog.
-      event.preventDefault();
-      installPrompt = event;
-      showInstallButton();
-    });
-    window.addEventListener("appinstalled", () => {
-      installPrompt = null;
-      installButton?.remove();
-      installButton = null;
-    });
+    // Let Chromium display its own install prompt. Intercepting
+    // beforeinstallprompt without immediately prompting causes a console warning.
+    // iOS has no beforeinstallprompt event, so show its manual install guidance.
     if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches) {
       window.addEventListener("load", showInstallButton, { once: true });
     }

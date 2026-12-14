@@ -156,9 +156,9 @@ function renderMerchantCards(merchants) {
   const phone=String(merchant.phone||"").replace(/[^+0-9]/g,"");
   const email=String(merchant.email||"");
   const photo=String(merchant.logo_url||((String(merchant.name||"").toLowerCase().includes("bluetap"))?"profile/BlueTap-Plumbing-Plumbing.png":"")).trim();
-  const initials=String(merchant.name||"Pro").trim().split(/\\s+/).slice(0,2).map((part)=>part.charAt(0)).join("").toUpperCase();
+  const initials=String(merchant.name||"Pro").trim().split(" ").slice(0,2).map((part)=>part.charAt(0)).join("").toUpperCase();
   const fullName=String(merchant.name||"Service Pro").trim();
-  const nameParts=fullName.split(/\\s+/).filter(Boolean);
+  const nameParts=fullName.split(" ").filter(Boolean);
   const shortName=nameParts.length>1?nameParts[0]+" "+nameParts[nameParts.length-1].charAt(0)+".":fullName;
   const priceService=services.find((service)=>service.price!==null&&service.price!==undefined&&service.price!=="");
   const price=priceService?'<span class="pro-price">₱'+Number(priceService.price).toLocaleString("en-PH")+(priceService.price_unit?'/'+escapeDirectoryText(priceService.price_unit):"")+'</span>':"";

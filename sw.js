@@ -27,7 +27,7 @@ self.addEventListener("fetch", (event) => {
   // Always check the network first for the app shell and code so deployed fixes
   // reach installed PWAs. Keep a cached copy for offline use.
   const isAppCode = url.pathname === "/" || url.pathname === "/index.html"
-    || /\\.(?:js|css)$/i.test(url.pathname);
+    || /\.(?:js|css)$/i.test(url.pathname);
 
   if (request.mode === "navigate" || isAppCode) {
     event.respondWith(

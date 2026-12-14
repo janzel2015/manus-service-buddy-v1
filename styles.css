@@ -869,3 +869,7 @@ html, body { background:#080e29; }
 .auth-form button { min-height:48px; border:0; border-radius:13px; color:#fff; background:linear-gradient(100deg,#ff5a0a,#ff861b); font-size:15px; font-weight:800; cursor:pointer; }
 .auth-form button:disabled { opacity:.65; cursor:wait; }
 .auth-feedback { min-height:20px; margin:0; color:#cbd6ff; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+
+/* Service Buddy AI full-width header wordmark */
+.welcome-brand-logo { display:block; width:min(100%, 250px); max-height:104px; height:auto; object-fit:contain; object-position:left center; flex:0 1 250px; }
+@media (max-width:380px) { .welcome-brand-logo { width:min(100%, 215px); flex-basis:215px; } }

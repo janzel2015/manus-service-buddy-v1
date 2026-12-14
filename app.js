@@ -155,7 +155,11 @@ function renderMerchantCards(merchants) {
   const location=[merchant.city,merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
   const phone=String(merchant.phone||"").replace(/[^+0-9]/g,"");
   const email=String(merchant.email||"");
-  const photo=String(merchant.logo_url||((String(merchant.name||"").toLowerCase().includes("bluetap"))?"profile/BlueTap-Plumbing-Plumbing.png":"")).trim();
+  // Prefer the merchant's saved logo URL; otherwise match the uploaded PNG by slug.
+  const savedPhoto=String(merchant.logo_url||"").trim();
+  const slug=String(merchant.slug||"").trim().toLowerCase();
+  const profilePath=savedPhoto || (slug ? "/profile/"+encodeURIComponent(slug)+".png" : "");
+  const photo=/^(https?:)?\\/\\//i.test(profilePath) || profilePath.startsWith("data:") ? profilePath : (profilePath ? "/"+profilePath.replace(/^\\/+/, "") : "");
   const initials=String(merchant.name||"Pro").trim().split(" ").slice(0,2).map((part)=>part.charAt(0)).join("").toUpperCase();
   const fullName=String(merchant.name||"Service Pro").trim();
   const nameParts=fullName.split(" ").filter(Boolean);

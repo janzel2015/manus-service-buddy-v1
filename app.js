@@ -473,7 +473,8 @@ workspaceView.addEventListener("submit", async (event) => {
           refresh_token: result.refresh_token,
           token_type: result.token_type,
           expires_at: result.expires_at || null,
-          user: result.user || null
+          user: result.user || null,
+          account_type: "merchant"
         }));
         if (feedback) feedback.textContent = "Your merchant account is ready. You are now signed in.";
         showToast("Account created");

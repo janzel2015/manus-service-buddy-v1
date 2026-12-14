@@ -403,9 +403,31 @@ menu?.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("
 }));
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
 document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
-document.querySelector("#startAiSearchButton")?.addEventListener("click", () => {
-  document.querySelector(".categories-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  showToast("Choose a service category to begin");
+document.querySelector("#startAiSearchButton")?.addEventListener("click", async () => {
+  const requestedService = window.prompt("What service do you need? (Example: plumber, electrician, carpenter)");
+  const service = String(requestedService || "").trim();
+  if (!service) return;
+
+  const normalized = service.toLocaleLowerCase();
+  const matchIndex = categories.findIndex(([name]) => {
+    const category = name.toLocaleLowerCase();
+    return category === normalized || category.includes(normalized) || normalized.includes(category);
+  });
+
+  if (matchIndex >= 0) {
+    const page = Math.floor(matchIndex / perPage);
+    setCurrentPage(page, true);
+    document.querySelector(".categories-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const card = track?.querySelectorAll(".category-card")[matchIndex];
+    track?.querySelector(".category-card.selected")?.classList.remove("selected");
+    card?.classList.add("selected");
+    showToast("Searching for " + categories[matchIndex][0] + " providers…");
+    await loadMerchantsForCategory(categories[matchIndex][0]);
+    return;
+  }
+
+  showToast("Searching provider directory…");
+  await loadMerchantsForCategory(service);
 });
 
 workspaceView.addEventListener("click", async (event) => {

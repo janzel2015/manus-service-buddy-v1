@@ -351,8 +351,8 @@ function renderWorkspace(page) {
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
     "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>'),
-    Login: workspaceCard("Welcome back", "Sign in securely with your Service Buddy account.", '<form id="authLoginForm" class="workspace-form auth-form"><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="Your password"></label><button type="submit">Login</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>'),
-    "Sign Up": workspaceCard("Create your account", "Join Service Buddy AI and start connecting with local service customers.", '<form id="authSignupForm" class="workspace-form auth-form"><label>Full name<input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your name"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label><button type="submit">Create account</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>')
+    Login: workspaceCard("Merchant login", "Sign in to your Service Buddy merchant account to manage your business and services.", '<form id="authLoginForm" class="workspace-form auth-form"><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="Your password"></label><button type="submit">Login as merchant</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>'),
+    "Sign Up": workspaceCard("Create a merchant account", "Register your business on Service Buddy so customers can discover and book your services.", '<form id="authSignupForm" class="workspace-form auth-form"><label>Merchant / owner name<input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label><button type="submit">Create merchant account</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>')
   };
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Demo dashboard — bookings, messages, reviews and billing require their respective backend modules.</p>';
   workspaceView.hidden = false;
@@ -450,19 +450,22 @@ workspaceView.addEventListener("submit", async (event) => {
       const response = await fetch(supabaseUrl + endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: anonKey, Authorization: "Bearer " + anonKey },
-        body: JSON.stringify(isSignup ? { email, password, data: { full_name: name } } : { email, password })
+        body: JSON.stringify(isSignup ? { email, password, data: { full_name: name, role: "merchant", account_type: "merchant" } } : { email, password })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.msg || result.message || result.error_description || result.error || "Authentication failed. Please check your details and try again.");
+      const accountRole = result.user?.app_metadata?.role || result.user?.user_metadata?.role || result.user?.user_metadata?.account_type || "";
+      if (!isSignup && accountRole && accountRole !== "merchant") throw new Error("This login is not a merchant account. Please use a merchant account.");
       if (!isSignup && result.access_token) {
         localStorage.setItem("sb-auth-session", JSON.stringify({
           access_token: result.access_token,
           refresh_token: result.refresh_token,
           token_type: result.token_type,
           expires_at: result.expires_at || null,
-          user: result.user || null
+          user: result.user || null,
+          account_type: "merchant"
         }));
-        if (feedback) feedback.textContent = "You are signed in" + (result.user?.email ? " as " + result.user.email : "") + ".";
+        if (feedback) feedback.textContent = "Merchant signed in" + (result.user?.email ? " as " + result.user.email : "") + ".";
         showToast("Welcome back!");
       } else if (isSignup && result.access_token) {
         localStorage.setItem("sb-auth-session", JSON.stringify({
@@ -472,15 +475,15 @@ workspaceView.addEventListener("submit", async (event) => {
           expires_at: result.expires_at || null,
           user: result.user || null
         }));
-        if (feedback) feedback.textContent = "Your account is ready. You are now signed in.";
+        if (feedback) feedback.textContent = "Your merchant account is ready. You are now signed in.";
         showToast("Account created");
       } else {
-        if (feedback) feedback.textContent = "Account created. Check your email for the confirmation link before logging in.";
+        if (feedback) feedback.textContent = "Merchant account created. Check your email for the confirmation link before logging in.";
       }
     } catch (error) {
       if (feedback) feedback.textContent = error.message || "Unable to complete the request. Please try again.";
     } finally {
-      if (submit) { submit.disabled = false; submit.textContent = isSignup ? "Create account" : "Login"; }
+      if (submit) { submit.disabled = false; submit.textContent = isSignup ? "Create merchant account" : "Login as merchant"; }
     }
     return;
   }

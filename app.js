@@ -434,7 +434,7 @@ workspaceView.addEventListener("submit", async (event) => {
     const submit = form.querySelector('button[type="submit"]');
     const isSignup = form.id === "authSignupForm";
     const config = window.SB_CONFIG || {};
-    const supabaseUrl = String(config.SUPABASE_URL || "").replace(/\\/$/, "");
+    const supabaseUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
     const anonKey = String(config.SUPABASE_ANON_KEY || "");
     if (!supabaseUrl || !anonKey) {
       if (feedback) feedback.textContent = "Authentication configuration is missing. Add SUPABASE_URL and SUPABASE_ANON_KEY in Vercel, then redeploy.";

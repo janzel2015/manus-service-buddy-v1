@@ -350,7 +350,9 @@ function renderWorkspace(page) {
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
-    "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>')
+    "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>'),
+    Login: workspaceCard("Login", "Sign-in is not connected yet. This project does not currently have an authentication provider or login API configured. Your account credentials are not collected or stored on this screen."),
+    "Sign Up": workspaceCard("Create your account", "Account registration is not connected yet. Connect Supabase Auth and configure its public project URL and anon key before enabling secure registration.")
   };
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Demo dashboard — bookings, messages, reviews and billing require their respective backend modules.</p>';
   workspaceView.hidden = false;
@@ -401,6 +403,10 @@ menu?.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("
 }));
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
 document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
+document.querySelector("#startAiSearchButton")?.addEventListener("click", () => {
+  document.querySelector(".categories-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  showToast("Choose a service category to begin");
+});
 
 workspaceView.addEventListener("click", async (event) => {
   const action = event.target.closest("[data-action]")?.dataset.action;

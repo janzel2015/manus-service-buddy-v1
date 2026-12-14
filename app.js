@@ -155,7 +155,7 @@ function renderMerchantCards(merchants) {
   const location=[merchant.city,merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
   const phone=String(merchant.phone||"").replace(/[^+0-9]/g,"");
   const email=String(merchant.email||"");
-  const photo=String(merchant.logo_url||"").trim();
+  const photo=String(merchant.logo_url||((String(merchant.name||"").toLowerCase().includes("bluetap"))?"profile/BlueTap-Plumbing-Plumbing.png":"")).trim();
   const initials=String(merchant.name||"Pro").trim().split(/\\s+/).slice(0,2).map((part)=>part.charAt(0)).join("").toUpperCase();
   const priceService=services.find((service)=>service.price!==null&&service.price!==undefined&&service.price!=="");
   const price=priceService?'<span class="pro-price">₱'+Number(priceService.price).toLocaleString("en-PH")+(priceService.price_unit?'/'+escapeDirectoryText(priceService.price_unit):"")+'</span>':"";
@@ -247,7 +247,7 @@ document.addEventListener("keydown", (event) => {
 async function loadMerchantsForCategory(categoryName) {
   if (!directory || !directoryStatus || !directoryList) return;
   directory.hidden = false;
-  directoryTitle.textContent = categoryName ? categoryName + " providers" : "Local service providers";
+  directoryTitle.textContent = "Top AI Recommended Pros";
   directoryStatus.textContent = "Loading providers from Supabase…";
   directoryList.innerHTML = "";
   directory.scrollIntoView({ behavior: "smooth", block: "start" });

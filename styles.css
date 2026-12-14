@@ -918,3 +918,5 @@ html, body { background:#080e29; }
 .pro-gallery-btn small{font-size:9px;font-weight:900;letter-spacing:.04em}
 .pro-gallery-btn:active{transform:scale(.96)}
 @media(max-width:370px){#directoryList .pro-card{grid-template-columns:60px minmax(0,1fr) 62px;gap:8px;padding:10px}.pro-avatar-wrap,.pro-avatar,.pro-avatar-fallback{width:60px;height:60px}.pro-avatar-wrap{flex-basis:60px}.pro-gallery-btn{width:60px;height:62px}.pro-details h3{font-size:14px}.pro-actions .book-merchant-btn,.pro-call-btn,.pro-price{font-size:10px;padding:7px}}
+
+.pro-avatar-fallback[hidden]{display:none!important}

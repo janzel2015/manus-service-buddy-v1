@@ -139,33 +139,25 @@ function escapeDirectoryText(value) {
   })[char]);
 }
 
+const demoServiceGallery = [
+{url:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=720&auto=format&fit=crop",caption:"Home improvement project"},
+{url:"https://images.unsplash.com/photo-1620626011761-996317b8d101?w=720&auto=format&fit=crop",caption:"Professional finish"},
+{url:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=720&auto=format&fit=crop",caption:"Completed service work"}
+];
 function renderMerchantCards(merchants) {
-  if (!directoryList) return;
-  if (!merchants.length) {
-    directoryList.innerHTML = "";
-    directoryStatus.textContent = "No providers found in this category yet. Try another category.";
-    return;
-  }
-  directoryStatus.textContent = merchants.length + " provider" + (merchants.length === 1 ? "" : "s") + " found";
-  directoryList.innerHTML = merchants.map((merchant) => {
-    const services = Array.isArray(merchant.services) ? merchant.services : [];
-    const serviceNames = services.slice(0, 3).map((service) => escapeDirectoryText(service.name)).join(" · ");
-    const location = [merchant.city, merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
-    const phone = String(merchant.phone || "").replace(/[^+0-9]/g, "");
-    const email = String(merchant.email || "");
-    return '<article class="directory-card">' +
-      '<h3>' + escapeDirectoryText(merchant.name) + '</h3>' +
-      '<p>' + escapeDirectoryText(merchant.description || "Local service provider") + '</p>' +
-      '<div class="directory-meta"><span class="directory-chip">' + escapeDirectoryText(merchant.category?.name || "Local service") + '</span>' +
-      (location ? '<span class="directory-chip">' + location + '</span>' : '') +
-      (merchant.is_verified ? '<span class="directory-chip">Verified</span>' : '') + '</div>' +
-      (serviceNames ? '<p><strong>Services:</strong> ' + serviceNames + '</p>' : '') +
-      '<div class="directory-actions">' +
-      '<button type="button" class="book-merchant-btn" data-book-merchant="' + escapeDirectoryText(merchant.id) + '" data-merchant-name="' + escapeDirectoryText(merchant.name) + '" data-services="' + escapeDirectoryText(JSON.stringify(services.map((item) => item.name))) + '">Book Now</button>' +
-      (phone ? '<a href="tel:' + escapeDirectoryText(phone) + '">Call provider</a>' : '') +
-      (email ? '<a class="secondary" href="mailto:' + escapeDirectoryText(email) + '">Email</a>' : '') +
-      '</div></article>';
-  }).join("");
+ if (!directoryList) return;
+ if (!merchants.length) { directoryList.innerHTML=""; directoryStatus.textContent="No providers found in this category yet. Try another category."; return; }
+ directoryStatus.textContent=merchants.length+" provider"+(merchants.length===1?"":"s")+" found";
+ directoryList.innerHTML=merchants.map((merchant)=>{
+  const services=Array.isArray(merchant.services)?merchant.services:[];
+  const gallery=Array.isArray(merchant.gallery)&&merchant.gallery.length?merchant.gallery:demoServiceGallery;
+  const serviceNames=services.slice(0,3).map((service)=>escapeDirectoryText(service.name)).join(" · ");
+  const location=[merchant.city,merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
+  const phone=String(merchant.phone||"").replace(/[^+0-9]/g,"");
+  const email=String(merchant.email||"");
+  const galleryMarkup=gallery.slice(0,3).map((item)=>'<img loading="lazy" src="'+escapeDirectoryText(item.image_url||item.url)+'" alt="'+escapeDirectoryText(item.caption||"Service portfolio photo")+'">').join("");
+  return '<article class="directory-card"><h3>'+escapeDirectoryText(merchant.name)+'</h3><p>'+escapeDirectoryText(merchant.description||"Local service provider")+'</p><div class="directory-meta"><span class="directory-chip">'+escapeDirectoryText(merchant.category?.name||"Local service")+'</span>'+(location?'<span class="directory-chip">'+location+'</span>':"")+(merchant.is_verified?'<span class="directory-chip">Verified</span>':"")+'</div>'+(serviceNames?'<p><strong>Services:</strong> '+serviceNames+'</p>':"")+'<div class="merchant-gallery-strip">'+galleryMarkup+'</div><div class="directory-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">View gallery & book</button>'+(phone?'<a href="tel:'+escapeDirectoryText(phone)+'">Call provider</a>':"")+(email?'<a class="secondary" href="mailto:'+escapeDirectoryText(email)+'">Email</a>':"")+'</div></article>';
+ }).join("");
 }
 
 
@@ -177,9 +169,12 @@ function openBookingDialog(button) {
   closeBookingDialog();
   const merchantId = button.dataset.bookMerchant || "";
   const merchantName = button.dataset.merchantName || "Service provider";
-  let services = [];
+  let services = [], gallery = [];
   try { services = JSON.parse(button.dataset.services || "[]"); } catch {}
+  try { gallery = JSON.parse(button.dataset.gallery || "[]"); } catch {}
   if (!services.length) services = ["General Service"];
+  if (!gallery.length) gallery = demoServiceGallery;
+  const galleryMarkup = '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Service gallery</strong><span>Recent work & examples</span></div><div class="booking-gallery-grid">' + gallery.slice(0, 8).map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.image_url || item.url) + '" alt="' + escapeDirectoryText(item.caption || "Service work") + '"><figcaption>' + escapeDirectoryText(item.caption || "Service work") + '</figcaption></figure>').join("") + '</div></div>';
   const dialog = document.createElement("div");
   dialog.id = "bookingDialog";
   dialog.className = "booking-overlay";
@@ -188,7 +183,7 @@ function openBookingDialog(button) {
   const minDate = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
   dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">' +
     '<div class="booking-dialog-head"><div><span class="booking-eyebrow">SERVICE REQUEST</span><h2 id="bookingTitle">Book ' + escapeDirectoryText(merchantName) + '</h2></div><button type="button" class="booking-close" aria-label="Close booking">×</button></div>' +
-    '<p class="booking-intro">Send a booking request directly to this service provider.</p>' +
+    '<p class="booking-intro">Browse this provider’s work, choose a service, and send a booking request.</p>' + galleryMarkup + '' +
     '<form id="merchantBookingForm" class="booking-form">' +
     '<input type="hidden" name="merchantId" value="' + escapeDirectoryText(merchantId) + '">' +
     '<label>Service<select name="serviceName" required>' + options + '</select></label>' +

@@ -879,3 +879,18 @@ html, body { background:#080e29; }
 .phone-shell::before,
 .phone-shell::after { display: none !important; animation: none !important; }
 .home-hero-sparkle { display: none !important; animation: none !important; }
+
+
+/* Merchant portfolio gallery and booking profile */
+.merchant-gallery-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.merchant-gallery-strip img{width:100%;height:82px;object-fit:cover;border-radius:10px;background:#e8edf2}
+.directory-card .book-merchant-btn{flex:1}
+.booking-gallery{margin:14px 0 18px}
+.booking-gallery-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#172033}
+.booking-gallery-title strong{font-size:14px}
+.booking-gallery-title span{font-size:11px;color:#7b8494}
+.booking-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.booking-gallery-grid figure{margin:0;min-width:0}
+.booking-gallery-grid img{width:100%;height:126px;object-fit:cover;border-radius:12px;background:#edf1f5;display:block}
+.booking-gallery-grid figcaption{font-size:11px;color:#687386;padding:5px 2px;line-height:1.3}
+@media(min-width:520px){.booking-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

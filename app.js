@@ -1123,3 +1123,68 @@ posterButton?.addEventListener("click", async () => {
   } finally {
     setBusy(posterButton, false, "Creating poster…");
   }
+});
+
+videoButton?.addEventListener("click", async () => {
+  if (!posterDataUrl) {
+    setMarketingStatus("Create a poster before generating a video.", "error");
+    return;
+  }
+  setBusy(videoButton, true, "Creating video…");
+  setMarketingStatus("Animating your 9:16 poster with Grok Imagine Video. This can take a little while…");
+  try {
+    const response = await fetch("/api/marketing/video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...getCampaignPayload(), imageDataUrl: posterDataUrl })
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || `Video request failed (${response.status}).`);
+    }
+    const blob = await response.blob();
+    if (!blob.size) throw new Error("Grok returned an empty video.");
+    if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = URL.createObjectURL(blob);
+    const promoPreview = document.querySelector("#promoPreview");
+    if (promoPreview) promoPreview.hidden = false;
+    generatedVideo.src = videoObjectUrl;
+    generatedVideo.hidden = false;
+    generatedPoster.hidden = true;
+    videoDownload.href = videoObjectUrl;
+    videoDownload.hidden = false;
+    generatedVideo.play().catch(() => {});
+    setMarketingStatus("Your video ad is ready to preview or download.", "success");
+  } catch (error) {
+    setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
+  } finally {
+    setBusy(videoButton, false, "Creating video…");
+  }
+});
+
+generatedVideo?.addEventListener("ended", () => {
+  generatedVideo.hidden = true;
+  generatedPoster.hidden = false;
+});
+document.querySelector(".marketing-add")?.addEventListener("click", () => showToast("Use the campaign brief and service selector to customize your ad"));
+
+posterDownload?.addEventListener("click", (e) => { if (!posterDownload.href) return; if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { e.preventDefault(); window.open(posterDownload.href, "_blank"); } });
+
+
+// Native lazy loading for non-critical images added by app views.
+function markNonCriticalImagesLazy(root) {
+  (root || document).querySelectorAll?.("img:not(.brand-logo):not(.drawer-logo-icon):not(.sbai-generated-poster)").forEach((image) => {
+    if (!image.hasAttribute("loading")) image.loading = "lazy";
+    image.decoding = "async";
+  });
+}
+markNonCriticalImagesLazy();
+if ("MutationObserver" in window) {
+  new MutationObserver((records) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node.nodeType !== 1) return;
+      if (node.matches?.("img")) markNonCriticalImagesLazy(node.parentNode || document);
+      else markNonCriticalImagesLazy(node);
+    }));
+  }).observe(document.body, { childList: true, subtree: true });
+}

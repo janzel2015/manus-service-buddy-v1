@@ -720,7 +720,7 @@ function isMerchantDashboard() {
 }
 function updateMerchantDrawer() {
   if (!menu) return;
-  const links = [["Home","⌂","Dashboard"],["Bookings","▣","Bookings"],["Services","⚒","Services"],["Gallery","▧","Gallery"],["AI Marketing","✦","AI Marketing"],["Inbox","▤","Inbox"],["Reviews","★","Reviews"],["Profile","◎","Profile"],["Subscription","◇","Subscription"],["Settings","⚙","Settings"],["Contact Admin","✉","Contact Admin"]];
+  const links = [["Home","⌂","Dashboard"],["Bookings","▣","Bookings"],["Services","⚒","Services"],["Gallery","▧","Public Gallery"],["AI Marketing","✦","AI Marketing"],["Inbox","▤","Inbox"],["Reviews","★","Reviews"],["Profile","◎","Profile"],["Subscription","◇","Subscription"],["Settings","⚙","Settings"],["Contact Admin","✉","Contact Admin"]];
   const nav = menu.querySelector(".drawer-links");
   if (!nav) return;
   nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span>' + icon + '</span>' + label + '</button>').join("") + '<div class="drawer-auth-divider" role="separator"><span>MERCHANT ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span>↪</span>Sign out</button>';
@@ -742,7 +742,7 @@ function renderMerchantDashboard() {
     '<li><span>④</span><div><strong>Promote one service this week</strong><small>Create a simple poster or short video with your service, location, and contact details.</small><button type="button" data-action="go-marketing">Create an ad</button></div></li>'
   ].filter(Boolean).slice(0,3).join("");
   const growthPanel = '<section class="merchant-growth-card"><div class="merchant-growth-heading"><div><span>BUSINESS BOOST</span><h2>Grow your business</h2></div><strong>' + growthScore + '%</strong></div><div class="merchant-growth-meter"><i style="width:' + growthScore + '%"></i></div><p>Quick actions that can help customers discover and trust your services.</p><ul>' + growthTips + '</ul></section>';
-  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section>' + growthPanel + '<section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
+  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section>' + growthPanel + '<section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Public Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
@@ -794,7 +794,11 @@ async function publishAiGalleryItem(itemId) {
   }
   const { error: updateError } = await customerSupabase.from("merchant_ai_gallery")
     .update({ public_gallery_id: galleryRow.id }).eq("id", item.id).eq("auth_user_id", user.id);
-  if (updateError) throw updateError;
+  if (updateError) {
+    await customerSupabase.from("merchant_gallery").delete().eq("id", galleryRow.id).eq("merchant_id", merchant.id);
+    await customerSupabase.storage.from("merchant-public-gallery").remove([publicPath]);
+    throw updateError;
+  }
   return { alreadyPublic: false, publicGalleryId: galleryRow.id };
 }
 
@@ -1124,7 +1128,8 @@ workspaceView.addEventListener("click", async (event) => {
   }
   const publishSelected = event.target.closest("[data-publish-selected]");
   if (publishSelected) {
-    const ids = [...document.querySelectorAll("[data-publish-ai-id]:checked:not(:disabled)")].map((box) => box.dataset.publishAiId);
+    const scope = publishSelected.closest("#posterPublicPublishTools") || workspaceView;
+    const ids = [...scope.querySelectorAll("[data-publish-ai-id]:checked:not(:disabled)")].map((box) => box.dataset.publishAiId);
     publishSelected.disabled = true;
     try { await publishSelectedAiGalleryItems(ids); }
     finally { publishSelected.disabled = false; }

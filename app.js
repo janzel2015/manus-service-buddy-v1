@@ -1031,6 +1031,26 @@ function renderWorkspace(page) {
   document.documentElement.classList.toggle("sb-compact-cards", Boolean(settings.compactCards));
 }
 
+function showMerchantRegistrationPrompt() {
+  document.querySelector('#merchantRegistrationPrompt')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'merchantRegistrationPrompt';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:20px;background:rgba(7,10,24,.72);backdrop-filter:blur(5px);';
+  overlay.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="merchantRegistrationTitle" style="width:min(100%,360px);box-sizing:border-box;padding:25px 22px 22px;border:1px solid #343653;border-radius:22px;background:linear-gradient(145deg,#20213b,#111323);color:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45)">' +
+    '<div style="width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#7654ef,#bd55cf);font-size:28px">✨</div>' +
+    '<h2 id="merchantRegistrationTitle" style="margin:0 0 9px;font-size:21px">Merchant access only</h2>' +
+    '<p style="margin:0 0 20px;color:#c6c8dc;font-size:14px;line-height:1.55">AI Marketing is available to registered Service Buddy merchants. Create a merchant account or log in to promote your business with AI.</p>' +
+    '<button type="button" data-merchant-prompt-signup style="width:100%;padding:13px 16px;border:0;border-radius:12px;background:linear-gradient(90deg,#704be8,#b34fc7);color:#fff;font-size:15px;font-weight:800">Register as a Merchant</button>' +
+    '<button type="button" data-merchant-prompt-login style="width:100%;margin-top:9px;padding:12px 16px;border:1px solid #555674;border-radius:12px;background:#292a43;color:#fff;font-size:14px;font-weight:700">Merchant Login</button>' +
+    '<button type="button" data-merchant-prompt-close style="margin-top:13px;padding:8px 14px;border:0;background:transparent;color:#aeb1c8;font-size:13px">Maybe later</button>' +
+    '</section>';
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay || event.target.closest('[data-merchant-prompt-close]')) { overlay.remove(); return; }
+    if (event.target.closest('[data-merchant-prompt-signup]')) { overlay.remove(); navigateTo('Sign Up'); }
+    if (event.target.closest('[data-merchant-prompt-login]')) { overlay.remove(); navigateTo('Login'); }
+  });
+  document.body.append(overlay);
+}
 function navigateTo(destination) {
   if (destination === "Subscription") {
     window.location.href = "/subscription/index.html";
@@ -1052,6 +1072,10 @@ function navigateTo(destination) {
     else { workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false; }
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (destination === "AI Marketing") {
+    if (!isMerchantDashboard()) {
+      showMerchantRegistrationPrompt();
+      return;
+    }
     workspaceView.hidden = true;
     homeView.hidden = true;
     marketingView.hidden = false;

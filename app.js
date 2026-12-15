@@ -652,6 +652,7 @@ function navigateTo(destination) {
     localStorage.removeItem("sb-merchant-google-login");
     customerSupabase?.auth?.signOut?.();
     workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false;
+    updateCustomerDrawer();
     showToast("Signed out");
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (destination === "Home") {
@@ -720,7 +721,12 @@ workspaceView.addEventListener("click", async (event) => {
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
   if (action === "go-home") navigateTo("Home");
-  if (action === "go-marketing") navigateTo("AI Marketing");
+  if (action === "go-marketing") {
+    navigateTo("AI Marketing");
+    const targetTab = event.target.closest("[data-marketing-tab]")?.dataset.marketingTab;
+    if (targetTab === "poster") document.querySelector("#posterTab")?.click();
+    if (targetTab === "video") document.querySelector("#videoTab")?.click();
+  }
   if (action === "copy-support") {
     const message = workspaceView.querySelector("#supportMessage")?.value || "";
     try {

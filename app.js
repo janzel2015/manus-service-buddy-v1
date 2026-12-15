@@ -189,7 +189,13 @@ function initCustomerAuth() {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     customerSupabase.auth.getSession().then(() => { customerAuthReady = true; }).catch(() => { customerAuthReady = true; });
-    customerSupabase.auth.onAuthStateChange((_event, session) => {
+    customerSupabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user && localStorage.getItem("sb-merchant-google-login") === "pending" && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        localStorage.removeItem("sb-merchant-google-login");
+        saveMerchantGoogleSession(session);
+        navigateTo("Home");
+        showToast("Merchant signed in with Google");
+      }
       if (session?.user && pendingCustomerAction) {
         const action = pendingCustomerAction;
         pendingCustomerAction = null;
@@ -204,6 +210,49 @@ function initCustomerAuth() {
   }
 }
 initCustomerAuth();
+
+function saveMerchantGoogleSession(session) {
+  if (!session?.access_token || !session?.user) return;
+  localStorage.setItem("sb-auth-session", JSON.stringify({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token || null,
+    token_type: session.token_type || "bearer",
+    expires_at: session.expires_at || null,
+    user: session.user,
+    account_type: "merchant"
+  }));
+}
+
+async function startMerchantGoogleLogin(button) {
+  const config = window.SB_CONFIG || {};
+  if (!customerSupabase || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
+    showToast("Supabase login configuration is missing. Please check the Vercel environment variables.");
+    return;
+  }
+  if (button) {
+    button.disabled = true;
+    button.dataset.originalText = button.textContent;
+    button.textContent = "Connecting to Google…";
+  }
+  try {
+    localStorage.setItem("sb-merchant-google-login", "pending");
+    const { error } = await customerSupabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + window.location.pathname,
+        scopes: "openid email profile"
+      }
+    });
+    if (error) throw error;
+  } catch (error) {
+    localStorage.removeItem("sb-merchant-google-login");
+    if (button) {
+      button.disabled = false;
+      button.textContent = button.dataset.originalText || "Continue with Google";
+    }
+    showToast(error.message || "Google sign-in could not start.");
+  }
+}
 
 function showCustomerLogin(action) {
   pendingCustomerAction = action;
@@ -542,7 +591,7 @@ function renderWorkspace(page) {
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
     "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>'),
-    Login: workspaceCard("Merchant login", "Sign in to your Service Buddy merchant account to manage your business and services.", '<form id="authLoginForm" class="workspace-form auth-form"><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="Your password"></label><button type="submit">Login as merchant</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>'),
+    Login: workspaceCard("Merchant login", "Sign in to your Service Buddy merchant account to manage your business and services.", '<button type="button" class="merchant-google-btn" data-merchant-google-login><span aria-hidden="true">G</span> Continue with Google</button><p class="auth-divider"><span>or sign in with email</span></p><form id="authLoginForm" class="workspace-form auth-form"><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="Your password"></label><button type="submit">Login as merchant</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>'),
     "Sign Up": workspaceCard("Create a merchant account", "Register your business on Service Buddy so customers can discover and book your services.", '<form id="authSignupForm" class="workspace-form auth-form"><label>Merchant / owner name<input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label><button type="submit">Create merchant account</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>')
   };
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Demo dashboard — bookings, messages, reviews and billing require their respective backend modules.</p>';
@@ -622,6 +671,11 @@ document.querySelector("#startAiSearchButton")?.addEventListener("click", async 
 });
 
 workspaceView.addEventListener("click", async (event) => {
+  const googleLoginButton = event.target.closest("[data-merchant-google-login]");
+  if (googleLoginButton) {
+    await startMerchantGoogleLogin(googleLoginButton);
+    return;
+  }
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
   if (action === "go-home") navigateTo("Home");

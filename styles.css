@@ -989,3 +989,11 @@ html, body { background:#080e29; }
 .customer-facebook-btn:disabled{opacity:.7;cursor:wait;transform:none}
 .customer-facebook-btn span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#1877f2;font-family:Arial,sans-serif;font-size:21px;font-weight:900}
 .customer-login-card .customer-login-note{min-height:18px;margin:14px 0 0;color:#8490a2;font-size:11px;line-height:1.4}
+
+
+/* Merchant Google authentication */
+.merchant-google-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:11px;margin-top:18px;border:1px solid rgba(255,255,255,.2);border-radius:13px;background:#fff;color:#252525;font-size:15px;font-weight:800;cursor:pointer}
+.merchant-google-btn span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#4285f4;font-size:19px;font-weight:900}
+.merchant-google-btn:disabled{opacity:.65;cursor:wait}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:#aeb9da;font-size:12px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.16)}

@@ -1034,7 +1034,7 @@
       <h3 class="sbai-ready" id="posterReadyHeading" hidden>Your poster is ready</h3>
       <div class="sbai-actions" id="posterReadyActions" hidden>
         <button class="sbai-outline" id="posterPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
-        <a class="sbai-outline" id="posterDownloadV2" href="#" download="service-buddy-ai-poster.png"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download Image</a>
+        <button class="sbai-outline" id="posterDownloadV2" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download All Posters</button>
       </div>
       <label class="sbai-label" for="posterServiceSelect">Service selector</label>
       <div class="sbai-select-wrap"><svg class="sbai-select-icon" viewBox="0 0 24 24"><path d="M14 4l5 5-3 3-5-5zM13 6L4 15l3 3 9-9"/><rect x="15" y="15" width="6" height="4.5" rx="1"/></svg><select class="sbai-select" id="posterServiceSelect">
@@ -1602,9 +1602,7 @@
     document.getElementById('videoPlayButton').addEventListener('click', previewVideo);
     var posterImages = ['generatedPoster1', 'generatedPosterV2', 'generatedPoster3'].map(function (id) { return document.getElementById(id); });
     var selectedPosterIndex = 1;
-    // Reference posters are visible on first load; generated artwork replaces them in place.
-    document.getElementById('posterDownloadV2').href = posterImages[1].src;
-    document.getElementById('posterDownloadV2').download = 'service-buddy-poster-placeholder.jpg';
+    // Only successfully rendered posters are downloadable; the button downloads every ready design.
     function selectPoster(index) {
       var card = document.querySelector('.sbai-poster-card[data-poster-index="' + index + '"]');
       if (!card || !posterImages[index] || posterImages[index].hidden) return;
@@ -1613,9 +1611,6 @@
         item.classList.toggle('is-selected', item === card);
       });
       var image = posterImages[index];
-      var download = document.getElementById('posterDownloadV2');
-      download.href = image.src;
-      download.download = 'service-buddy-poster-design-' + (index + 1) + '.jpg';
     }
     document.querySelectorAll('.sbai-poster-card').forEach(function (card) {
       card.addEventListener('click', function () {
@@ -1691,6 +1686,21 @@
       }
     }
     document.getElementById('generatePosterBtn').addEventListener('click', generatePoster);
+    document.getElementById('posterDownloadV2').addEventListener('click', function () {
+      var readyPosters = posterImages.map(function (image, index) {
+        return { image: image, index: index };
+      }).filter(function (item) { return !item.image.hidden && item.image.src; });
+      readyPosters.forEach(function (item) {
+        var link = document.createElement('a');
+        link.href = item.image.src;
+        link.download = 'service-buddy-poster-design-' + (item.index + 1) + '.png';
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      });
+      if (!readyPosters.length) setStatus('posterStatus', 'No rendered posters are ready to download yet.', true);
+    });
     document.getElementById('posterPreviewButton').addEventListener('click', function () {
       var image = posterImages[selectedPosterIndex];
       if (!image.hidden && image.src) openMediaLightbox(image.src, 'Poster design ' + (selectedPosterIndex + 1), false);

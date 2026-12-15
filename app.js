@@ -144,6 +144,18 @@ const demoServiceGallery = [
 {url:"/merchant-galler/carpenter/carpenter-2.jpg",caption:"Carpentry finish example"},
 {url:"/merchant-galler/carpenter/carpenter-3.jpg",caption:"Carpentry portfolio sample"}
 ];
+const merchantGalleryFolders = new Set([
+  "aircon-technician","appliance-repair","barber","carpenter","caterer","cctv-installer",
+  "computer-technician","delivery-errand-service","dog-trainer","electrician","event-planner",
+  "eyebrow-microblading-artist","eyelash-technician","facial-skin-care-therapist",
+  "furniture-maker","gardening-gardener","glass-and-aluminum-installer","graphic-designer",
+  "hair-stylist","handyman","home-baker","home-caregiver","house-cleaning","language-tutor",
+  "laundry-services","locksmith","makeup-artist","mason-concrete-worker","massage-therapist",
+  "motorcycle-mechanic","music-teacher","nail-technician","painter","personal-trainer",
+  "pest-control","pet-groomer","pet-sitter","photographer","plumber","private-driver",
+  "private-tutor","roofer","shoe-and-bag-repair","solar-panel-installer","tailor-dressmaker",
+  "tile-installer","video-editor","virtual-assistant","welder","yoga-instructor"
+]);
 const merchantGalleryFolderOverrides = {
   "gardening / gardener":"gardening-gardener",
   "facial / skin care therapist":"facial-skin-care-therapist",
@@ -152,14 +164,27 @@ const merchantGalleryFolderOverrides = {
   "mason / concrete worker":"mason-concrete-worker",
   "tailor / dressmaker":"tailor-dressmaker"
 };
+function normalizeMerchantGalleryFolder(value) {
+  return String(value || "").trim().toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 function getMerchantGalleryFolder(merchantOrCategory) {
-  const category = merchantOrCategory?.category || merchantOrCategory || {};
-  const rawSlug = String(category.slug || "").trim().toLowerCase();
-  const rawName = String(category.name || merchantOrCategory?.name || "").trim().toLowerCase();
-  const folder = rawSlug || merchantGalleryFolderOverrides[rawName] || rawName
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return /^[a-z0-9-]+$/.test(folder) ? folder : "";
+  const merchant = merchantOrCategory || {};
+  const category = merchant.category || merchant;
+  const categorySlug = normalizeMerchantGalleryFolder(category.slug || "");
+  if (merchantGalleryFolders.has(categorySlug)) return categorySlug;
+  const categoryName = String(category.name || merchant.name || "").trim().toLowerCase();
+  const mappedCategory = merchantGalleryFolderOverrides[categoryName] || normalizeMerchantGalleryFolder(categoryName);
+  if (merchantGalleryFolders.has(mappedCategory)) return mappedCategory;
+  // Broad directory categories such as "Home Repair" may contain several
+  // service types. Use the merchant's actual service name for its portfolio.
+  for (const service of (Array.isArray(merchant.services) ? merchant.services : [])) {
+    const serviceName = typeof service === "string" ? service : service?.name;
+    const serviceFolder = normalizeMerchantGalleryFolder(serviceName);
+    if (merchantGalleryFolders.has(serviceFolder)) return serviceFolder;
+  }
+  return "";
 }
 function getMerchantDemoGallery(merchantOrCategory) {
   const folder = getMerchantGalleryFolder(merchantOrCategory) || "carpenter";

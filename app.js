@@ -715,15 +715,17 @@ async function saveMerchantServices() {
   } catch (error) { button.disabled = false; button.textContent = "Save selected services"; showToast(error.message || "Could not save services"); }
 }
 function renderWorkspace(page) {
-  const profileName = localStorage.getItem("sb-profile-name") || "Kap Carpentry";
-  const profilePhone = localStorage.getItem("sb-profile-phone") || "";
-  const profileEmail = localStorage.getItem("sb-profile-email") || "";
+  const savedAuthUser = (() => { try { return JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user || {}; } catch { return {}; } })();
+  const savedAuthMetadata = savedAuthUser.user_metadata || {};
+  const profileName = localStorage.getItem("sb-profile-name") || savedAuthMetadata.full_name || savedAuthUser.email || "Kap Carpentry";
+  const profilePhone = localStorage.getItem("sb-profile-phone") || savedAuthMetadata.phone || "";
+  const profileEmail = localStorage.getItem("sb-profile-email") || savedAuthMetadata.contact_email || savedAuthUser.email || "";
   const pages = {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div class="workspace-empty">📅<strong>No bookings yet</strong><span>New customer requests will appear here.</span></div>'),
     Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
     Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
-    Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
+    Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || savedAuthMetadata.avatar_url || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
@@ -939,32 +941,86 @@ workspaceView.addEventListener("submit", async (event) => {
   }
   if (event.target.id === "profileForm") {
     const form = event.target, data = new FormData(form);
-    const name = String(data.get("name") || "").trim(), phone = String(data.get("phone") || "").trim(), email = String(data.get("email") || "").trim();
+    const name = String(data.get("name") || "").trim();
+    const phone = String(data.get("phone") || "").trim();
+    const email = String(data.get("email") || "").trim();
     if (!name) return showToast("Business name is required");
-    const feedback = form.querySelector("#merchantProfileFeedback"), submit = form.querySelector('button[type="submit"]');
+    const feedback = form.querySelector("#merchantProfileFeedback");
+    const submit = form.querySelector('button[type="submit"]');
     if (submit) { submit.disabled = true; submit.textContent = "Saving…"; }
+    if (feedback) feedback.textContent = "Saving your profile to Supabase…";
     try {
-      let avatarUrl = localStorage.getItem("sb-profile-avatar") || "";
-      const file = data.get("avatar"), session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
       await ensureMerchantSupabaseSession();
+      const { data: userResult, error: userError } = await customerSupabase.auth.getUser();
+      if (userError) throw userError;
+      const user = userResult?.user;
+      if (!user?.id) throw new Error("Your merchant session expired. Please sign in again.");
+
+      let avatarUrl = String(user.user_metadata?.avatar_url || localStorage.getItem("sb-profile-avatar") || "");
+      const file = data.get("avatar");
       if (file && file.size) {
-        if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+        if (!allowedTypes.includes(file.type)) throw new Error("Please choose a JPG, PNG, WEBP, or GIF image.");
         if (file.size > 5 * 1024 * 1024) throw new Error("Profile image must be 5 MB or smaller.");
-        if (!customerSupabase || !session.user?.id) throw new Error("Please sign in again before uploading your profile image.");
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
-        const objectPath = session.user.id + "/avatar-" + Date.now() + "." + ext;
-        const { error: uploadError } = await customerSupabase.storage.from("merchant-avatars").upload(objectPath, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
-        if (uploadError) throw uploadError;
+        const extByType = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+        const objectPath = user.id + "/avatar-" + Date.now() + "." + extByType[file.type];
+        const { error: uploadError } = await customerSupabase.storage
+          .from("merchant-avatars")
+          .upload(objectPath, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
+        if (uploadError) throw new Error("Supabase image upload failed: " + uploadError.message);
         avatarUrl = customerSupabase.storage.from("merchant-avatars").getPublicUrl(objectPath).data.publicUrl;
+        if (!avatarUrl) throw new Error("Supabase did not return a public profile image URL.");
       }
-      localStorage.setItem("sb-profile-name", name); localStorage.setItem("sb-profile-phone", phone); localStorage.setItem("sb-profile-email", email);
+
+      // Keep the merchant's profile in Supabase Auth metadata as the durable
+      // account profile, and sync the public directory row when one is linked.
+      const { data: updatedUser, error: metadataError } = await customerSupabase.auth.updateUser({
+        data: { full_name: name, phone, contact_email: email, avatar_url: avatarUrl }
+      });
+      if (metadataError) throw new Error("Image uploaded, but Supabase profile save failed: " + metadataError.message);
+
+      let merchantRow = null;
+      const { data: linkedRows, error: linkedError } = await customerSupabase
+        .from("merchants").select("id").eq("auth_user_id", user.id).limit(1);
+      if (linkedError) throw new Error("Supabase profile saved, but merchant directory lookup failed: " + linkedError.message);
+      merchantRow = linkedRows?.[0] || null;
+
+      if (!merchantRow && user.email) {
+        const { data: emailRows, error: emailLookupError } = await customerSupabase
+          .from("merchants").select("id").eq("email", user.email).is("auth_user_id", null).limit(1);
+        if (emailLookupError) throw new Error("Supabase profile saved, but merchant account linking failed: " + emailLookupError.message);
+        merchantRow = emailRows?.[0] || null;
+      }
+
+      if (merchantRow) {
+        const { error: merchantUpdateError } = await customerSupabase
+          .from("merchants")
+          .update({ auth_user_id: user.id, name, phone, email, logo_url: avatarUrl || null })
+          .eq("id", merchantRow.id);
+        if (merchantUpdateError) throw new Error("Supabase account profile saved, but public merchant profile update failed: " + merchantUpdateError.message);
+      }
+
+      localStorage.setItem("sb-profile-name", name);
+      localStorage.setItem("sb-profile-phone", phone);
+      localStorage.setItem("sb-profile-email", email);
       if (avatarUrl) localStorage.setItem("sb-profile-avatar", avatarUrl);
-      if (customerSupabase) { const { error } = await customerSupabase.auth.updateUser({ data: { full_name: name, phone, contact_email: email, avatar_url: avatarUrl } }); if (error) throw error; }
+      const savedSession = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+      if (updatedUser?.user) {
+        savedSession.user = updatedUser.user;
+        localStorage.setItem("sb-auth-session", JSON.stringify(savedSession));
+      }
       document.querySelectorAll(".mk-merchant-name").forEach(el => el.textContent = name);
-      if (feedback) feedback.textContent = "Profile saved successfully.";
-      showToast("Merchant profile saved"); renderMerchantDashboard();
-    } catch (error) { if (feedback) feedback.textContent = error.message || "Unable to save profile."; showToast(error.message || "Unable to save profile"); }
-    finally { if (submit) { submit.disabled = false; submit.textContent = "Save profile"; } }
+      if (feedback) feedback.textContent = merchantRow
+        ? "Profile and profile image saved to Supabase."
+        : "Profile and image saved to your Supabase merchant account. Your public directory listing will sync when it is linked to this login.";
+      showToast("Merchant profile saved to Supabase");
+      renderMerchantDashboard();
+    } catch (error) {
+      if (feedback) feedback.textContent = error.message || "Unable to save profile to Supabase.";
+      showToast(error.message || "Unable to save profile");
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = "Save profile"; }
+    }
   }
   if (event.target.id === "settingsForm") {
     const data = new FormData(event.target);

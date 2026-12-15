@@ -997,3 +997,43 @@ html, body { background:#080e29; }
 .merchant-google-btn:disabled{opacity:.65;cursor:wait}
 .auth-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:#aeb9da;font-size:12px}
 .auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.16)}
+
+/* Merchant dashboard — matches the supplied Service Buddy AI reference */
+#workspaceView:has(.merchant-dashboard){padding:0 0 96px;background:#070d29;min-height:100vh;color:#fff}
+.merchant-dashboard{min-height:100vh;padding:0 0 28px;background:radial-gradient(ellipse at 50% 30%,#111d4e 0%,#080e2c 56%,#050a20 100%);color:#fff;overflow:hidden}
+.merchant-dash-header{height:164px;padding:18px 22px 30px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:linear-gradient(112deg,#ff4d0b 0%,#ff5a0a 68%,#101638 68.2%,#080e2a 100%);position:relative}
+.merchant-dash-header img{width:min(68%,270px);height:82px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
+.merchant-dash-menu{width:56px;height:56px;flex:0 0 56px;border:0;border-radius:19px;background:#ffb900;color:#09102e;font-size:29px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 5px 16px #0003}
+.merchant-welcome-card{position:relative;margin:-6px 12px 18px;padding:22px 22px 20px;min-height:250px;border:1px solid #344a9b;border-radius:28px;background:linear-gradient(145deg,#101d59 0%,#0c1648 62%,#101b52 100%);box-shadow:0 12px 28px #0005}
+.merchant-welcome-card h1{margin:0 0 28px;color:#fff;font-size:clamp(21px,6vw,30px);line-height:1.12;font-style:italic;font-weight:950;letter-spacing:.2px}
+.merchant-name{margin:0 0 3px;color:#fff;font-size:20px;font-weight:850;font-style:italic}
+.merchant-id{margin:0 0 26px;color:#aab7e3;font-size:17px}
+.merchant-start-ai{min-height:58px;width:min(100%,380px);padding:12px 22px;border:0;border-radius:16px;background:linear-gradient(100deg,#ff5a0a,#ff7917);color:#fff;font-size:18px;font-weight:850;text-align:left;box-shadow:0 7px 15px #0003}
+.merchant-start-ai span{float:right;font-size:23px;line-height:1}
+.merchant-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 16px 25px}
+.merchant-stat{min-width:0;min-height:150px;padding:14px 7px 12px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;box-shadow:0 7px 15px #0004}
+.merchant-stat.bookings{background:linear-gradient(145deg,#91b9f0,#5478b7)}
+.merchant-stat.revenue{background:linear-gradient(145deg,#ffc18f,#f29a65)}
+.merchant-stat.rating{background:linear-gradient(145deg,#9e9ff1,#6576d2)}
+.merchant-stat>span{font-size:27px;line-height:1.1;margin-bottom:8px;color:#ffd27b;text-shadow:0 2px 3px #14224c}
+.merchant-stat strong{font-size:clamp(20px,5vw,29px);line-height:1.1;font-weight:950;text-shadow:0 2px 5px #1c234c}
+.merchant-stat b{margin-top:5px;font-size:clamp(10px,2.9vw,13px);line-height:1.2}
+.merchant-stat small{margin-top:5px;font-size:10px;color:#eff4ff;line-height:1.2}
+.merchant-categories{padding:0 15px}
+.merchant-categories h2{margin:0 0 16px;color:#fff;font-size:28px;line-height:1.1;font-weight:900;letter-spacing:-.7px}
+.merchant-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.merchant-category-card{min-width:0;min-height:145px;padding:12px 5px;border:1px solid #9e8d56;border-radius:25px;background:linear-gradient(145deg,#12244d,#0a1538 75%);color:#ffe6a0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 0 0 2px #ffffff12,0 5px 12px #0004;cursor:pointer}
+.merchant-category-card span{font-size:37px;line-height:1.2;filter:drop-shadow(0 3px 2px #000)}
+.merchant-category-card strong{font-size:clamp(10px,2.9vw,13px);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.merchant-category-card:active{transform:scale(.97)}
+.merchant-category-dots{height:43px;display:flex;align-items:center;justify-content:center;gap:17px}
+.merchant-category-dots i{width:35px;height:10px;border-radius:99px;background:#ff7417}
+.merchant-category-dots span{width:11px;height:11px;border-radius:50%;background:#27345f}
+.merchant-gallery-cta{display:block;width:min(76%,380px);height:64px;margin:8px auto 42px;border:0;border-radius:19px;background:linear-gradient(100deg,#ff4e0b,#ff7918);color:#fff;font-size:29px;font-weight:900;font-style:italic;box-shadow:0 8px 17px #0005;cursor:pointer}
+.merchant-creation-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px 24px}
+.merchant-creation-links button{min-width:0;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer}
+.merchant-picture-icon{width:100%;height:118px;display:grid;place-items:center;color:#244d9d;font-size:75px;line-height:1;background:linear-gradient(145deg,#f9faff 0%,#e6edff 100%);border:5px solid #8ca0f1;outline:2px solid #273d9a;box-shadow:0 7px 0 #111c50;border-radius:4px;position:relative}
+.merchant-picture-icon:before{content:"";position:absolute;inset:12px;border:2px solid #fff;background:linear-gradient(145deg,#60a6ee 0 46%,#fff 47% 51%,#9b7a54 52%);opacity:.9}
+.merchant-creation-links strong{font-size:23px;font-weight:900;font-style:italic}
+.merchant-dashboard~.bottom-nav{z-index:20}
+@media(max-width:380px){.merchant-dash-header{height:148px;padding:16px 16px 25px}.merchant-dash-header img{height:70px}.merchant-dash-menu{width:50px;height:50px;flex-basis:50px}.merchant-welcome-card{padding:19px 17px;min-height:235px}.merchant-stats{gap:7px;margin-left:10px;margin-right:10px}.merchant-stat{min-height:135px;padding:10px 4px;border-radius:18px}.merchant-category-grid{gap:7px}.merchant-category-card{min-height:126px;border-radius:20px}.merchant-category-card span{font-size:31px}.merchant-creation-links{gap:5px;padding-left:9px;padding-right:9px}.merchant-picture-icon{height:96px;font-size:58px}.merchant-creation-links strong{font-size:19px}}

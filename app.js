@@ -610,26 +610,48 @@ function updateMerchantDrawer() {
 }
 function renderMerchantDashboard() {
   const profileName = localStorage.getItem("sb-profile-name") || "Merchant Name";
+  const profilePhoto = localStorage.getItem("sb-profile-avatar") || "";
   let profileId = "Merchant ID";
   try { profileId = (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId).slice(0, 8).toUpperCase(); } catch {}
   const categoryCards = categories.slice(0,8).map(([name,emoji]) => '<button type="button" class="merchant-category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><span>' + emoji + '</span><strong>' + escapeDirectoryText(name) + '</strong></button>').join("");
-  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section><section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
+  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section><section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
   updateMerchantDrawer();
 }
 
+function openMerchantServicesPicker() {
+  document.querySelector("#merchantServicesDialog")?.remove();
+  let selected = [];
+  try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || "[]"); } catch {}
+  const cards = categories.map(([name,emoji,color]) => '<button type="button" class="category-card merchant-service-option ' + (selected.includes(name) ? "selected" : "") + '" data-service-toggle="' + escapeDirectoryText(name) + '" aria-pressed="' + (selected.includes(name) ? "true" : "false") + '" style="background:' + color + '"><span class="category-emoji" aria-hidden="true">' + emoji + '</span><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
+  const dialog = document.createElement("div");
+  dialog.id = "merchantServicesDialog"; dialog.className = "booking-overlay merchant-services-overlay";
+  dialog.innerHTML = '<section class="booking-dialog merchant-services-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantServicesTitle"><div class="booking-dialog-head"><div><span class="booking-eyebrow">YOUR BUSINESS</span><h2 id="merchantServicesTitle">Add this services</h2></div><button type="button" class="booking-close" data-close-services aria-label="Close">×</button></div><p class="booking-intro">Choose all services your business offers. Category cards match the customer home page.</p><div class="merchant-services-grid">' + cards + '</div><button type="button" class="booking-submit" data-save-services>Save selected services</button></section>';
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.remove(); });
+  document.body.append(dialog);
+}
+async function saveMerchantServices() {
+  const dialog = document.querySelector("#merchantServicesDialog"); if (!dialog) return;
+  const selected = [...dialog.querySelectorAll("[data-service-toggle].selected")].map(card => card.dataset.serviceToggle);
+  if (!selected.length) { showToast("Select at least one service"); return; }
+  const button = dialog.querySelector("[data-save-services]"); button.disabled = true; button.textContent = "Saving…";
+  try {
+    if (customerSupabase) { const { error } = await customerSupabase.auth.updateUser({ data: { merchant_services: selected } }); if (error) throw error; }
+    localStorage.setItem("sb-merchant-services", JSON.stringify(selected)); dialog.remove(); renderWorkspace("Services"); showToast(selected.length + " services saved");
+  } catch (error) { button.disabled = false; button.textContent = "Save selected services"; showToast(error.message || "Could not save services"); }
+}
 function renderWorkspace(page) {
   const profileName = localStorage.getItem("sb-profile-name") || "Kap Carpentry";
   const profilePhone = localStorage.getItem("sb-profile-phone") || "";
   const profileEmail = localStorage.getItem("sb-profile-email") || "";
   const pages = {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div class="workspace-empty">📅<strong>No bookings yet</strong><span>New customer requests will appear here.</span></div>'),
-    Services: workspaceCard("Services", "Manage the services offered by your business.", '<div class="workspace-empty">🛠<strong>Your services</strong><span>Your selected service categories will appear here.</span></div>'),
+    Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Manage photos and examples displayed on your public merchant profile.", '<div class="workspace-empty">▧<strong>Public gallery</strong><span>Your public portfolio photos will appear here.</span></div>'),
     Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
-    Profile: workspaceCard("Merchant profile", "Update the public contact details shown for your business.", '<form id="profileForm" class="workspace-form"><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button></form>'),
+    Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
@@ -637,6 +659,11 @@ function renderWorkspace(page) {
     Login: workspaceCard("Merchant login", "Sign in to your Service Buddy merchant account to manage your business and services.", '<button type="button" class="merchant-google-btn" data-merchant-google-login><span aria-hidden="true">G</span> Continue with Google</button><p class="auth-divider"><span>or sign in with email</span></p><form id="authLoginForm" class="workspace-form auth-form"><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="Your password"></label><button type="submit">Login as merchant</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>'),
     "Sign Up": workspaceCard("Create a merchant account", "Register your business on Service Buddy so customers can discover and book your services.", '<form id="authSignupForm" class="workspace-form auth-form"><label>Merchant / owner name<input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label><button type="submit">Create merchant account</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>')
   };
+  if (page === "Services") {
+    let selected = [];
+    try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
+    pages.Services = workspaceCard("My services", "Manage the categories customers can find your business under.", '<div class="merchant-services-summary">' + (selected.length ? selected.map(name => '<span>' + escapeDirectoryText(name) + '</span>').join("") : '<p class="workspace-empty">No services selected yet. Add the services you offer.</p>') + '</div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>');
+  }
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Dashboard</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Some dashboard sections are awaiting their Supabase data connection.</p>';
   workspaceView.hidden = false;
   homeView.hidden = true;
@@ -722,7 +749,13 @@ document.querySelector("#startAiSearchButton")?.addEventListener("click", async 
 
 workspaceView.addEventListener("click", async (event) => {
   if (event.target.closest(".merchant-dash-menu,.workspace-menu-button")) { setDrawerOpen(true, menuButtons[0]); return; }
-  if (event.target.closest("[data-merchant-category]")) { navigateTo("Services"); return; }
+  if (event.target.closest("[data-merchant-category]")) { navigateTo("Services"); openMerchantServicesPicker(); return; }
+  if (event.target.closest("[data-merchant-profile]")) { navigateTo("Profile"); return; }
+  if (event.target.closest("[data-open-services]")) { openMerchantServicesPicker(); return; }
+  const serviceCard = event.target.closest("[data-service-toggle]");
+  if (serviceCard) { serviceCard.classList.toggle("selected"); serviceCard.setAttribute("aria-pressed", serviceCard.classList.contains("selected") ? "true" : "false"); return; }
+  if (event.target.closest("[data-save-services]")) { await saveMerchantServices(); return; }
+  if (event.target.closest("[data-close-services]")) { document.querySelector("#merchantServicesDialog")?.remove(); return; }
   if (event.target.closest("[data-merchant-gallery]")) { navigateTo("Gallery"); return; }
   const googleLoginButton = event.target.closest("[data-merchant-google-login]");
   if (googleLoginButton) {
@@ -748,6 +781,13 @@ workspaceView.addEventListener("click", async (event) => {
       field?.select();
       showToast("Select and copy the support request");
     }
+  }
+});
+workspaceView.addEventListener("change", (event) => {
+  if (event.target.id === "merchantAvatarFile") {
+    const file = event.target.files?.[0]; if (!file) return;
+    if (!file.type.startsWith("image/")) { showToast("Choose an image file"); event.target.value = ""; return; }
+    const preview = workspaceView.querySelector("#merchantProfilePreview"); if (preview) preview.src = URL.createObjectURL(file);
   }
 });
 workspaceView.addEventListener("submit", async (event) => {
@@ -814,16 +854,32 @@ workspaceView.addEventListener("submit", async (event) => {
     return;
   }
   if (event.target.id === "profileForm") {
-    const data = new FormData(event.target);
-    const name = String(data.get("name") || "").trim();
+    const form = event.target, data = new FormData(form);
+    const name = String(data.get("name") || "").trim(), phone = String(data.get("phone") || "").trim(), email = String(data.get("email") || "").trim();
     if (!name) return showToast("Business name is required");
-    localStorage.setItem("sb-profile-name", name);
-    localStorage.setItem("sb-profile-phone", String(data.get("phone") || "").trim());
-    localStorage.setItem("sb-profile-email", String(data.get("email") || "").trim());
-    const heading = document.querySelector(".welcome-copy h1");
-    if (heading) heading.textContent = name + "!";
-    document.querySelectorAll(".mk-merchant-name").forEach((el) => el.textContent = name);
-    showToast("Profile saved on this device");
+    const feedback = form.querySelector("#merchantProfileFeedback"), submit = form.querySelector('button[type="submit"]');
+    if (submit) { submit.disabled = true; submit.textContent = "Saving…"; }
+    try {
+      let avatarUrl = localStorage.getItem("sb-profile-avatar") || "";
+      const file = data.get("avatar"), session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+      if (file && file.size) {
+        if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+        if (file.size > 5 * 1024 * 1024) throw new Error("Profile image must be 5 MB or smaller.");
+        if (!customerSupabase || !session.user?.id) throw new Error("Please sign in again before uploading your profile image.");
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+        const objectPath = session.user.id + "/avatar-" + Date.now() + "." + ext;
+        const { error: uploadError } = await customerSupabase.storage.from("merchant-avatars").upload(objectPath, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
+        if (uploadError) throw uploadError;
+        avatarUrl = customerSupabase.storage.from("merchant-avatars").getPublicUrl(objectPath).data.publicUrl;
+      }
+      localStorage.setItem("sb-profile-name", name); localStorage.setItem("sb-profile-phone", phone); localStorage.setItem("sb-profile-email", email);
+      if (avatarUrl) localStorage.setItem("sb-profile-avatar", avatarUrl);
+      if (customerSupabase) { const { error } = await customerSupabase.auth.updateUser({ data: { full_name: name, phone, contact_email: email, avatar_url: avatarUrl } }); if (error) throw error; }
+      document.querySelectorAll(".mk-merchant-name").forEach(el => el.textContent = name);
+      if (feedback) feedback.textContent = "Profile saved successfully.";
+      showToast("Merchant profile saved"); renderMerchantDashboard();
+    } catch (error) { if (feedback) feedback.textContent = error.message || "Unable to save profile."; showToast(error.message || "Unable to save profile"); }
+    finally { if (submit) { submit.disabled = false; submit.textContent = "Save profile"; } }
   }
   if (event.target.id === "settingsForm") {
     const data = new FormData(event.target);

@@ -519,6 +519,11 @@ const drawerBackdrop = document.querySelector(".drawer-backdrop");
 const closeButton = document.querySelector(".drawer-close");
 const menuButtons = [...document.querySelectorAll(".menu-button")];
 let lastMenuButton = menuButtons[0] || null;
+const defaultDrawerMarkup = menu?.querySelector(".drawer-links")?.innerHTML || "";
+function updateCustomerDrawer() {
+  const nav = menu?.querySelector(".drawer-links");
+  if (nav) nav.innerHTML = defaultDrawerMarkup;
+}
 
 // Keep the drawer outside the dashboard/marketing stacking contexts.
 // This prevents the marketing page's glass effects and overflow from
@@ -609,6 +614,9 @@ function renderWorkspace(page) {
   const profilePhone = localStorage.getItem("sb-profile-phone") || "";
   const profileEmail = localStorage.getItem("sb-profile-email") || "";
   const pages = {
+    Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div class="workspace-empty">📅<strong>No bookings yet</strong><span>New customer requests will appear here.</span></div>'),
+    Services: workspaceCard("Services", "Manage the services offered by your business.", '<div class="workspace-empty">🛠<strong>Your services</strong><span>Your selected service categories will appear here.</span></div>'),
+    Gallery: workspaceCard("Public gallery", "Manage photos and examples displayed on your public merchant profile.", '<div class="workspace-empty">▧<strong>Public gallery</strong><span>Your public portfolio photos will appear here.</span></div>'),
     Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
     Profile: workspaceCard("Merchant profile", "Update the public contact details shown for your business.", '<form id="profileForm" class="workspace-form"><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),

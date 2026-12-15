@@ -1067,3 +1067,29 @@ html, body { background:#080e29; }
 .merchant-category-grid .category-card:hover{transform:translateY(-4px) scale(1.035)}
 .merchant-category-grid .category-card:active{transform:translateY(2px) scale(.96)}
 @media(max-width:380px){.merchant-category-grid{gap:7px}.merchant-category-grid .category-card{height:88px;min-height:88px}}
+
+/* Category-matched merchant demo portfolio and dashboard growth tips */
+.merchant-growth-card{margin:0 14px 25px;padding:18px 17px;border:1px solid #334b94;border-radius:22px;background:linear-gradient(145deg,#14245b,#0b153e);box-shadow:0 8px 20px #0004;color:#fff}
+.merchant-growth-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.merchant-growth-heading span{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#ffbd68}
+.merchant-growth-heading h2{margin:4px 0 0;font-size:21px;line-height:1.2;font-weight:900}
+.merchant-growth-heading>strong{display:grid;place-items:center;width:54px;height:54px;border:3px solid #ffb75c;border-radius:50%;font-size:17px;color:#ffe3ad}
+.merchant-growth-meter{height:8px;margin:14px 0 9px;border-radius:99px;background:#293968;overflow:hidden}
+.merchant-growth-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff6a19,#ffc04d)}
+.merchant-growth-card>p{margin:0 0 12px;color:#c4cdec;font-size:12px;line-height:1.45}
+.merchant-growth-card ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.merchant-growth-card li{display:flex;align-items:flex-start;gap:10px;padding-top:11px;border-top:1px solid #ffffff19}
+.merchant-growth-card li>span{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#ff7a1c;color:#fff;font-weight:900}
+.merchant-growth-card li div{min-width:0;flex:1}
+.merchant-growth-card li strong{display:block;font-size:13px;color:#fff}
+.merchant-growth-card li small{display:block;margin-top:3px;color:#bdc7e5;font-size:11px;line-height:1.4}
+.merchant-growth-card li button{margin-top:7px;padding:6px 10px;border:1px solid #ffb45c;border-radius:8px;background:#fff;color:#16234d;font-size:11px;font-weight:900}
+.merchant-dashboard-gallery-category{margin:14px 0 20px}
+.merchant-dashboard-gallery-category h3{margin:0 0 10px;color:#fff;font-size:15px;font-weight:850}
+.merchant-dashboard-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.merchant-dashboard-gallery-grid figure{margin:0;min-width:0;overflow:hidden;border:1px solid #33436d;border-radius:12px;background:#121d42}
+.merchant-dashboard-gallery-grid img{display:block;width:100%;height:104px;object-fit:cover;background:#202b4d}
+.merchant-dashboard-gallery-grid figcaption{padding:6px;color:#d4dcf5;font-size:10px;line-height:1.3}
+.merchant-dashboard-gallery-grid figure.image-missing{display:none}
+.merchant-gallery-demo-note{color:#aebce2;font-size:11px;line-height:1.45;margin:12px 0}
+@media(max-width:370px){.merchant-growth-card{margin-left:10px;margin-right:10px;padding:15px 13px}.merchant-dashboard-gallery-grid img{height:82px}.merchant-dashboard-gallery-grid figcaption{font-size:9px;padding:5px}}

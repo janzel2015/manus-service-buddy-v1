@@ -580,6 +580,30 @@ function workspaceCard(title, description, content = "") {
   return '<section class="workspace-card"><h2>' + title + '</h2><p>' + description + '</p>' + content + '</section>';
 }
 
+
+function isMerchantDashboard() {
+  try { return JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type === "merchant"; }
+  catch { return false; }
+}
+function updateMerchantDrawer() {
+  if (!menu) return;
+  const links = [["Home","⌂","Dashboard"],["Bookings","▣","Bookings"],["Services","⚒","Services"],["Gallery","▧","Gallery"],["AI Marketing","✦","AI Marketing"],["Inbox","▤","Inbox"],["Reviews","★","Reviews"],["Profile","◎","Profile"],["Subscription","◇","Subscription"],["Settings","⚙","Settings"],["Contact Admin","✉","Contact Admin"]];
+  const nav = menu.querySelector(".drawer-links");
+  if (!nav) return;
+  nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span>' + icon + '</span>' + label + '</button>').join("") + '<div class="drawer-auth-divider" role="separator"><span>MERCHANT ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span>↪</span>Sign out</button>';
+}
+function renderMerchantDashboard() {
+  const profileName = localStorage.getItem("sb-profile-name") || "Merchant Name";
+  let profileId = "Merchant ID";
+  try { profileId = JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId; } catch {}
+  const categoryCards = categories.slice(0,8).map(([name,emoji]) => '<button type="button" class="merchant-category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><span>' + emoji + '</span><strong>' + escapeDirectoryText(name) + '</strong></button>').join("");
+  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section><section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
+  workspaceView.hidden = false;
+  homeView.hidden = true;
+  marketingView.hidden = true;
+  updateMerchantDrawer();
+}
+
 function renderWorkspace(page) {
   const profileName = localStorage.getItem("sb-profile-name") || "Kap Carpentry";
   const profilePhone = localStorage.getItem("sb-profile-phone") || "";
@@ -594,7 +618,7 @@ function renderWorkspace(page) {
     Login: workspaceCard("Merchant login", "Sign in to your Service Buddy merchant account to manage your business and services.", '<button type="button" class="merchant-google-btn" data-merchant-google-login><span aria-hidden="true">G</span> Continue with Google</button><p class="auth-divider"><span>or sign in with email</span></p><form id="authLoginForm" class="workspace-form auth-form"><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="Your password"></label><button type="submit">Login as merchant</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>'),
     "Sign Up": workspaceCard("Create a merchant account", "Register your business on Service Buddy so customers can discover and book your services.", '<form id="authSignupForm" class="workspace-form auth-form"><label>Merchant / owner name<input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Merchant email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label><button type="submit">Create merchant account</button><p class="auth-feedback" role="status" aria-live="polite"></p></form>')
   };
-  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Demo dashboard — bookings, messages, reviews and billing require their respective backend modules.</p>';
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Dashboard</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Some dashboard sections are awaiting their Supabase data connection.</p>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
@@ -615,20 +639,24 @@ function navigateTo(destination) {
   const bottomNav = document.querySelectorAll(".nav-item");
   bottomNav.forEach((item) => item.classList.toggle("active", item.dataset.tab === destination));
   menu?.querySelectorAll(".drawer-link").forEach((item) => item.classList.toggle("selected", item.dataset.drawerItem === destination));
-  if (destination === "Home") {
-    workspaceView.hidden = true;
-    marketingView.hidden = true;
-    homeView.hidden = false;
+  if (destination === "Logout") {
+    localStorage.removeItem("sb-auth-session");
+    localStorage.removeItem("sb-merchant-google-login");
+    customerSupabase?.auth?.signOut?.();
+    workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false;
+    showToast("Signed out");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (destination === "Home") {
+    if (isMerchantDashboard()) renderMerchantDashboard();
+    else { workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false; }
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (destination === "AI Marketing") {
     workspaceView.hidden = true;
     homeView.hidden = true;
     marketingView.hidden = false;
     marketingView.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else if (destination === "Bookings" || destination === "Services") {
-    workspaceView.hidden = true;
-    marketingView.hidden = true;
-    homeView.hidden = false;
+  } else if ((destination === "Bookings" || destination === "Services") && !isMerchantDashboard()) {
+    workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false;
     const target = destination === "Bookings" ? document.querySelector(".bookings-section") : document.querySelector(".categories-section");
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
@@ -637,10 +665,12 @@ function navigateTo(destination) {
   }
 }
 
-menu?.querySelectorAll(".drawer-link").forEach((item) => item.addEventListener("click", () => {
+menu?.addEventListener("click", (event) => {
+  const item = event.target.closest(".drawer-link");
+  if (!item) return;
   navigateTo(item.dataset.drawerItem);
   setDrawerOpen(false);
-}));
+});
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
 document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
 document.querySelector("#startAiSearchButton")?.addEventListener("click", async () => {
@@ -671,6 +701,9 @@ document.querySelector("#startAiSearchButton")?.addEventListener("click", async 
 });
 
 workspaceView.addEventListener("click", async (event) => {
+  if (event.target.closest(".merchant-dash-menu,.workspace-menu-button")) { setDrawerOpen(true, menuButtons[0]); return; }
+  if (event.target.closest("[data-merchant-category]")) { navigateTo("Services"); return; }
+  if (event.target.closest("[data-merchant-gallery]")) { navigateTo("Gallery"); return; }
   const googleLoginButton = event.target.closest("[data-merchant-google-login]");
   if (googleLoginButton) {
     await startMerchantGoogleLogin(googleLoginButton);

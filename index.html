@@ -1031,8 +1031,8 @@
           <span class="sbai-poster-style">DESIGN 03</span><img id="generatedPoster3" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030916%20(1).jpg" alt="Appliance repair poster placeholder"><span class="sbai-poster-empty" hidden><b>03</b><small>Waiting for render</small></span>
         </button>
       </div>
-      <h3 class="sbai-ready">Your poster is ready</h3>
-      <div class="sbai-actions">
+      <h3 class="sbai-ready" id="posterReadyHeading" hidden>Your poster is ready</h3>
+      <div class="sbai-actions" id="posterReadyActions" hidden>
         <button class="sbai-outline" id="posterPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
         <a class="sbai-outline" id="posterDownloadV2" href="#" download="service-buddy-ai-poster.png"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download Image</a>
       </div>
@@ -1664,6 +1664,8 @@
       var button = document.getElementById('generatePosterBtn');
       var label = button.querySelector('.mk-generate-label');
       posterBusy = true; button.disabled = true; label.textContent = 'Rendering 3 posters…';
+      document.getElementById('posterReadyHeading').hidden = true;
+      document.getElementById('posterReadyActions').hidden = true;
       posterImages.forEach(function (image, index) {
         image.hidden = true; image.removeAttribute('src');
         var empty = image.parentElement.querySelector('.sbai-poster-empty');
@@ -1679,6 +1681,8 @@
         var errors = results.filter(function (result) { return result.status === 'rejected'; });
         if (!ready) throw (errors[0] && errors[0].reason) || new Error('Grok could not render the poster designs.');
         selectPoster(posterImages[1].hidden ? (posterImages.findIndex(function (image) { return !image.hidden; })) : 1);
+        document.getElementById('posterReadyHeading').hidden = false;
+        document.getElementById('posterReadyActions').hidden = false;
         setStatus('posterStatus', ready + ' of 3 branded poster designs ready. Select any preview to view or download it.' + (errors.length ? ' One or more designs could not render; try again for the missing preview.' : ''));
       } catch (error) {
         setStatus('posterStatus', error.message || 'Poster generation failed. Please try again.', true);

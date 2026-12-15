@@ -421,6 +421,64 @@ function customerHasSession() {
   return customerSupabase.auth.getSession().then(({data}) => !!data?.session?.user).catch(() => false);
 }
 
+/* Full-screen customer image viewer with swipe, arrows, and keyboard navigation. */
+function openMerchantImageViewer(images, startIndex) {
+  document.querySelector("#merchantImageViewer")?.remove();
+  if (!Array.isArray(images) || !images.length) return;
+  let currentIndex = Math.max(0, Math.min(Number(startIndex) || 0, images.length - 1));
+  const viewer = document.createElement("div");
+  viewer.id = "merchantImageViewer";
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", "Merchant gallery image viewer");
+  viewer.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(5,8,15,.96);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;color:#fff;touch-action:pan-y;";
+  viewer.innerHTML = '<button type="button" data-viewer-close aria-label="Close image" style="position:absolute;top:14px;right:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:30px;cursor:pointer;z-index:2">×</button>' +
+    '<button type="button" data-viewer-prev aria-label="Previous image" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:46px;height:54px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:32px;cursor:pointer;z-index:2">‹</button>' +
+    '<figure style="margin:0;width:min(100%,1100px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0">' +
+    '<img data-viewer-image alt="" style="display:block;max-width:100%;max-height:calc(100% - 82px);width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 12px 50px rgba(0,0,0,.4)">' +
+    '<figcaption data-viewer-caption style="max-width:90%;text-align:center;font-size:14px;color:#fff"></figcaption>' +
+    '<span data-viewer-count style="font-size:12px;color:rgba(255,255,255,.72)"></span></figure>' +
+    '<button type="button" data-viewer-next aria-label="Next image" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:46px;height:54px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:32px;cursor:pointer;z-index:2">›</button>';
+  const image = viewer.querySelector("[data-viewer-image]");
+  const caption = viewer.querySelector("[data-viewer-caption]");
+  const count = viewer.querySelector("[data-viewer-count]");
+  const previous = viewer.querySelector("[data-viewer-prev]");
+  const next = viewer.querySelector("[data-viewer-next]");
+  const render = () => {
+    const item = images[currentIndex] || {};
+    image.src = item.image_url || item.url || "";
+    image.alt = item.caption || "Merchant portfolio image";
+    caption.textContent = item.caption || "";
+    count.textContent = (currentIndex + 1) + " / " + images.length;
+    previous.hidden = images.length < 2;
+    next.hidden = images.length < 2;
+  };
+  const close = () => { document.removeEventListener("keydown", onKeyDown); viewer.remove(); };
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") close();
+    else if (event.key === "ArrowLeft") { currentIndex = (currentIndex - 1 + images.length) % images.length; render(); }
+    else if (event.key === "ArrowRight") { currentIndex = (currentIndex + 1) % images.length; render(); }
+  };
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer || event.target.closest("[data-viewer-close]")) close();
+    else if (event.target.closest("[data-viewer-prev]")) { currentIndex = (currentIndex - 1 + images.length) % images.length; render(); }
+    else if (event.target.closest("[data-viewer-next]")) { currentIndex = (currentIndex + 1) % images.length; render(); }
+  });
+  let touchStartX = 0;
+  viewer.addEventListener("touchstart", (event) => { touchStartX = event.changedTouches[0]?.clientX || 0; }, {passive:true});
+  viewer.addEventListener("touchend", (event) => {
+    const endX = event.changedTouches[0]?.clientX || 0;
+    const delta = endX - touchStartX;
+    if (Math.abs(delta) > 45 && images.length > 1) {
+      currentIndex = delta < 0 ? (currentIndex + 1) % images.length : (currentIndex - 1 + images.length) % images.length;
+      render();
+    }
+  }, {passive:true});
+  document.addEventListener("keydown", onKeyDown);
+  document.body.append(viewer);
+  render();
+}
+
 /* Public gallery: browsing is allowed without signing in. */
 function openMerchantGallery(button) {
   document.querySelector("#merchantGalleryDialog")?.remove();
@@ -439,7 +497,13 @@ function openMerchantGallery(button) {
     gallery.slice(0, 12).map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.image_url || item.url || "") + '" alt="' + escapeDirectoryText(item.caption || "Service work") + '"><figcaption>' + escapeDirectoryText(item.caption || "Service work") + '</figcaption></figure>').join("") +
     '</div></div><div class="gallery-public-actions"><button type="button" class="book-merchant-btn gallery-book-btn" data-book-merchant="' + escapeDirectoryText(merchantId) + '" data-merchant-name="' + escapeDirectoryText(merchantName) + '" data-services="' + escapeDirectoryText(button.dataset.services || "[]") + '" data-gallery="' + escapeDirectoryText(JSON.stringify(gallery)) + '">Login to Book Now</button></div></section>';
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog || event.target.closest(".booking-close")) dialog.remove();
+    if (event.target === dialog || event.target.closest(".booking-close")) { dialog.remove(); return; }
+    const galleryImage = event.target.closest(".booking-gallery-grid img");
+    if (galleryImage) {
+      const figure = galleryImage.closest("figure");
+      const index = Array.from(dialog.querySelectorAll(".booking-gallery-grid figure")).indexOf(figure);
+      openMerchantImageViewer(gallery, Math.max(0, index));
+    }
   });
   dialog.querySelector(".gallery-book-btn")?.addEventListener("click", (event) => {
     const bookButton = event.currentTarget;

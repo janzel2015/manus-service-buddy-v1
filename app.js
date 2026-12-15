@@ -751,6 +751,7 @@ function renderMerchantDashboard() {
 
 
 async function saveAiPosterToMerchantGallery(detail) {
+  if (!isMerchantDashboard()) return;
   if (!detail || typeof detail.imageDataUrl !== "string" || !detail.imageDataUrl.startsWith("data:image/")) return;
   try {
     await ensureMerchantSupabaseSession();

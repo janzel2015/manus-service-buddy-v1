@@ -700,7 +700,28 @@ function openMerchantServicesPicker() {
   const dialog = document.createElement("div");
   dialog.id = "merchantServicesDialog"; dialog.className = "booking-overlay merchant-services-overlay";
   dialog.innerHTML = '<section class="booking-dialog merchant-services-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantServicesTitle"><div class="booking-dialog-head"><div><span class="booking-eyebrow">YOUR BUSINESS</span><h2 id="merchantServicesTitle">Add this services</h2></div><button type="button" class="booking-close" data-close-services aria-label="Close">×</button></div><p class="booking-intro">Choose all services your business offers. Category cards match the customer home page.</p><div class="merchant-services-grid">' + cards + '</div><button type="button" class="booking-submit" data-save-services>Save selected services</button></section>';
-  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.remove(); });
+  // The dialog is appended to document.body, outside workspaceView.
+  // Handle its controls here so category selection and Save/Close clicks work.
+  dialog.addEventListener("click", async event => {
+    if (event.target === dialog) {
+      dialog.remove();
+      return;
+    }
+    const closeButton = event.target.closest("[data-close-services]");
+    if (closeButton) {
+      dialog.remove();
+      return;
+    }
+    const serviceCard = event.target.closest("[data-service-toggle]");
+    if (serviceCard) {
+      serviceCard.classList.toggle("selected");
+      serviceCard.setAttribute("aria-pressed", serviceCard.classList.contains("selected") ? "true" : "false");
+      return;
+    }
+    if (event.target.closest("[data-save-services]")) {
+      await saveMerchantServices();
+    }
+  });
   document.body.append(dialog);
 }
 async function saveMerchantServices() {

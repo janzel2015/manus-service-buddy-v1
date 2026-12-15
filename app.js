@@ -190,6 +190,14 @@ function initCustomerAuth() {
     });
     customerSupabase.auth.getSession().then(() => { customerAuthReady = true; }).catch(() => { customerAuthReady = true; });
     customerSupabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user && event === "INITIAL_SESSION") {
+        try {
+          if (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type === "merchant") {
+            saveMerchantGoogleSession(session);
+            navigateTo("Home");
+          }
+        } catch {}
+      }
       if (session?.user && localStorage.getItem("sb-merchant-google-login") === "pending" && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
         localStorage.removeItem("sb-merchant-google-login");
         saveMerchantGoogleSession(session);

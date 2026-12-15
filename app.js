@@ -621,6 +621,13 @@ function renderMerchantDashboard() {
   updateMerchantDrawer();
 }
 
+async function ensureMerchantSupabaseSession() {
+  if (!customerSupabase) throw new Error("Supabase authentication is not ready. Please refresh and sign in again.");
+  const saved = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+  if (!saved.access_token || !saved.refresh_token) throw new Error("Your merchant session expired. Please sign in again.");
+  const { error } = await customerSupabase.auth.setSession({ access_token: saved.access_token, refresh_token: saved.refresh_token });
+  if (error) throw error;
+}
 function openMerchantServicesPicker() {
   document.querySelector("#merchantServicesDialog")?.remove();
   let selected = [];
@@ -638,7 +645,8 @@ async function saveMerchantServices() {
   if (!selected.length) { showToast("Select at least one service"); return; }
   const button = dialog.querySelector("[data-save-services]"); button.disabled = true; button.textContent = "Saving…";
   try {
-    if (customerSupabase) { const { error } = await customerSupabase.auth.updateUser({ data: { merchant_services: selected } }); if (error) throw error; }
+    await ensureMerchantSupabaseSession();
+    { const { error } = await customerSupabase.auth.updateUser({ data: { merchant_services: selected } }); if (error) throw error; }
     localStorage.setItem("sb-merchant-services", JSON.stringify(selected)); dialog.remove(); renderWorkspace("Services"); showToast(selected.length + " services saved");
   } catch (error) { button.disabled = false; button.textContent = "Save selected services"; showToast(error.message || "Could not save services"); }
 }
@@ -863,6 +871,7 @@ workspaceView.addEventListener("submit", async (event) => {
     try {
       let avatarUrl = localStorage.getItem("sb-profile-avatar") || "";
       const file = data.get("avatar"), session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+      await ensureMerchantSupabaseSession();
       if (file && file.size) {
         if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
         if (file.size > 5 * 1024 * 1024) throw new Error("Profile image must be 5 MB or smaller.");

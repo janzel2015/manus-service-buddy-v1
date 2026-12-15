@@ -1037,3 +1037,25 @@ html, body { background:#080e29; }
 .merchant-creation-links strong{font-size:23px;font-weight:900;font-style:italic}
 .merchant-dashboard~.bottom-nav{z-index:20}
 @media(max-width:380px){.merchant-dash-header{height:148px;padding:16px 16px 25px}.merchant-dash-header img{height:70px}.merchant-dash-menu{width:50px;height:50px;flex-basis:50px}.merchant-welcome-card{padding:19px 17px;min-height:235px}.merchant-stats{gap:7px;margin-left:10px;margin-right:10px}.merchant-stat{min-height:135px;padding:10px 4px;border-radius:18px}.merchant-category-grid{gap:7px}.merchant-category-card{min-height:126px;border-radius:20px}.merchant-category-card span{font-size:31px}.merchant-creation-links{gap:5px;padding-left:9px;padding-right:9px}.merchant-picture-icon{height:96px;font-size:58px}.merchant-creation-links strong{font-size:19px}}
+
+/* Merchant profile editor and customer-matching category picker */
+.merchant-welcome-profile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.merchant-dashboard-avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #ffbd57;box-shadow:0 4px 12px #0005}
+.merchant-welcome-profile>div{min-width:0;flex:1}
+.merchant-edit-profile{border:1px solid #ffbd57;border-radius:999px;background:#fff;color:#172447;padding:8px 12px;font-size:12px;font-weight:900;cursor:pointer}
+.merchant-profile-photo-editor{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.merchant-profile-photo-editor img{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#172044;border:3px solid #d9a63d}
+.merchant-photo-pick{display:inline-flex!important;width:max-content;max-width:100%;padding:10px 13px;border:1px solid #d9a63d;border-radius:12px;background:#17264a;color:#ffe7a0!important;cursor:pointer}
+.merchant-photo-pick input{display:none}
+.merchant-profile-feedback{margin:0;color:#b9e9d0;font-size:12px}
+.merchant-services-overlay{z-index:10010}
+.merchant-services-dialog{width:min(100%,520px);background:#0b1431;color:#fff;border:1px solid #d9a63d}
+.merchant-services-dialog .booking-intro{color:#c8d0e8}
+.merchant-services-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 18px;max-height:55vh;overflow:auto;padding:3px}
+.merchant-services-grid .category-card{height:96px;min-height:96px;aspect-ratio:auto;padding:8px 4px;background:linear-gradient(145deg,#14284a,#07152f)!important;border:2px solid #d9a63d;border-radius:17px;color:#f6d27a}
+.merchant-services-grid .category-emoji{width:42px;height:40px;font-size:30px}
+.merchant-services-grid .category-name{font-size:10px;color:#f7d98b}
+.merchant-services-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.merchant-services-summary>span{padding:8px 11px;border:1px solid #d9a63d;border-radius:999px;background:#14284a;color:#ffe7a0;font-size:12px;font-weight:800}
+.merchant-add-services{width:100%;border:0;border-radius:13px;background:linear-gradient(100deg,#ff7918,#ff4e0b);color:#fff;padding:14px;font-size:15px;font-weight:900;cursor:pointer}
+@media(max-width:390px){.merchant-services-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.merchant-welcome-profile{gap:8px}.merchant-dashboard-avatar{width:48px;height:48px;flex-basis:48px}}

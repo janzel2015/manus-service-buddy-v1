@@ -140,17 +140,45 @@ function escapeDirectoryText(value) {
 }
 
 const demoServiceGallery = [
-{url:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=720&auto=format&fit=crop",caption:"Home improvement project"},
-{url:"https://images.unsplash.com/photo-1620626011761-996317b8d101?w=720&auto=format&fit=crop",caption:"Professional finish"},
-{url:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=720&auto=format&fit=crop",caption:"Completed service work"}
+{url:"/merchant-galler/carpenter/carpenter-1.jpg",caption:"Carpentry sample project"},
+{url:"/merchant-galler/carpenter/carpenter-2.jpg",caption:"Carpentry finish example"},
+{url:"/merchant-galler/carpenter/carpenter-3.jpg",caption:"Carpentry portfolio sample"}
 ];
+const merchantGalleryFolderOverrides = {
+  "gardening / gardener":"gardening-gardener",
+  "facial / skin care therapist":"facial-skin-care-therapist",
+  "eyebrow / microblading artist":"eyebrow-microblading-artist",
+  "delivery / errand service":"delivery-errand-service",
+  "mason / concrete worker":"mason-concrete-worker",
+  "tailor / dressmaker":"tailor-dressmaker"
+};
+function getMerchantGalleryFolder(merchantOrCategory) {
+  const category = merchantOrCategory?.category || merchantOrCategory || {};
+  const rawSlug = String(category.slug || "").trim().toLowerCase();
+  const rawName = String(category.name || merchantOrCategory?.name || "").trim().toLowerCase();
+  const folder = rawSlug || merchantGalleryFolderOverrides[rawName] || rawName
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return /^[a-z0-9-]+$/.test(folder) ? folder : "";
+}
+function getMerchantDemoGallery(merchantOrCategory) {
+  const folder = getMerchantGalleryFolder(merchantOrCategory) || "carpenter";
+  const category = merchantOrCategory?.category || merchantOrCategory || {};
+  const label = String(category.name || merchantOrCategory?.name || "Service").trim();
+  return [1,2,3].map((number) => ({
+    url: "/merchant-galler/" + encodeURIComponent(folder) + "/" + encodeURIComponent(folder) + "-" + number + ".jpg",
+    caption: label + " sample portfolio " + number,
+    is_demo: true
+  }));
+}
 function renderMerchantCards(merchants) {
  if (!directoryList) return;
  if (!merchants.length) { directoryList.innerHTML=""; directoryStatus.textContent="No providers found in this category yet. Try another category."; return; }
  directoryStatus.textContent=merchants.length+" provider"+(merchants.length===1?"":"s")+" found";
  directoryList.innerHTML=merchants.map((merchant)=>{
   const services=Array.isArray(merchant.services)?merchant.services:[];
-  const gallery=Array.isArray(merchant.gallery)&&merchant.gallery.length?merchant.gallery:demoServiceGallery;
+  const demoGallery=getMerchantDemoGallery(merchant);
+  const gallery=Array.isArray(merchant.gallery)&&merchant.gallery.length?merchant.gallery:demoGallery;
   const serviceNames=services.slice(0,3).map((service)=>escapeDirectoryText(service.name)).join(" · ");
   const location=[merchant.city,merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
   const phone=String(merchant.phone||"").replace(/[^+0-9]/g,"");
@@ -375,7 +403,7 @@ function openMerchantGallery(button) {
   const merchantName = button.dataset.merchantName || "Service provider";
   let gallery = [];
   try { gallery = JSON.parse(button.dataset.gallery || "[]"); } catch {}
-  if (!gallery.length) gallery = demoServiceGallery;
+  if (!gallery.length) gallery = getMerchantDemoGallery({name: merchantName});
   const dialog = document.createElement("div");
   dialog.id = "merchantGalleryDialog";
   dialog.className = "booking-overlay";
@@ -412,7 +440,7 @@ function openBookingDialog(button) {
   try { services = JSON.parse(button.dataset.services || "[]"); } catch {}
   try { gallery = JSON.parse(button.dataset.gallery || "[]"); } catch {}
   if (!services.length) services = ["General Service"];
-  if (!gallery.length) gallery = demoServiceGallery;
+  if (!gallery.length) gallery = getMerchantDemoGallery({name: merchantName});
   const galleryMarkup = '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Service gallery</strong><span>Recent work & examples</span></div><div class="booking-gallery-grid">' + gallery.slice(0, 8).map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.image_url || item.url) + '" alt="' + escapeDirectoryText(item.caption || "Service work") + '"><figcaption>' + escapeDirectoryText(item.caption || "Service work") + '</figcaption></figure>').join("") + '</div></div>';
   const dialog = document.createElement("div");
   dialog.id = "bookingDialog";
@@ -614,7 +642,18 @@ function renderMerchantDashboard() {
   let profileId = "Merchant ID";
   try { profileId = (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId).slice(0, 8).toUpperCase(); } catch {}
   const categoryCards = categories.slice(0,8).map(([name,emoji]) => '<button type="button" class="category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><span class="category-emoji">' + emoji + '</span><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
-  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section><section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
+  let selectedServices = [];
+  try { selectedServices = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
+  const profileComplete = [profileName && profileName !== "Merchant Name", localStorage.getItem("sb-profile-phone"), localStorage.getItem("sb-profile-email"), profilePhoto].filter(Boolean).length;
+  const growthScore = Math.round(((profileComplete + Math.min(selectedServices.length, 2)) / 6) * 100);
+  const growthTips = [
+    (!profilePhoto || !localStorage.getItem("sb-profile-phone") || !localStorage.getItem("sb-profile-email")) ? '<li><span>①</span><div><strong>Complete your business profile</strong><small>Add a profile photo and contact details so customers know how to reach you.</small><button type="button" data-merchant-profile>Update profile</button></div></li>' : '',
+    selectedServices.length === 0 ? '<li><span>②</span><div><strong>Add your services</strong><small>Choose the categories customers should use to find your business.</small><button type="button" data-merchant-category="Carpenter">Add services</button></div></li>' : '',
+    '<li><span>③</span><div><strong>Show your best work</strong><small>Use clear, real photos of completed projects to build customer confidence.</small><button type="button" data-merchant-gallery>View gallery</button></div></li>',
+    '<li><span>④</span><div><strong>Promote one service this week</strong><small>Create a simple poster or short video with your service, location, and contact details.</small><button type="button" data-action="go-marketing">Create an ad</button></div></li>'
+  ].filter(Boolean).slice(0,3).join("");
+  const growthPanel = '<section class="merchant-growth-card"><div class="merchant-growth-heading"><div><span>BUSINESS BOOST</span><h2>Grow your business</h2></div><strong>' + growthScore + '%</strong></div><div class="merchant-growth-meter"><i style="width:' + growthScore + '%"></i></div><p>Quick actions that can help customers discover and trust your services.</p><ul>' + growthTips + '</ul></section>';
+  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section>' + growthPanel + '<section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
@@ -657,7 +696,7 @@ function renderWorkspace(page) {
   const pages = {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div class="workspace-empty">📅<strong>No bookings yet</strong><span>New customer requests will appear here.</span></div>'),
     Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>'),
-    Gallery: workspaceCard("Public gallery", "Manage photos and examples displayed on your public merchant profile.", '<div class="workspace-empty">▧<strong>Public gallery</strong><span>Your public portfolio photos will appear here.</span></div>'),
+    Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
     Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
     Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
@@ -671,6 +710,17 @@ function renderWorkspace(page) {
     let selected = [];
     try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
     pages.Services = workspaceCard("My services", "Manage the categories customers can find your business under.", '<div class="merchant-services-summary">' + (selected.length ? selected.map(name => '<span>' + escapeDirectoryText(name) + '</span>').join("") : '<p class="workspace-empty">No services selected yet. Add the services you offer.</p>') + '</div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>');
+  }
+  if (page === "Gallery") {
+    let selected = [];
+    try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
+    const chosenCategories = categories.filter(([name]) => selected.includes(name));
+    const galleryCategories = chosenCategories.length ? chosenCategories : categories.slice(0, 1);
+    const galleryMarkup = galleryCategories.map(([name, emoji]) => {
+      const gallery = getMerchantDemoGallery({name, category:{name}});
+      return '<section class="merchant-dashboard-gallery-category"><h3>' + emoji + ' ' + escapeDirectoryText(name) + '</h3><div class="merchant-dashboard-gallery-grid">' + gallery.map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.url) + '" alt="' + escapeDirectoryText(item.caption) + '" onerror="this.closest(\'figure\').classList.add(\'image-missing\')"><figcaption>' + escapeDirectoryText(item.caption) + '</figcaption></figure>').join("") + '</div></section>';
+    }).join("");
+    pages.Gallery = workspaceCard("Public gallery", "Preview sample portfolio images for the services you selected. Replace sample images with your own completed-work photos when your upload gallery is connected.", '<div id="merchantDashboardGallery">' + (selected.length ? galleryMarkup : '<div class="workspace-empty"><strong>Choose your services first</strong><span>Add your service categories to preview their matching gallery images.</span></div>') + '</div><p class="merchant-gallery-demo-note">Sample photos are examples only; they are not claimed as work completed by your business.</p><button type="button" class="merchant-add-services" data-open-services>＋ Manage services</button>');
   }
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Dashboard</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Some dashboard sections are awaiting their Supabase data connection.</p>';
   workspaceView.hidden = false;

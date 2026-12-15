@@ -1105,3 +1105,19 @@ html, body { background:#080e29; }
 .merchant-ai-gallery-meta button{width:100%;border:0;border-radius:9px;padding:10px 8px;background:#087f70;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .merchant-ai-gallery-meta button:disabled{opacity:.6;cursor:wait}
 @media(min-width:600px){.merchant-ai-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Customer-facing merchant public gallery and AI publishing controls */
+.merchant-public-gallery-section,.merchant-private-gallery-section{margin:0 0 24px}
+.merchant-public-gallery-section h3,.merchant-private-gallery-section h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#172033;font-size:17px}
+.merchant-public-gallery-section h3 span,.merchant-private-gallery-section h3 span{font-size:12px;border-radius:20px;background:#e9f5f3;padding:3px 8px}
+.merchant-public-gallery-section>p,.merchant-private-gallery-section>p{margin:0 0 12px;color:#64748b;font-size:12px}
+.merchant-publish-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px;border-radius:12px;background:#f0fdfa;color:#134e4a;font-size:12px}
+.merchant-publish-toolbar button,.merchant-publish-choice button{border:0;border-radius:9px;padding:9px 12px;background:#087f70;color:#fff;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.merchant-publish-toolbar button:disabled,.merchant-publish-choice button:disabled{opacity:.55;cursor:not-allowed}
+.merchant-publish-choice{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:#475569}
+.merchant-publish-choice input{width:17px;height:17px;accent-color:#087f70}
+.merchant-publish-choice button{margin-left:auto;padding:6px 9px}
+.merchant-ai-publish-panel{margin:12px 0 18px;padding:12px;border:1px solid #d8e8e5;border-radius:14px;background:#f8fffd}
+.merchant-ai-publish-panel .merchant-publish-toolbar{margin:0}
+.merchant-ai-publish-panel .merchant-publish-list{display:grid;gap:8px;margin-top:10px}
+.merchant-ai-gallery-card .merchant-publish-choice{margin:0 0 3px}

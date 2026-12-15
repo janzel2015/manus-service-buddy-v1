@@ -1093,3 +1093,15 @@ html, body { background:#080e29; }
 .merchant-dashboard-gallery-grid figure.image-missing{display:none}
 .merchant-gallery-demo-note{color:#aebce2;font-size:11px;line-height:1.45;margin:12px 0}
 @media(max-width:370px){.merchant-growth-card{margin-left:10px;margin-right:10px;padding:15px 13px}.merchant-dashboard-gallery-grid img{height:82px}.merchant-dashboard-gallery-grid figcaption{font-size:9px;padding:5px}}
+
+/* Merchant AI-rendered poster gallery */
+.merchant-ai-gallery-status{margin:8px 0 14px;color:#64748b;font-size:13px;font-weight:700}
+.merchant-ai-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.merchant-ai-gallery-card{min-width:0;overflow:hidden;border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.merchant-ai-gallery-card>img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#f1f5f9}
+.merchant-ai-gallery-meta{padding:10px;display:grid;gap:6px}
+.merchant-ai-gallery-meta strong{font-size:13px;color:#172033;overflow-wrap:anywhere}
+.merchant-ai-gallery-meta small{font-size:11px;color:#64748b}
+.merchant-ai-gallery-meta button{width:100%;border:0;border-radius:9px;padding:10px 8px;background:#087f70;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.merchant-ai-gallery-meta button:disabled{opacity:.6;cursor:wait}
+@media(min-width:600px){.merchant-ai-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -1643,6 +1643,9 @@
       };
       image.src = brandedPoster;
       image.hidden = false;
+      window.dispatchEvent(new CustomEvent('sb:ai-poster-rendered', {
+        detail: { imageDataUrl: brandedPoster, service: service, business: business, design: index + 1 }
+      }));
       var empty = image.parentElement.querySelector('.sbai-poster-empty');
       if (empty) empty.hidden = true;
       image.parentElement.classList.add('has-poster');

@@ -221,6 +221,9 @@ initCustomerAuth();
 
 function saveMerchantGoogleSession(session) {
   if (!session?.access_token || !session?.user) return;
+  const googleName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
+  if (googleName && !localStorage.getItem("sb-profile-name")) localStorage.setItem("sb-profile-name", googleName);
+  if (session.user.email && !localStorage.getItem("sb-profile-email")) localStorage.setItem("sb-profile-email", session.user.email);
   localStorage.setItem("sb-auth-session", JSON.stringify({
     access_token: session.access_token,
     refresh_token: session.refresh_token || null,
@@ -608,7 +611,7 @@ function updateMerchantDrawer() {
 function renderMerchantDashboard() {
   const profileName = localStorage.getItem("sb-profile-name") || "Merchant Name";
   let profileId = "Merchant ID";
-  try { profileId = JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId; } catch {}
+  try { profileId = (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId).slice(0, 8).toUpperCase(); } catch {}
   const categoryCards = categories.slice(0,8).map(([name,emoji]) => '<button type="button" class="merchant-category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><span>' + emoji + '</span><strong>' + escapeDirectoryText(name) + '</strong></button>').join("");
   workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section><section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
   workspaceView.hidden = false;

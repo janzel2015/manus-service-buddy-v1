@@ -749,6 +749,79 @@ function renderMerchantDashboard() {
   updateMerchantDrawer();
 }
 
+
+async function saveAiPosterToMerchantGallery(detail) {
+  if (!detail || typeof detail.imageDataUrl !== "string" || !detail.imageDataUrl.startsWith("data:image/")) return;
+  try {
+    await ensureMerchantSupabaseSession();
+    const { data: userResult, error: userError } = await customerSupabase.auth.getUser();
+    if (userError) throw userError;
+    const user = userResult?.user;
+    if (!user?.id) throw new Error("Please sign in again to save this poster.");
+    const response = await fetch(detail.imageDataUrl);
+    if (!response.ok) throw new Error("Could not prepare the rendered poster.");
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) throw new Error("The rendered file is not an image.");
+    if (blob.size > 12 * 1024 * 1024) throw new Error("This rendered poster is larger than the 12 MB gallery limit.");
+    const extension = blob.type === "image/jpeg" ? "jpg" : blob.type === "image/webp" ? "webp" : "png";
+    const objectPath = user.id + "/" + Date.now() + "-design-" + Number(detail.design || 1) + "." + extension;
+    const { error: uploadError } = await customerSupabase.storage.from("merchant-ai-gallery")
+      .upload(objectPath, blob, { upsert: false, contentType: blob.type, cacheControl: "3600" });
+    if (uploadError) throw new Error("Could not save poster to your gallery: " + uploadError.message);
+    const { error: rowError } = await customerSupabase.from("merchant_ai_gallery").insert({
+      auth_user_id: user.id, storage_path: objectPath,
+      service_name: String(detail.service || "").slice(0, 80),
+      business_name: String(detail.business || "").slice(0, 80),
+      design_number: Number(detail.design || 1)
+    });
+    if (rowError) {
+      await customerSupabase.storage.from("merchant-ai-gallery").remove([objectPath]);
+      throw new Error("Poster uploaded but gallery record could not be saved: " + rowError.message);
+    }
+    if (document.querySelector("#merchantDashboardGallery")) await loadMerchantAiGallery();
+    showToast("AI poster saved to your gallery");
+  } catch (error) {
+    console.error("AI poster gallery save failed:", error);
+    showToast(error.message || "Could not save AI poster to gallery");
+  }
+}
+
+async function loadMerchantAiGallery() {
+  const container = workspaceView.querySelector("#merchantDashboardGallery");
+  if (!container) return;
+  container.innerHTML = '<p class="merchant-ai-gallery-status">Loading your rendered posters…</p>';
+  try {
+    await ensureMerchantSupabaseSession();
+    const { data: userResult, error: userError } = await customerSupabase.auth.getUser();
+    if (userError) throw userError;
+    const user = userResult?.user;
+    if (!user?.id) throw new Error("Please sign in again to view your gallery.");
+    const { data: rows, error } = await customerSupabase.from("merchant_ai_gallery")
+      .select("id,storage_path,service_name,business_name,design_number,created_at")
+      .eq("auth_user_id", user.id).order("created_at", { ascending: false });
+    if (error) throw error;
+    if (!rows || !rows.length) {
+      container.innerHTML = '<div class="workspace-empty"><strong>No AI posters saved yet</strong><span>Render a poster in AI Marketing and it will appear here automatically. No manual upload is needed.</span><button type="button" data-action="go-marketing" data-marketing-tab="poster">Create your first poster</button></div>';
+      return;
+    }
+    const cards = await Promise.all(rows.map(async (item) => {
+      const { data: signed, error: signedError } = await customerSupabase.storage.from("merchant-ai-gallery").createSignedUrl(item.storage_path, 3600);
+      if (signedError || !signed || !signed.signedUrl) return "";
+      const title = item.service_name || "AI poster";
+      const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : "";
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      return '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' · Design ' + Number(item.design_number || 1) + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button></div></article>';
+    }));
+    const visibleCards = cards.filter(Boolean);
+    container.innerHTML = visibleCards.length
+      ? '<p class="merchant-ai-gallery-status">' + visibleCards.length + ' saved AI poster' + (visibleCards.length === 1 ? "" : "s") + '</p><div class="merchant-ai-gallery-grid">' + visibleCards.join("") + '</div>'
+      : '<div class="workspace-empty"><strong>Your saved posters could not be loaded</strong><span>Refresh the gallery to try again.</span><button type="button" data-gallery-refresh>Refresh gallery</button></div>';
+  } catch (error) {
+    console.error("Merchant AI gallery load failed:", error);
+    container.innerHTML = '<div class="workspace-empty"><strong>Gallery could not load</strong><span>' + escapeDirectoryText(error.message || "Check your connection and try again.") + '</span><button type="button" data-gallery-refresh>Try again</button></div>';
+  }
+}
+
 async function ensureMerchantSupabaseSession() {
   if (!customerSupabase) throw new Error("Supabase authentication is not ready. Please refresh and sign in again.");
   const saved = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
@@ -824,20 +897,13 @@ function renderWorkspace(page) {
     pages.Services = workspaceCard("My services", "Manage the categories customers can find your business under.", '<div class="merchant-services-summary">' + (selected.length ? selected.map(name => '<span>' + escapeDirectoryText(name) + '</span>').join("") : '<p class="workspace-empty">No services selected yet. Add the services you offer.</p>') + '</div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>');
   }
   if (page === "Gallery") {
-    let selected = [];
-    try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
-    const chosenCategories = categories.filter(([name]) => selected.includes(name));
-    const galleryCategories = chosenCategories.length ? chosenCategories : categories.slice(0, 1);
-    const galleryMarkup = galleryCategories.map(([name, emoji]) => {
-      const gallery = getMerchantDemoGallery({name, category:{name}});
-      return '<section class="merchant-dashboard-gallery-category"><h3>' + emoji + ' ' + escapeDirectoryText(name) + '</h3><div class="merchant-dashboard-gallery-grid">' + gallery.map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.url) + '" alt="' + escapeDirectoryText(item.caption) + '" onerror="this.closest(\'figure\').classList.add(\'image-missing\')"><figcaption>' + escapeDirectoryText(item.caption) + '</figcaption></figure>').join("") + '</div></section>';
-    }).join("");
-    pages.Gallery = workspaceCard("Public gallery", "Preview sample portfolio images for the services you selected. Replace sample images with your own completed-work photos when your upload gallery is connected.", '<div id="merchantDashboardGallery">' + (selected.length ? galleryMarkup : '<div class="workspace-empty"><strong>Choose your services first</strong><span>Add your service categories to preview their matching gallery images.</span></div>') + '</div><p class="merchant-gallery-demo-note">Sample photos are examples only; they are not claimed as work completed by your business.</p><button type="button" class="merchant-add-services" data-open-services>＋ Manage services</button>');
+    pages.Gallery = workspaceCard("My AI gallery", "Every poster rendered with AI Marketing is saved here automatically. This gallery is private to your merchant account; manual uploads are not available.", '<div id="merchantDashboardGallery"><p class="merchant-ai-gallery-status">Loading your rendered posters…</p></div>');
   }
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Dashboard</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Some dashboard sections are awaiting their Supabase data connection.</p>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
+  if (page === "Gallery") loadMerchantAiGallery();
   const settings = JSON.parse(localStorage.getItem("sb-settings") || "{}");
   const reduce = workspaceView.querySelector('[name="reduceMotion"]');
   const compact = workspaceView.querySelector('[name="compactCards"]');
@@ -928,6 +994,23 @@ workspaceView.addEventListener("click", async (event) => {
   if (event.target.closest("[data-save-services]")) { await saveMerchantServices(); return; }
   if (event.target.closest("[data-close-services]")) { document.querySelector("#merchantServicesDialog")?.remove(); return; }
   if (event.target.closest("[data-merchant-gallery]")) { navigateTo("Gallery"); return; }
+  if (event.target.closest("[data-gallery-refresh]")) { await loadMerchantAiGallery(); return; }
+  const galleryDownload = event.target.closest("[data-gallery-download]");
+  if (galleryDownload) {
+    const url = galleryDownload.dataset.galleryDownload;
+    const filename = galleryDownload.dataset.galleryFilename || "service-buddy-ai-poster.png";
+    galleryDownload.disabled = true;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Could not download this poster.");
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (error) { showToast(error.message || "Download failed"); }
+    finally { galleryDownload.disabled = false; }
+    return;
+  }
   const googleLoginButton = event.target.closest("[data-merchant-google-login]");
   if (googleLoginButton) {
     await startMerchantGoogleLogin(googleLoginButton);
@@ -954,6 +1037,10 @@ workspaceView.addEventListener("click", async (event) => {
     }
   }
 });
+window.addEventListener("sb:ai-poster-rendered", (event) => {
+  saveAiPosterToMerchantGallery(event.detail);
+});
+
 workspaceView.addEventListener("change", (event) => {
   if (event.target.id === "merchantAvatarFile") {
     const file = event.target.files?.[0]; if (!file) return;

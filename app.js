@@ -222,8 +222,11 @@ function renderMerchantCards(merchants) {
   const price=priceService?'<span class="pro-price">₱'+Number(priceService.price).toLocaleString("en-PH")+(priceService.price_unit?'/'+escapeDirectoryText(priceService.price_unit):"")+'</span>':"";
   const profile=photo?'<img class="pro-avatar" loading="lazy" src="'+escapeDirectoryText(photo)+'" alt="'+escapeDirectoryText(merchant.name)+' profile photo" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':"";
   const avatar='<div class="pro-avatar-wrap">'+profile+'<span class="pro-avatar-fallback" '+(photo?'hidden':"")+'>'+escapeDirectoryText(initials||"P")+'</span>'+(merchant.is_verified?'<span class="pro-verified" aria-label="Verified provider">✓</span>':"")+'</div>';
-  const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery and book" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'"><span aria-hidden="true">▧</span><small>GALLERY</small></button>';
-  return '<article class="directory-card pro-card">'+avatar+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">• '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<a class="pro-call-btn" href="tel:'+escapeDirectoryText(phone)+'">Call provider</a>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
+  const profileData={id:merchant.id,name:fullName,category:merchant.category?.name||"Service provider",description:merchant.description||serviceNames||"Professional local service",city:merchant.city||"",province:merchant.province||"",phone,email:merchant.email||"",verified:!!merchant.is_verified,services:services.map((item)=>({name:item.name||"Service",price:item.price??null,price_unit:item.price_unit||""})),gallery};
+  const profileJson=escapeDirectoryText(JSON.stringify(profileData));
+  const profileButton='<button type="button" class="pro-profile-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'">'+avatar+'<span class="pro-profile-hint">View profile</span></button>';
+  const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery" data-merchant-profile="'+profileJson+'"><span aria-hidden="true">▧</span><small>GALLERY</small></button>';
+  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">• '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
  }).join("");
 }
 
@@ -517,6 +520,48 @@ function openMerchantGallery(button) {
   document.body.append(dialog);
 }
 
+/* Public merchant profile: guest-friendly; actions remain behind customer login. */
+function openMerchantProfile(trigger) {
+  document.querySelector("#merchantProfileDialog")?.remove();
+  let profile={};
+  try { profile=JSON.parse(trigger.dataset.merchantProfile||"{}"); } catch {}
+  const services=Array.isArray(profile.services)?profile.services:[];
+  const gallery=Array.isArray(profile.gallery)&&profile.gallery.length?profile.gallery:getMerchantDemoGallery({name:profile.category});
+  const location=[profile.city,profile.province].filter(Boolean).join(", ");
+  const serviceMarkup=services.length?services.map((service)=>'<li><span>'+escapeDirectoryText(service.name)+'</span>'+(service.price!==null&&service.price!==undefined&&service.price!==""?'<strong>₱'+Number(service.price).toLocaleString("en-PH")+(service.price_unit?'/'+escapeDirectoryText(service.price_unit):"")+'</strong>':'<small>Ask for a quote</small>')+'</li>').join(""):'<li><span>Contact provider for available services</span></li>';
+  const dialog=document.createElement("div");
+  dialog.id="merchantProfileDialog";
+  dialog.className="booking-overlay merchant-profile-overlay";
+  dialog.innerHTML='<section class="booking-dialog merchant-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantProfileTitle">'+
+    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC MERCHANT PROFILE</span><h2 id="merchantProfileTitle">'+escapeDirectoryText(profile.name||"Service provider")+(profile.verified?' <span class="profile-verified-mark" aria-label="Verified">✓</span>':'')+'</h2><p class="profile-category">'+escapeDirectoryText(profile.category||"Local service")+(location?' · '+escapeDirectoryText(location):"")+'</p></div><button type="button" class="booking-close" aria-label="Close profile">×</button></div>'+
+    '<p class="booking-intro">'+escapeDirectoryText(profile.description||"Professional local service provider.")+'</p>'+
+    '<section class="profile-services"><h3>Services & pricing</h3><ul>'+serviceMarkup+'</ul></section>'+
+    '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Public portfolio</strong><span>Browse without signing in</span></div><div class="booking-gallery-grid">'+gallery.slice(0,12).map((item)=>'<figure><img loading="lazy" src="'+escapeDirectoryText(item.image_url||item.url||"")+'" alt="'+escapeDirectoryText(item.caption||"Service portfolio")+'"><figcaption>'+escapeDirectoryText(item.caption||"Service work")+'</figcaption></figure>').join("")+'</div></div>'+
+    '<div class="profile-action-row"><button type="button" class="booking-submit profile-book-action">Book this provider</button>'+(profile.phone?'<button type="button" class="profile-contact-action">Call provider</button>':'')+'</div>'+
+    '<p class="profile-guest-note">You can view this profile, services and gallery as a guest. Sign in with Facebook only when you are ready to book or contact the provider.</p></section>';
+  dialog.addEventListener("click",(event)=>{
+    if(event.target===dialog||event.target.closest(".booking-close")){dialog.remove();return;}
+    const img=event.target.closest(".booking-gallery-grid img");
+    if(img){const index=Array.from(dialog.querySelectorAll(".booking-gallery-grid figure")).indexOf(img.closest("figure"));openMerchantImageViewer(gallery,index);}
+  });
+  dialog.querySelector(".profile-book-action")?.addEventListener("click",async()=>{
+    const allowed=await customerHasSession();
+    if(!allowed){dialog.remove();showCustomerLogin({type:"book",merchantId:String(profile.id||"")});return;}
+    const button=document.createElement("button");
+    button.dataset.bookMerchant=String(profile.id||"");
+    button.dataset.merchantName=String(profile.name||"Service provider");
+    button.dataset.services=JSON.stringify(services.map((service)=>service.name));
+    button.dataset.gallery=JSON.stringify(gallery);
+    dialog.remove();openBookingDialog(button);
+  });
+  dialog.querySelector(".profile-contact-action")?.addEventListener("click",async()=>{
+    const href="tel:"+String(profile.phone||"").replace(/[^+0-9]/g,"");
+    const allowed=await customerHasSession();
+    if(!allowed){dialog.remove();showCustomerLogin({type:"call",href});return;}
+    window.location.href=href;
+  });
+  document.body.append(dialog);
+}
 /* Customer booking flow for every merchant card */
 function closeBookingDialog() {
   document.querySelector("#bookingDialog")?.remove();
@@ -565,9 +610,12 @@ function openBookingDialog(button) {
     feedback.className = "booking-feedback";
     feedback.textContent = "Saving your booking request…";
     try {
+      const { data: authData } = await customerSupabase.auth.getSession();
+      const accessToken = authData?.session?.access_token;
+      if (!accessToken) throw new Error("Your customer session expired. Please sign in again.");
       const response = await fetch("/api/bookings", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + accessToken },
         body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => ({}));
@@ -587,6 +635,8 @@ function openBookingDialog(button) {
   dialog.querySelector("input[name='customerName']")?.focus();
 }
 directoryList?.addEventListener("click", async (event) => {
+  const profileTrigger=event.target.closest("[data-merchant-profile]");
+  if(profileTrigger){openMerchantProfile(profileTrigger);return;}
   const galleryButton = event.target.closest(".pro-gallery-btn");
   if (galleryButton) {
     openMerchantGallery(galleryButton);
@@ -595,9 +645,10 @@ directoryList?.addEventListener("click", async (event) => {
   const callLink = event.target.closest(".pro-call-btn");
   if (callLink) {
     event.preventDefault();
+    const href="tel:"+String(callLink.dataset.callPhone||"").replace(/[^+0-9]/g,"");
     const allowed = await customerHasSession();
-    if (allowed) window.location.href = callLink.href;
-    else showCustomerLogin({ type: "call", href: callLink.href });
+    if (allowed) window.location.href = href;
+    else showCustomerLogin({ type: "call", href });
     return;
   }
   const button = event.target.closest(".book-merchant-btn");

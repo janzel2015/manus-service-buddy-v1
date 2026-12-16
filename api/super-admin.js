@@ -50,8 +50,16 @@ export default async function handler(req, res) {
         const [merchants, bookings, services, gallery] = await Promise.all([
           count(cfg, "merchants"), count(cfg, "bookings"), count(cfg, "merchant_services"), count(cfg, "merchant_ai_gallery")
         ]);
-        const pending = await rest(cfg, "merchants?select=id&is_active=eq.false");
-        return send(res, 200, { admin, overview: { merchants, bookings, services, gallery, pendingMerchants: pending.data?.length ?? null } });
+        // Pending count is optional: older merchant schemas may not have is_active yet.
+        // Do not block the entire dashboard when this optional metric is unavailable.
+        let pendingMerchants = null;
+        try {
+          const pending = await rest(cfg, "merchants?select=id&is_active=eq.false");
+          pendingMerchants = pending.data?.length ?? null;
+        } catch (error) {
+          console.warn("Super Admin pending merchant count unavailable:", error.message);
+        }
+        return send(res, 200, { admin, overview: { merchants, bookings, services, gallery, pendingMerchants } });
       }
       if (section === "merchants") {
         const result = await rest(cfg, "merchants?select=id,name,email,phone,city,province,is_active,is_verified,created_at&order=created_at.desc&limit=200");

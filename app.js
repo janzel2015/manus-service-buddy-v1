@@ -1056,7 +1056,7 @@ async function loadMerchantAiGallery() {
     privateRows = privateResult.data || [];
     privateError = privateResult.error || null;
 
-    const publicCards = (publicRows || []).map((item) => '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>Visible to customers</small><button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove from public</button></div></article>').join("");
+    const publicCards = (publicRows || []).map((item) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>Visible to customers</small><button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove from public</button></div></article>').join("");
 
     let privateMarkup = "";
     if (privateError) {
@@ -1069,7 +1069,7 @@ async function loadMerchantAiGallery() {
         const title = item.service_name || "AI poster";
         const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : "";
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' · Design ' + Number(item.design_number || 1) + (item.public_gallery_id ? ' · Public' : ' · Private') + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button>' + (item.public_gallery_id ? '<button type="button" disabled>Already public</button>' : '<button type="button" data-publish-one="' + escapeDirectoryText(item.id) + '">Move to public gallery</button>') + '</div></article>';
+        return '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' · Design ' + Number(item.design_number || 1) + (item.public_gallery_id ? ' · Public' : ' · Private') + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button>' + (item.public_gallery_id ? '<button type="button" disabled>Already public</button>' : '<button type="button" data-publish-one="' + escapeDirectoryText(item.id) + '">Move to public gallery</button>') + '</div></article>';
       }));
       privateMarkup = (privateRows.length ? '<div class="merchant-publish-toolbar"><label><input type="checkbox" data-select-all-private> Select all private posters</label><button type="button" data-publish-selected>Bulk move to Public Gallery</button></div><div class="merchant-ai-gallery-grid">' + privateCards.map((card,index) => {
         const row = privateRows[index];
@@ -1281,6 +1281,12 @@ document.querySelector("#startAiSearchButton")?.addEventListener("click", async 
 });
 
 workspaceView.addEventListener("click", async (event) => {
+  const posterImage = event.target.closest("[data-open-poster]");
+  if (posterImage) {
+    const caption = posterImage.alt || "AI poster";
+    openMerchantImageViewer([{ image_url: posterImage.currentSrc || posterImage.src, caption }], 0);
+    return;
+  }
   const removeFavorite = event.target.closest("[data-remove-favorite]");
   if (removeFavorite) {
     const favorites = getCustomerFavorites().filter((item) => String(item.id) !== String(removeFavorite.dataset.removeFavorite));

@@ -49,8 +49,49 @@ export default async function handler(req, res) {
     });
     if (!authResponse.ok) return sendJson(res, 401, { error: "Your customer session is invalid or expired. Please sign in again." });
     const authenticatedUser = await authResponse.json();
-    const accountType = String(authenticatedUser?.user_metadata?.account_type || authenticatedUser?.user_metadata?.role || authenticatedUser?.app_metadata?.role || "").toLowerCase();
-    if (accountType === "merchant") return sendJson(res, 403, { error: "Merchant accounts cannot submit customer bookings. Please sign in with a customer account." });
+    const accountType = String(
+      authenticatedUser?.user_metadata?.account_type ||
+      authenticatedUser?.user_metadata?.role ||
+      authenticatedUser?.app_metadata?.role ||
+      ""
+    ).trim().toLowerCase();
+    if (accountType === "merchant") {
+      return sendJson(res, 403, { error: "Merchant accounts cannot submit customer bookings. Please sign in with a customer account." });
+    }
+
+    // Customer sign-in is Facebook-only. Do not treat an arbitrary valid
+    // Supabase session (including one with missing role metadata) as a customer.
+    const authProviders = Array.isArray(authenticatedUser?.app_metadata?.providers)
+      ? authenticatedUser.app_metadata.providers.map((provider) => String(provider).toLowerCase())
+      : [];
+    const authProvider = String(authenticatedUser?.app_metadata?.provider || "").toLowerCase();
+    if (authProvider !== "facebook" && !authProviders.includes("facebook")) {
+      return sendJson(res, 403, { error: "Only signed-in customer accounts using Facebook can submit bookings." });
+    }
+
+    // Also reject any user already linked to a merchant directory record,
+    // even if their Auth metadata or provider information is incomplete.
+    const merchantCheckParams = new URLSearchParams({
+      select: "id",
+      auth_user_id: "eq." + authenticatedUser.id,
+      limit: "1"
+    });
+    const merchantCheckResponse = await fetch(config.url + "/rest/v1/merchants?" + merchantCheckParams, {
+      headers: {
+        apikey: config.key,
+        Authorization: "Bearer " + config.key,
+        Accept: "application/json"
+      },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!merchantCheckResponse.ok) {
+      console.error("Booking merchant-role lookup failed:", merchantCheckResponse.status);
+      return sendJson(res, 503, { error: "We could not verify your customer account. Please try again later." });
+    }
+    const linkedMerchantRows = await merchantCheckResponse.json();
+    if (linkedMerchantRows.length) {
+      return sendJson(res, 403, { error: "Merchant accounts cannot submit customer bookings. Please sign in with a customer account." });
+    }
 
     const body = req.body && typeof req.body === "object"
       ? req.body

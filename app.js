@@ -419,7 +419,7 @@ async function startCustomerFacebookLogin() {
       }
       try {
         const { data: sessionData } = await customerSupabase.auth.getSession();
-        if (sessionData?.session?.user) {
+        if (isFacebookCustomerSession(sessionData?.session)) {
           window.clearInterval(poll);
           const action = pendingCustomerAction;
           pendingCustomerAction = null;

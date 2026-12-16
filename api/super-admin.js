@@ -1,0 +1,102 @@
+const noStore = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+function send(res, status, data) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...noStore }); res.end(JSON.stringify(data)); }
+function config() {
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
+  const anon = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  return url && key && anon ? { url, key, anon } : null;
+}
+async function rest(cfg, path, options = {}) {
+  const response = await fetch(cfg.url + "/rest/v1/" + path, {
+    ...options,
+    headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, Accept: "application/json", ...(options.headers || {}) },
+    signal: AbortSignal.timeout(12000)
+  });
+  const body = await response.text();
+  let data = null; try { data = body ? JSON.parse(body) : null; } catch { data = body; }
+  if (!response.ok) throw Object.assign(new Error(data?.message || data?.hint || "Supabase request failed"), { status: response.status, details: data });
+  return { data, headers: response.headers };
+}
+async function count(cfg, table) {
+  try { const r = await rest(cfg, table + "?select=id", { method: "HEAD", headers: { Prefer: "count=exact" } }); return Number((r.headers.get("content-range") || "").split("/")[1]) || 0; }
+  catch { return null; }
+}
+async function requireAdmin(req, cfg) {
+  const token = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) throw Object.assign(new Error("Sign in to continue."), { status: 401 });
+  const auth = await fetch(cfg.url + "/auth/v1/user", { headers: { apikey: cfg.anon, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000) });
+  if (!auth.ok) throw Object.assign(new Error("Your session is invalid or expired. Sign in again."), { status: 401 });
+  const user = await auth.json();
+  const membership = await rest(cfg, "platform_admins?select=auth_user_id,role,is_active,display_name&auth_user_id=eq." + encodeURIComponent(user.id) + "&is_active=eq.true&limit=1");
+  if (!membership.data?.length) throw Object.assign(new Error("This account is not authorized to access the Super Admin dashboard."), { status: 403 });
+  return { user, admin: membership.data[0] };
+}
+async function audit(cfg, actor, action, targetType, targetId, details = {}) {
+  try {
+    await rest(cfg, "platform_admin_audit_logs", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ actor_user_id: actor, action, target_type: targetType, target_id: targetId || null, details }) });
+  } catch (error) { console.error("Admin audit write failed:", error.message); }
+}
+export default async function handler(req, res) {
+  if (req.method !== "GET" && req.method !== "POST") { res.setHeader("Allow", "GET, POST"); return send(res, 405, { error: "Method not allowed" }); }
+  const cfg = config();
+  if (!cfg) return send(res, 503, { error: "Super Admin is not configured. Set the Supabase URL, anon key, and service-role key in Vercel environment variables." });
+  try {
+    const { user, admin } = await requireAdmin(req, cfg);
+    if (req.method === "GET") {
+      const url = new URL(req.url, "https://service-buddy.invalid");
+      const section = url.searchParams.get("section") || "overview";
+      if (section === "overview") {
+        const [merchants, bookings, services, gallery] = await Promise.all([
+          count(cfg, "merchants"), count(cfg, "bookings"), count(cfg, "merchant_services"), count(cfg, "merchant_ai_gallery")
+        ]);
+        const pending = await rest(cfg, "merchants?select=id&is_active=eq.false");
+        return send(res, 200, { admin, overview: { merchants, bookings, services, gallery, pendingMerchants: pending.data?.length ?? null } });
+      }
+      if (section === "merchants") {
+        const result = await rest(cfg, "merchants?select=id,name,email,phone,city,province,is_active,is_verified,created_at&order=created_at.desc&limit=200");
+        return send(res, 200, { admin, items: result.data || [] });
+      }
+      if (section === "bookings") {
+        const result = await rest(cfg, "bookings?select=*&order=created_at.desc&limit=200");
+        return send(res, 200, { admin, items: result.data || [] });
+      }
+      if (section === "customers") {
+        const response = await fetch(cfg.url + "/auth/v1/admin/users?page=1&per_page=200", { headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key }, signal: AbortSignal.timeout(12000) });
+        if (!response.ok) throw new Error("Could not load customer accounts from Supabase Auth.");
+        const data = await response.json();
+        const users = (data.users || []).filter(u => {
+          const role = String(u.user_metadata?.account_type || u.user_metadata?.role || u.app_metadata?.role || "").toLowerCase();
+          return role !== "merchant";
+        }).map(u => ({ id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at, banned_until: u.banned_until, provider: u.app_metadata?.provider || "" }));
+        return send(res, 200, { admin, items: users });
+      }
+      return send(res, 400, { error: "Unknown dashboard section." });
+    }
+    const body = typeof req.body === "object" && req.body ? req.body : JSON.parse(typeof req.body === "string" ? req.body : "{}");
+    const action = String(body.action || "");
+    if (action === "merchant-status") {
+      const id = String(body.id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: "Invalid merchant ID." });
+      const patch = {};
+      if (typeof body.is_active === "boolean") patch.is_active = body.is_active;
+      if (typeof body.is_verified === "boolean") patch.is_verified = body.is_verified;
+      if (!Object.keys(patch).length) return send(res, 400, { error: "No merchant changes supplied." });
+      await rest(cfg, "merchants?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(patch) });
+      await audit(cfg, user.id, "merchant.update", "merchant", id, patch);
+      return send(res, 200, { success: true });
+    }
+    if (action === "booking-status") {
+      const id = String(body.id || "");
+      const status = String(body.status || "");
+      if (!id || !["pending", "confirmed", "completed", "cancelled", "rejected"].includes(status)) return send(res, 400, { error: "Invalid booking status." });
+      await rest(cfg, "bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ status }) });
+      await audit(cfg, user.id, "booking.status", "booking", id, { status });
+      return send(res, 200, { success: true });
+    }
+    return send(res, 400, { error: "Unknown admin action." });
+  } catch (error) {
+    console.error("Super Admin API:", error.message, error.details || "");
+    return send(res, error.status || 500, { error: error.status ? error.message : "The Super Admin request failed. Check the server logs and database setup." });
+  }
+}

@@ -12,7 +12,8 @@ function sendJson(res, status, payload) {
 function getConfig() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
-  return url && key ? { url, key } : null;
+  const anonKey = process.env.SUPABASE_ANON_KEY || key;
+  return url && key ? { url, key, anonKey } : null;
 }
 
 function text(value, max) {
@@ -39,6 +40,18 @@ export default async function handler(req, res) {
   if (!config) return sendJson(res, 503, { error: "Booking service is not configured on the server." });
 
   try {
+    const authorization = String(req.headers.authorization || "");
+    const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1] || "";
+    if (!accessToken) return sendJson(res, 401, { error: "Please sign in with Facebook before sending a booking request." });
+    const authResponse = await fetch(config.url + "/auth/v1/user", {
+      headers: { apikey: config.anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!authResponse.ok) return sendJson(res, 401, { error: "Your customer session is invalid or expired. Please sign in again." });
+    const authenticatedUser = await authResponse.json();
+    const accountType = String(authenticatedUser?.user_metadata?.account_type || authenticatedUser?.user_metadata?.role || authenticatedUser?.app_metadata?.role || "").toLowerCase();
+    if (accountType === "merchant") return sendJson(res, 403, { error: "Merchant accounts cannot submit customer bookings. Please sign in with a customer account." });
+
     const body = req.body && typeof req.body === "object"
       ? req.body
       : JSON.parse(typeof req.body === "string" ? req.body : "{}");

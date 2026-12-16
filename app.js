@@ -1024,15 +1024,28 @@ async function loadMerchantAiGallery() {
     if (authError) throw authError;
     const user = authData?.user;
     if (!user?.id) throw new Error("Please sign in again to view your gallery.");
-    const merchant = await getMerchantDirectoryRecord(user);
+    // A merchant Auth account may exist before it has a public directory row.
+    // Keep the private AI gallery usable while reporting the missing public link.
+    let merchant = null;
+    let publicRows = [];
+    let publicError = null;
+    try {
+      merchant = await getMerchantDirectoryRecord(user);
+    } catch (directoryError) {
+      publicError = directoryError;
+      console.warn("Merchant directory profile is not linked yet:", directoryError);
+    }
 
-    // Load the customer-facing portfolio independently. A private AI gallery
-    // schema or storage issue must never hide images already published publicly.
-    const { data: publicRows, error: publicError } = await customerSupabase.from("merchant_gallery")
-      .select("id,image_url,caption,sort_order,created_at")
-      .eq("merchant_id", merchant.id)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
+    // Load the customer-facing portfolio only when a directory profile exists.
+    if (merchant?.id) {
+      const publicResult = await customerSupabase.from("merchant_gallery")
+        .select("id,image_url,caption,sort_order,created_at")
+        .eq("merchant_id", merchant.id)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      publicRows = publicResult.data || [];
+      publicError = publicResult.error || null;
+    }
 
     let privateRows = [];
     let privateError = null;
@@ -1065,7 +1078,7 @@ async function loadMerchantAiGallery() {
     }
 
     const publicSection = publicError
-      ? '<div class="workspace-empty"><strong>Public Gallery could not load</strong><span>' + escapeDirectoryText(publicError.message || "Check merchant_gallery table permissions.") + '</span><button type="button" data-gallery-refresh>Try again</button></div>'
+      ? '<div class="workspace-empty"><strong>Public Gallery is not linked yet</strong><span>' + escapeDirectoryText(publicError.message || "Check merchant_gallery table permissions.") + '</span><small>Save or link your merchant directory profile before publishing posters for customers.</small><button type="button" data-merchant-profile>Open merchant profile</button></div>'
       : ((publicRows || []).length
         ? '<div class="merchant-ai-gallery-grid">' + publicCards + '</div>'
         : '<div class="workspace-empty"><strong>No public images yet</strong><span>Publish AI posters below to display them on your customer-facing merchant profile.</span></div>');

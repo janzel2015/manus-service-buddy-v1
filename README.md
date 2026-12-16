@@ -45,3 +45,30 @@ git push --force-with-lease origin main
 - Customer browsing should remain available to guests.
 - Require customer authentication for protected actions such as booking and other account-based interactions.
 - Merchant and Super Admin experiences remain separate from the customer experience.
+
+
+## Customer-side functionality status
+
+The approved customer interface remains the visual baseline. Customer-side improvements are additive and should not replace the existing home design.
+
+Already implemented in the customer flow:
+- Guest browsing of active merchants, service details, and public galleries.
+- Merchant profile dialog with service pricing, verification indicator, and public portfolio.
+- Full-screen gallery viewer with swipe, arrow, and keyboard navigation.
+- Facebook authentication gate before customer booking and calling.
+- Server-side booking endpoint that validates the Supabase session and verifies that the selected merchant service is active.
+- Category-based provider discovery.
+
+Added:
+- Customer Favorites in the existing side drawer.
+- Heart control on existing merchant cards.
+- Favorite list with remove action.
+- Favorites persist in local browser storage on the current device; they are not yet synchronized across devices or customer accounts.
+
+Not yet implemented as a complete customer feature:
+- Authenticated customer booking history/status page and customer notifications.
+- In-app customer/merchant messaging.
+- Customer-submitted reviews and ratings.
+- Server-synchronized favorites.
+
+Do not represent these pending items as complete until their database schema, authorization, UI, and end-to-end tests are implemented.

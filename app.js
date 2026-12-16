@@ -1017,7 +1017,7 @@ async function saveAiPosterToMerchantGallery(detail) {
 async function loadMerchantAiGallery() {
   const container = workspaceView.querySelector("#merchantDashboardGallery");
   if (!container) return;
-  container.innerHTML = '<p class="merchant-ai-gallery-status">Loading your galleries…</p>';
+  container.innerHTML = '<p class="merchant-ai-gallery-status">Loading your public and private galleries…</p>';
   try {
     await ensureMerchantSupabaseSession();
     const { data: authData, error: authError } = await customerSupabase.auth.getUser();
@@ -1025,29 +1025,54 @@ async function loadMerchantAiGallery() {
     const user = authData?.user;
     if (!user?.id) throw new Error("Please sign in again to view your gallery.");
     const merchant = await getMerchantDirectoryRecord(user);
-    const [{ data: privateRows, error: privateError }, { data: publicRows, error: publicError }] = await Promise.all([
-      customerSupabase.from("merchant_ai_gallery").select("id,storage_path,service_name,business_name,design_number,public_gallery_id,created_at").eq("auth_user_id", user.id).order("created_at", { ascending: false }),
-      customerSupabase.from("merchant_gallery").select("id,image_url,caption,sort_order,created_at").eq("merchant_id", merchant.id).order("sort_order", { ascending: true }).order("created_at", { ascending: false })
-    ]);
-    if (privateError) throw privateError;
-    if (publicError) throw publicError;
-    const publicCards = (publicRows || []).map((item) => '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant poster") + '"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public poster") + '</strong><small>Visible to customers</small><button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove from public</button></div></article>').join("");
-    const privateCards = await Promise.all((privateRows || []).map(async (item) => {
-      const { data: signed, error: signedError } = await customerSupabase.storage.from("merchant-ai-gallery").createSignedUrl(item.storage_path, 3600);
-      if (signedError || !signed?.signedUrl) return "";
-      const title = item.service_name || "AI poster";
-      const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : "";
-      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      return '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' · Design ' + Number(item.design_number || 1) + (item.public_gallery_id ? ' · Public' : ' · Private') + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button>' + (item.public_gallery_id ? '<button type="button" disabled>Already public</button>' : '<button type="button" data-publish-one="' + escapeDirectoryText(item.id) + '">Move to public gallery</button>') + '</div></article>';
-    }));
-    container.innerHTML = '<section class="merchant-public-gallery-section"><h3>Public Gallery <span>' + (publicRows || []).length + '</span></h3><p>Customers can see these posters on your merchant profile.</p>' +
-      ((publicRows || []).length ? '<div class="merchant-ai-gallery-grid">' + publicCards + '</div>' : '<div class="workspace-empty"><strong>No public posters yet</strong><span>Choose AI posters below and move them to your Public Gallery.</span></div>') + '</section>' +
-      '<section class="merchant-private-gallery-section"><h3>My AI Gallery <span>' + (privateRows || []).length + '</span></h3><p>All rendered AI posters are saved here automatically. Select several and publish them together.</p>' +
-      ((privateRows || []).length ? '<div class="merchant-publish-toolbar"><label><input type="checkbox" data-select-all-private> Select all private posters</label><button type="button" data-publish-selected>Bulk move to Public Gallery</button></div><div class="merchant-ai-gallery-grid">' + privateCards.map((card,index) => {
+
+    // Load the customer-facing portfolio independently. A private AI gallery
+    // schema or storage issue must never hide images already published publicly.
+    const { data: publicRows, error: publicError } = await customerSupabase.from("merchant_gallery")
+      .select("id,image_url,caption,sort_order,created_at")
+      .eq("merchant_id", merchant.id)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    let privateRows = [];
+    let privateError = null;
+    const privateResult = await customerSupabase.from("merchant_ai_gallery")
+      .select("id,storage_path,service_name,business_name,design_number,public_gallery_id,created_at")
+      .eq("auth_user_id", user.id)
+      .order("created_at", { ascending: false });
+    privateRows = privateResult.data || [];
+    privateError = privateResult.error || null;
+
+    const publicCards = (publicRows || []).map((item) => '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>Visible to customers</small><button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove from public</button></div></article>').join("");
+
+    let privateMarkup = "";
+    if (privateError) {
+      console.error("Private AI gallery load failed:", privateError);
+      privateMarkup = '<div class="workspace-empty"><strong>AI Gallery could not load</strong><span>' + escapeDirectoryText(privateError.message || "Check the merchant AI gallery table permissions.") + '</span></div>';
+    } else {
+      const privateCards = await Promise.all(privateRows.map(async (item) => {
+        const { data: signed, error: signedError } = await customerSupabase.storage.from("merchant-ai-gallery").createSignedUrl(item.storage_path, 3600);
+        if (signedError || !signed?.signedUrl) return "";
+        const title = item.service_name || "AI poster";
+        const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : "";
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        return '<article class="merchant-ai-gallery-card"><img loading="lazy" src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' · Design ' + Number(item.design_number || 1) + (item.public_gallery_id ? ' · Public' : ' · Private') + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button>' + (item.public_gallery_id ? '<button type="button" disabled>Already public</button>' : '<button type="button" data-publish-one="' + escapeDirectoryText(item.id) + '">Move to public gallery</button>') + '</div></article>';
+      }));
+      privateMarkup = (privateRows.length ? '<div class="merchant-publish-toolbar"><label><input type="checkbox" data-select-all-private> Select all private posters</label><button type="button" data-publish-selected>Bulk move to Public Gallery</button></div><div class="merchant-ai-gallery-grid">' + privateCards.map((card,index) => {
         const row = privateRows[index];
         return card ? card.replace('<article class="merchant-ai-gallery-card">','<article class="merchant-ai-gallery-card" data-private-gallery-card="' + escapeDirectoryText(row.id) + '">').replace('<div class="merchant-ai-gallery-meta">','<div class="merchant-ai-gallery-meta"><label class="merchant-publish-choice"><input type="checkbox" data-publish-ai-id="' + escapeDirectoryText(row.id) + '"' + (row.public_gallery_id ? ' disabled checked' : '') + '> Select to publish</label>') : '';
-      }).filter(Boolean).join("") + '</div>' : '<div class="workspace-empty"><strong>No AI posters saved yet</strong><span>Render posters in AI Marketing. They will be saved here automatically.</span><button type="button" data-action="go-marketing" data-marketing-tab="poster">Create posters</button></div>') + '</section>';
-    await refreshPosterPublishControls();
+      }).filter(Boolean).join("") + '</div>' : '<div class="workspace-empty"><strong>No AI posters saved yet</strong><span>Render posters in AI Marketing. They will appear here automatically.</span><button type="button" data-action="go-marketing" data-marketing-tab="poster">Create posters</button></div>');
+    }
+
+    const publicSection = publicError
+      ? '<div class="workspace-empty"><strong>Public Gallery could not load</strong><span>' + escapeDirectoryText(publicError.message || "Check merchant_gallery table permissions.") + '</span><button type="button" data-gallery-refresh>Try again</button></div>'
+      : ((publicRows || []).length
+        ? '<div class="merchant-ai-gallery-grid">' + publicCards + '</div>'
+        : '<div class="workspace-empty"><strong>No public images yet</strong><span>Publish AI posters below to display them on your customer-facing merchant profile.</span></div>');
+
+    container.innerHTML = '<section class="merchant-public-gallery-section"><h3>Public Gallery <span>' + (publicRows || []).length + '</span></h3><p>These are the images customers can see on your merchant profile.</p>' + publicSection + '</section>' +
+      '<section class="merchant-private-gallery-section"><h3>My AI Gallery <span>' + (privateRows || []).length + '</span></h3><p>Rendered AI posters are saved here. Select posters to publish them for customers.</p>' + privateMarkup + '</section>';
+    if (!publicError && !privateError) await refreshPosterPublishControls();
   } catch (error) {
     console.error("Merchant gallery load failed:", error);
     container.innerHTML = '<div class="workspace-empty"><strong>Gallery could not load</strong><span>' + escapeDirectoryText(error.message || "Check your connection and try again.") + '</span><button type="button" data-gallery-refresh>Try again</button></div>';

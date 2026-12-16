@@ -61,8 +61,7 @@ Already implemented in the customer flow:
 
 Added:
 - Customer Favorites in the existing side drawer.
-- Heart control on existing merchant cards.
-- Favorite list with remove action.
+- Favorites list with remove action; favorite management entry points are being refined to avoid changing merchant card layout.
 - Favorites persist in local browser storage on the current device; they are not yet synchronized across devices or customer accounts.
 
 Not yet implemented as a complete customer feature:

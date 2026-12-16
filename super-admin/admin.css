@@ -80,3 +80,6 @@ input,select,textarea{font-size:16px}
  .security-note{padding-top:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Respect the HTML hidden attribute even on elements with explicit display rules. */
+[hidden]{display:none!important}

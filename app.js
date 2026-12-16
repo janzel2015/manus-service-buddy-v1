@@ -291,12 +291,17 @@ function initCustomerAuth() {
         showToast("Merchant signed in with Google");
       }
       if (session?.user && pendingCustomerAction) {
-        const action = pendingCustomerAction;
-        pendingCustomerAction = null;
-        document.querySelector("#customerLoginDialog")?.remove();
-        if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
-        customerLoginPopup = null;
-        continueCustomerAction(action);
+        if (isFacebookCustomerSession(session)) {
+          const action = pendingCustomerAction;
+          pendingCustomerAction = null;
+          document.querySelector("#customerLoginDialog")?.remove();
+          if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
+          customerLoginPopup = null;
+          continueCustomerAction(action);
+        } else {
+          const note = document.querySelector(".customer-login-note");
+          if (note) note.textContent = "Please sign in with a Facebook customer account to continue. Merchant accounts cannot call or book.";
+        }
       }
     });
   } catch (error) {
@@ -449,9 +454,28 @@ function continueCustomerAction(action) {
     window.location.href = action.href;
   }
 }
+function isFacebookCustomerSession(session) {
+  const user = session?.user;
+  if (!user) return false;
+  const appMetadata = user.app_metadata || {};
+  const providers = Array.isArray(appMetadata.providers)
+    ? appMetadata.providers.map((provider) => String(provider).toLowerCase())
+    : [];
+  const primaryProvider = String(appMetadata.provider || "").toLowerCase();
+  const accountRole = String(
+    user.user_metadata?.account_type ||
+    user.user_metadata?.role ||
+    appMetadata.role ||
+    ""
+  ).toLowerCase();
+  return (primaryProvider === "facebook" || providers.includes("facebook")) &&
+    accountRole !== "merchant";
+}
 function customerHasSession() {
-  if (!customerSupabase) return false;
-  return customerSupabase.auth.getSession().then(({data}) => !!data?.session?.user).catch(() => false);
+  if (!customerSupabase) return Promise.resolve(false);
+  return customerSupabase.auth.getSession()
+    .then(({data}) => isFacebookCustomerSession(data?.session))
+    .catch(() => false);
 }
 
 /* Full-screen customer image viewer with swipe, arrows, and keyboard navigation. */

@@ -226,10 +226,40 @@ function renderMerchantCards(merchants) {
   const profileJson=escapeDirectoryText(JSON.stringify(profileData));
   const profileButton='<button type="button" class="pro-profile-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'">'+avatar+'<span class="pro-profile-hint">View profile</span></button>';
   const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery" data-merchant-profile="'+profileJson+'"><span aria-hidden="true">▧</span><small>GALLERY</small></button>';
-  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">• '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
+  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">• '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="pro-favorite-btn" data-favorite-merchant="'+escapeDirectoryText(merchant.id)+'" aria-label="Save '+escapeDirectoryText(merchant.name)+' to favorites" aria-pressed="'+(isMerchantFavorite(merchant.id)?"true":"false")+'">'+(isMerchantFavorite(merchant.id)?"♥":"♡")+'</button><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
  }).join("");
 }
 
+
+/* Customer favorites are stored locally without changing the approved card layout. */
+function getCustomerFavorites() {
+  try { const value = JSON.parse(localStorage.getItem("sb-customer-favorites") || "[]"); return Array.isArray(value) ? value : []; }
+  catch { return []; }
+}
+function isMerchantFavorite(id) { return getCustomerFavorites().some((item) => String(item.id) === String(id)); }
+function toggleMerchantFavorite(profile) {
+  const favorites = getCustomerFavorites();
+  const index = favorites.findIndex((item) => String(item.id) === String(profile.id));
+  if (index >= 0) favorites.splice(index, 1);
+  else favorites.push({ id:String(profile.id), name:String(profile.name || "Service provider"), category:String(profile.category || "Local service"), city:String(profile.city || ""), province:String(profile.province || ""), savedAt:new Date().toISOString() });
+  localStorage.setItem("sb-customer-favorites", JSON.stringify(favorites));
+  const activeButton = directoryList?.querySelector('[data-favorite-merchant="' + CSS.escape(String(profile.id)) + '"]');
+  if (activeButton) {
+    const saved = index < 0;
+    activeButton.setAttribute("aria-pressed", String(saved));
+    activeButton.setAttribute("aria-label", (saved ? "Remove " : "Save ") + profile.name + " " + (saved ? "from" : "to") + " favorites");
+    activeButton.textContent = saved ? "♥" : "♡";
+  }
+  showToast(index >= 0 ? "Removed from favorites" : "Added to favorites");
+}
+function renderCustomerFavorites() {
+  const favorites = getCustomerFavorites();
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
+    '<section class="workspace-card"><h2>My Favorites</h2><p>Your saved service providers on this device.</p>' +
+    (favorites.length ? '<div class="customer-favorites-list">' + favorites.map((item) => '<article class="customer-favorite-row"><div><strong>' + escapeDirectoryText(item.name) + '</strong><small>' + escapeDirectoryText(item.category) + (item.city ? ' · ' + escapeDirectoryText(item.city) : '') + '</small></div><button type="button" data-remove-favorite="' + escapeDirectoryText(item.id) + '">Remove</button></article>').join("") + '</div>' : '<div class="workspace-empty"><strong>No favorites saved yet</strong><span>Browse service providers and tap the heart to save one here.</span></div>') +
+    '</section>';
+  workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
+}
 
 /* Customer Facebook login gate for booking and calling */
 let customerSupabase = null;
@@ -635,6 +665,14 @@ function openBookingDialog(button) {
   dialog.querySelector("input[name='customerName']")?.focus();
 }
 directoryList?.addEventListener("click", async (event) => {
+  const favoriteButton = event.target.closest("[data-favorite-merchant]");
+  if (favoriteButton) {
+    const card = favoriteButton.closest(".directory-card");
+    let profile = {};
+    try { profile = JSON.parse(card?.querySelector("[data-merchant-profile]")?.dataset.merchantProfile || "{}"); } catch {}
+    if (profile.id) toggleMerchantFavorite(profile);
+    return;
+  }
   const profileTrigger=event.target.closest("[data-merchant-profile]");
   if(profileTrigger){openMerchantProfile(profileTrigger);return;}
   const galleryButton = event.target.closest(".pro-gallery-btn");
@@ -1122,6 +1160,9 @@ function navigateTo(destination) {
     if (isMerchantDashboard()) renderMerchantDashboard();
     else { workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false; }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (destination === "Favorites" && !isMerchantDashboard()) {
+    renderCustomerFavorites();
+    workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (destination === "AI Marketing") {
     if (!isMerchantDashboard()) {
       showMerchantRegistrationPrompt();
@@ -1178,6 +1219,14 @@ document.querySelector("#startAiSearchButton")?.addEventListener("click", async 
 });
 
 workspaceView.addEventListener("click", async (event) => {
+  const removeFavorite = event.target.closest("[data-remove-favorite]");
+  if (removeFavorite) {
+    const favorites = getCustomerFavorites().filter((item) => String(item.id) !== String(removeFavorite.dataset.removeFavorite));
+    localStorage.setItem("sb-customer-favorites", JSON.stringify(favorites));
+    renderCustomerFavorites();
+    showToast("Favorite removed");
+    return;
+  }
   if (event.target.closest(".merchant-dash-menu,.workspace-menu-button")) { setDrawerOpen(true, menuButtons[0]); return; }
   if (event.target.closest("[data-merchant-category]")) { navigateTo("Services"); openMerchantServicesPicker(); return; }
   if (event.target.closest("[data-merchant-profile]")) { navigateTo("Profile"); return; }

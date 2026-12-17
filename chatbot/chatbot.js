@@ -71,13 +71,6 @@
 
     // Mobile starts above the bottom navigation; dragging snaps the launcher to the nearest side.
     const mobileLauncher = () => window.matchMedia("(max-width: 480px)").matches;
-    if (mobileLauncher()) {
-      launcher.style.left = "auto";
-      launcher.style.top = "auto";
-      launcher.style.right = "max(14px, env(safe-area-inset-right))";
-      launcher.style.bottom = "calc(71px + env(safe-area-inset-bottom) + 14px)";
-      launcher.style.transform = "none";
-    }
     let dragStart = null;
     let dragged = false;
     let suppressNextClick = false;

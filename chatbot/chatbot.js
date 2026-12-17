@@ -82,20 +82,24 @@
     let dragged = false;
     let suppressNextClick = false;
     let nudgeTimer = null;
+    let nudgeEndTimer = null;
     function stopNudge() {
       if (nudgeTimer) window.clearTimeout(nudgeTimer);
+      if (nudgeEndTimer) window.clearTimeout(nudgeEndTimer);
       nudgeTimer = null;
+      nudgeEndTimer = null;
       launcher.classList.remove("sbai-chat-wiggle");
+    }
+    function triggerNudge() {
+      if (panel.classList.contains("is-open") || !launcher.isConnected) return;
+      launcher.classList.add("sbai-chat-wiggle");
+      nudgeEndTimer = window.setTimeout(() => launcher.classList.remove("sbai-chat-wiggle"), 750);
+      nudgeTimer = window.setTimeout(triggerNudge, 10000);
     }
     function scheduleNudge() {
       stopNudge();
-      if (panel?.classList.contains("is-open")) return;
-      nudgeTimer = window.setTimeout(() => {
-        if (panel.classList.contains("is-open") || !launcher.isConnected) return;
-        launcher.classList.add("sbai-chat-wiggle");
-        window.setTimeout(() => launcher.classList.remove("sbai-chat-wiggle"), 750);
-        scheduleNudge();
-      }, 10000);
+      if (panel.classList.contains("is-open")) return;
+      nudgeTimer = window.setTimeout(triggerNudge, 10000);
     }
     launcher.addEventListener("pointerdown", (event) => {
       if (event.button !== undefined && event.button !== 0) return;

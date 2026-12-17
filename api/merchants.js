@@ -47,7 +47,7 @@ export default async function handler(req, res) {
       query.set("services.name", `eq.${service}`);
       query.set("services.is_active", "eq.true");
     } else {
-      query.set("select", "id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services(id,name,description,price,price_unit)");
+      query.set("select", "id,public_id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services(id,name,description,price,price_unit)");
     }
 
     const response = await fetch(`${config.url}/rest/v1/merchants?${query}`, {

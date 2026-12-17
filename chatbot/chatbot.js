@@ -96,7 +96,7 @@
       const halfW = launcher.offsetWidth / 2;
       const halfH = launcher.offsetHeight / 2;
       const x = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, dragStart.left + dx));
-      const bottomClearance = mobileLauncher() ? 128 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("env(safe-area-inset-bottom)") || "0") || 0) : halfH + 8;
+      const bottomClearance = mobileLauncher() ? 85 + (window.innerHeight - document.documentElement.clientHeight) : halfH + 8;
       const y = Math.max(halfH + 8, Math.min(window.innerHeight - bottomClearance - halfH, dragStart.top + dy));
       launcher.style.left = x + "px";
       launcher.style.top = y + "px";

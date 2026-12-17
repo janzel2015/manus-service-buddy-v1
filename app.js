@@ -292,6 +292,7 @@ function initCustomerAuth() {
       }
       if (session?.user && pendingCustomerAction) {
         if (isGoogleCustomerSession(session)) {
+          saveCustomerGoogleSession(session);
           const action = pendingCustomerAction;
           pendingCustomerAction = null;
           document.querySelector("#customerLoginDialog")?.remove();
@@ -421,6 +422,7 @@ async function startCustomerGoogleLogin() {
         const { data: sessionData } = await customerSupabase.auth.getSession();
         if (isGoogleCustomerSession(sessionData?.session)) {
           window.clearInterval(poll);
+          saveCustomerGoogleSession(sessionData?.session);
           const action = pendingCustomerAction;
           pendingCustomerAction = null;
           document.querySelector("#customerLoginDialog")?.remove();
@@ -454,9 +456,23 @@ function continueCustomerAction(action) {
     window.location.href = action.href;
   }
 }
+function saveCustomerGoogleSession(session) {
+  if (!session?.access_token || !session?.user) return;
+  localStorage.setItem("sb-auth-session", JSON.stringify({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token || null,
+    token_type: session.token_type || "bearer",
+    expires_at: session.expires_at || null,
+    user: session.user,
+    account_type: "customer"
+  }));
+}
 function isGoogleCustomerSession(session) {
   const user = session?.user;
   if (!user) return false;
+  let savedAccountType = "";
+  try { savedAccountType = String(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type || "").toLowerCase(); } catch {}
+  if (savedAccountType === "merchant" || localStorage.getItem("sb-merchant-google-login") === "pending") return false;
   const appMetadata = user.app_metadata || {};
   const providers = Array.isArray(appMetadata.providers)
     ? appMetadata.providers.map((provider) => String(provider).toLowerCase())

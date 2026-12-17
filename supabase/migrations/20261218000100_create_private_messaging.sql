@@ -4,6 +4,9 @@ create sequence if not exists public.merchant_public_id_seq;
 alter table public.merchants
   add column if not exists public_id text;
 
+alter table public.merchants
+  alter column public_id set default ('SB-' || lpad(nextval('public.merchant_public_id_seq')::text, 6, '0'));
+
 update public.merchants
 set public_id = 'SB-' || lpad(nextval('public.merchant_public_id_seq')::text, 6, '0')
 where public_id is null;

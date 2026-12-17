@@ -1,12 +1,12 @@
 /* Service Buddy AI global FAQ assistant — isolated styles */
-#sbai-chat-launcher{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:12000;width:58px;height:58px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0b9b91,#08746e);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;font:700 25px/1 Inter,Arial,sans-serif;transition:transform .18s ease,box-shadow .18s ease}
+#sbai-chat-launcher{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12000;width:66px;height:66px;padding:5px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(8,117,111,.22);color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.12);cursor:grab;touch-action:none;opacity:.19;transition:opacity .2s ease,box-shadow .18s ease;backdrop-filter:blur(2px)}\n#sbai-chat-launcher img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}\n#sbai-chat-launcher:hover,#sbai-chat-launcher:focus-visible{opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.28)}\n#sbai-chat-launcher:active{cursor:grabbing}
 #sbai-chat-launcher:hover{transform:translateY(-2px);box-shadow:0 11px 28px rgba(0,0,0,.32)}
 #sbai-chat-launcher:focus-visible,#sbai-chat-panel button:focus-visible,#sbai-chat-panel input:focus-visible{outline:3px solid #ffad45;outline-offset:3px}
-#sbai-chat-panel{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:12001;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100dvh - 120px));min-height:360px;display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:20px;background:#fff;color:#17202b;box-shadow:0 18px 60px rgba(0,0,0,.3);font-family:Inter,Arial,sans-serif}
+#sbai-chat-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12001;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100dvh - 32px));min-height:360px;display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:20px;background:#fff;color:#17202b;box-shadow:0 18px 60px rgba(0,0,0,.3);font-family:Inter,Arial,sans-serif}
 #sbai-chat-panel.is-open{display:flex;animation:sbai-chat-in .2s ease-out}
-@keyframes sbai-chat-in{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sbai-chat-in{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 #sbai-chat-header{display:flex;align-items:center;gap:11px;padding:15px 15px 13px;background:linear-gradient(120deg,#0c7777,#07565d);color:#fff}
-#sbai-chat-avatar{width:39px;height:39px;flex:none;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.17);font-size:21px}
+#sbai-chat-avatar{width:39px;height:39px;flex:none;border-radius:13px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.17);font-size:21px}\n#sbai-chat-avatar:before{content:"";width:100%;height:100%;background:url("https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/refs/heads/main/chatbot.png") center/contain no-repeat}
 #sbai-chat-heading{min-width:0;flex:1}
 #sbai-chat-heading strong{display:block;font-size:15px;font-weight:800;line-height:1.25}
 #sbai-chat-heading span{display:block;margin-top:3px;font-size:11px;color:rgba(255,255,255,.82)}
@@ -22,5 +22,5 @@
 #sbai-chat-input{min-width:0;flex:1;height:42px;padding:0 13px;border:1px solid #d7dfe1;border-radius:13px;background:#fff;color:#17202b;font:13px Inter,Arial,sans-serif}
 #sbai-chat-send{width:43px;height:42px;border:0;border-radius:13px;background:#087f78;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
 #sbai-chat-note{padding:0 12px 9px;background:#fff;color:#7a858a;text-align:center;font-size:10px}
-@media(max-width:480px){#sbai-chat-launcher{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:54px;height:54px}#sbai-chat-panel{right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);height:min(590px,calc(100dvh - 105px));min-height:330px}}
+@media(max-width:480px){#sbai-chat-launcher{width:60px;height:60px}#sbai-chat-panel{width:calc(100vw - 20px);height:min(590px,calc(100dvh - 24px));min-height:320px}}
 @media(prefers-reduced-motion:reduce){#sbai-chat-panel.is-open{animation:none}#sbai-chat-launcher{transition:none}}

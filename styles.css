@@ -1200,3 +1200,27 @@ html, body { background:#080e29; }
 .private-message-form button{border:0;border-radius:10px;padding:11px 16px;background:#7654ef;color:#fff;font-weight:800;cursor:pointer}
 .private-message-form button:disabled{opacity:.6}
 @media(max-width:620px){.private-inbox-layout{grid-template-columns:1fr}.private-conversation-list{max-height:190px;overflow:auto}.private-chat-panel{min-height:320px}}
+
+/* Customer inbox styling inspired by the OrangeTech message reference */
+.private-inbox{width:100%}
+.private-inbox-layout{display:grid;grid-template-columns:1fr;gap:14px;min-height:540px}
+.private-conversation-list{display:grid;align-content:start;gap:12px;max-height:240px;overflow:auto;padding:2px}
+.private-conversation{min-height:84px;padding:16px 18px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:#f5f3ff;color:#182348;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.private-conversation.active{border-color:#8a70f5;background:#fff}
+.private-conversation span:first-child{display:grid;gap:5px;min-width:0}
+.private-conversation strong{font-size:16px;color:#fff}
+.private-conversation small{font-size:13px;color:#29375e}
+.private-conversation-arrow{margin-left:auto;color:#aab5d5;font-size:34px;line-height:1}
+.private-chat-panel{display:flex;flex-direction:column;min-width:0;min-height:430px;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.private-chat-heading{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e7e9f1;background:#fff;color:#1c2850}
+.private-chat-heading strong{font-size:14px}
+.private-chat-back{width:34px;height:34px;border:0;border-radius:10px;background:#111a3d;color:#fff;font-size:25px;cursor:pointer}
+.private-message-thread{display:flex;flex:1;flex-direction:column;gap:12px;max-height:520px;min-height:300px;overflow:auto;padding:18px;background:#fff}
+.private-message{max-width:82%;padding:11px 14px;border-radius:16px;background:#edf0f8;color:#1d294c}
+.private-message.mine{align-self:flex-end;background:#7548ed;color:#fff}
+.private-message p{font-size:14px}
+.private-message-form{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #e6e8f0;background:#fff}
+.private-message-form textarea{min-height:54px;max-height:110px;resize:vertical;border:1px solid #d9deea;border-radius:16px;padding:14px 15px;background:#f7f8fc;font-size:14px}
+.private-message-form button{min-width:94px;min-height:54px;border:0;border-radius:16px;background:#7548ed;color:#fff;font-size:15px;font-weight:800}
+.private-inbox-layout>.private-chat-panel:only-child{min-height:430px}
+@media(max-width:620px){.private-inbox-layout{min-height:0}.private-conversation-list{max-height:210px}.private-chat-panel{min-height:400px}.private-message-thread{min-height:280px}}

@@ -1,4 +1,5 @@
 const MAX_LIMIT = 100;
+const MAX_MESSAGE_LENGTH = 4000;
 
 function sendJson(res, status, payload) {
   res.writeHead(status, {
@@ -13,7 +14,7 @@ function getConfig() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
   if (!url || !key) return null;
-  return { url, key };
+  return { url, key, anonKey: process.env.SUPABASE_ANON_KEY || key };
 }
 
 export default async function handler(req, res) {
@@ -110,6 +111,17 @@ export default async function handler(req, res) {
 }
 
 
+function validUuid(value){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||""));}
+function text(value,max){return typeof value==="string"?value.trim().slice(0,max):"";}
+async function rest(config,path,options={}) {
+  const response=await fetch(config.url+"/rest/v1/"+path,{
+    ...options,headers:{apikey:config.key,Authorization:"Bearer "+config.key,Accept:"application/json",...(options.headers||{})},
+    signal:AbortSignal.timeout(12000)
+  });
+  const body=await response.text();
+  if(!response.ok) throw new Error("Messaging database request failed ("+response.status+"): "+body.slice(0,240));
+  return body?JSON.parse(body):[];
+}
 async function handleMessages(req,res){
   if(!["GET","POST"].includes(req.method)){res.setHeader("Allow","GET, POST");return sendJson(res,405,{error:"Method not allowed"});}
   const config=getConfig();
@@ -152,7 +164,7 @@ async function handleMessages(req,res){
       const conversations=await rest(config,query);
       const result=[];
       for(const c of conversations){
-        const m=await rest(config,"merchants?select=id,public_id,name,logo_url& id=eq."+c.merchant_id+"&limit=1".replace("& ","&"));
+        const m=await rest(config,"merchants?select=id,public_id,name,logo_url&id=eq."+c.merchant_id+"&limit=1".replace("& ","&"));
         const last=await rest(config,"private_messages?select=body,sender_id,created_at,read_at&conversation_id=eq."+c.id+"&order=created_at.desc&limit=1");
         const unread=await rest(config,"private_messages?select=id&conversation_id=eq."+c.id+"&sender_id="+(isMerchant?"eq."+c.customer_id:"neq."+user.id)+"&read_at=is.null&limit=50");
         result.push({...c,merchant:m[0]||null,last_message:last[0]||null,unread_count:unread.length});

@@ -467,6 +467,7 @@ async function startCustomerGoogleLogin() {
 function continueCustomerAction(action) {
   if (!action) return;
   if (action.type === "profile") { updateCustomerDrawer(); navigateTo("Profile"); return; }
+  if (action.type === "message" && action.merchantId) { openPrivateInbox({ merchantId:String(action.merchantId) }); return; }
   if (action.type === "book") {
     const button = directoryList?.querySelector('[data-book-merchant="' + CSS.escape(action.merchantId) + '"].book-merchant-btn');
     if (button) openBookingDialog(button);
@@ -1224,7 +1225,7 @@ async function loadPrivateInbox() {
     const data = await privateMessageRequest("/api/messages");
     const conversations = data.conversations || [];
     const list = conversations.map(c => {
-      const label = data.accountType === "merchant" ? (c.customer_id || "Customer").slice(0,8) : (c.merchant?.name || "Service provider");
+      const label = data.accountType === "merchant" ? "Customer" : (c.merchant?.name || "Service provider");
       const unread = Number(c.unread_count || 0);
       return '<button type="button" class="private-conversation '+(c.id===activePrivateConversation?'active':'')+'" data-private-conversation="'+escapeDirectoryText(c.id)+'"><span><strong>'+escapeDirectoryText(label)+'</strong><small>'+(c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation")+'</small><small>'+escapeDirectoryText(c.last_message?.body || "Start a conversation")+'</small></span>'+(unread?'<b>'+unread+'</b>':"")+'</button>';
     }).join("");
@@ -1246,7 +1247,7 @@ async function startPrivateConversation(target) {
   if(!root)return;
   root.querySelector("#privateChatPanel").innerHTML='<div class="workspace-empty">Opening private conversation…</div>';
   try {
-    const result=await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({merchantId:target.merchantId,message:"Hello! I would like to ask about your service."})});
+    const result=await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({merchantId:target.merchantId,action:"start"})});
     activePrivateConversation=result.conversationId;
     await loadPrivateInbox();
     await loadPrivateConversation(activePrivateConversation);

@@ -1227,7 +1227,7 @@ async function loadPrivateInbox() {
     const list = conversations.map(c => {
       const label = data.accountType === "merchant" ? "Customer" : (c.merchant?.name || "Service provider");
       const unread = Number(c.unread_count || 0);
-      return '<button type="button" class="private-conversation '+(c.id===activePrivateConversation?'active':'')+'" data-private-conversation="'+escapeDirectoryText(c.id)+'"><span><strong>'+escapeDirectoryText(label)+'</strong><small>'+(c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation")+'</small><small>'+escapeDirectoryText(c.last_message?.body || "Start a conversation")+'</small></span>'+(unread?'<b>'+unread+'</b>':"")+'</button>';
+      return '<button type="button" class="private-conversation '+(c.id===activePrivateConversation?'active':'')+'" data-private-conversation="'+escapeDirectoryText(c.id)+'"><span><strong>'+escapeDirectoryText(label)+'</strong><small>'+(c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation")+'</small><small>'+escapeDirectoryText(c.last_message?.body || "Start a conversation")+'</small></span><span class="private-conversation-arrow">›</span>'+(unread?'<b>'+unread+'</b>':"")+'</button>';
     }).join("");
     root.innerHTML = '<div class="private-inbox-layout"><aside class="private-conversation-list">'+(list||'<div class="workspace-empty">💬<strong>No conversations yet</strong><span>Open a merchant profile and tap Message merchant to start a private conversation.</span></div>')+'</aside><section class="private-chat-panel" id="privateChatPanel"><div class="workspace-empty">Select a conversation to read messages.</div></section></div>';
     root.querySelectorAll("[data-private-conversation]").forEach(button=>button.addEventListener("click",()=>loadPrivateConversation(button.dataset.privateConversation)));
@@ -1266,7 +1266,8 @@ async function loadPrivateConversation(id) {
     const session=JSON.parse(localStorage.getItem("sb-auth-session")||"{}");
     const ownId=session.user?.id||"";
     const messages=(data.messages||[]).map(m=>'<div class="private-message '+(m.sender_id===ownId?'mine':'theirs')+'"><p>'+escapeDirectoryText(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
-    panel.innerHTML='<div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message…"></textarea><button type="submit">Send</button></form>';
+    panel.innerHTML='<div class="private-chat-heading"><button type="button" class="private-chat-back" aria-label="Back to conversations">‹</button><strong>Private conversation</strong></div><div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message…"></textarea><button type="submit">Send</button></form>';
+    panel.querySelector(".private-chat-back")?.addEventListener("click",()=>{activePrivateConversation="";loadPrivateInbox();});
     panel.querySelector("#privateMessageForm")?.addEventListener("submit",async event=>{
       event.preventDefault();
       const form=event.currentTarget, field=form.elements.message, button=form.querySelector("button");

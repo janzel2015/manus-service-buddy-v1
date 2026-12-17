@@ -67,7 +67,7 @@
     launcher.type = "button";
     launcher.setAttribute("aria-label", "Open Service Buddy AI Assistant");
     launcher.setAttribute("aria-expanded", "false");
-    launcher.innerHTML = '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11h8M8 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    launcher.innerHTML = '<img src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/refs/heads/main/chatbot.png" alt="" draggable="false">';
 
     const panel = document.createElement("section");
     panel.id = "sbai-chat-panel";

@@ -81,9 +81,25 @@
     let dragStart = null;
     let dragged = false;
     let suppressNextClick = false;
+    let nudgeTimer = null;
+    function stopNudge() {
+      if (nudgeTimer) window.clearTimeout(nudgeTimer);
+      nudgeTimer = null;
+      launcher.classList.remove("sbai-chat-wiggle");
+    }
+    function scheduleNudge() {
+      stopNudge();
+      if (panel?.classList.contains("is-open")) return;
+      nudgeTimer = window.setTimeout(() => {
+        if (panel.classList.contains("is-open") || !launcher.isConnected) return;
+        launcher.classList.add("sbai-chat-wiggle");
+        window.setTimeout(() => launcher.classList.remove("sbai-chat-wiggle"), 750);
+        scheduleNudge();
+      }, 10000);
+    }
     launcher.addEventListener("pointerdown", (event) => {
       if (event.button !== undefined && event.button !== 0) return;
-      dragStart = { x: event.clientX, y: event.clientY, left: launcher.getBoundingClientRect().left + launcher.offsetWidth / 2, top: launcher.getBoundingClientRect().top + launcher.offsetHeight / 2 };
+      scheduleNudge();\n      dragStart = { x: event.clientX, y: event.clientY, left: launcher.getBoundingClientRect().left + launcher.offsetWidth / 2, top: launcher.getBoundingClientRect().top + launcher.offsetHeight / 2 };
       dragged = false;
       launcher.setPointerCapture?.(event.pointerId);
     });
@@ -161,7 +177,7 @@
       });
     }
     function openChat() {
-      panel.classList.add("is-open");
+      stopNudge();\n      panel.classList.add("is-open");
       launcher.setAttribute("aria-expanded", "true");
       launcher.style.visibility = "hidden";
       launcher.style.pointerEvents = "none";

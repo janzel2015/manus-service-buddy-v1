@@ -1,5 +1,5 @@
-const CACHE_NAME = "service-buddy-shell-v2";
-const APP_SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.json", "/icons/icon.svg"];
+const CACHE_NAME = "service-buddy-shell-v3";
+const APP_SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.json", "/icons/icon.svg", "/chatbot/chatbot.css", "/chatbot/chatbot.js"];
 
 // Install the new shell first; activate only after every required asset is cached.
 self.addEventListener("install", (event) => {

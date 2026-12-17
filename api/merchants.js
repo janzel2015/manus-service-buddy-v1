@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     const limit = Math.min(Math.max(Number.parseInt(params.get("limit") || "30", 10) || 30, 1), MAX_LIMIT);
 
     const query = new URLSearchParams({
-      select: "id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services!inner(id,name,description,price,price_unit)",
+      select: "id,public_id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services!inner(id,name,description,price,price_unit)",
       is_active: "eq.true",
       order: "name.asc",
       limit: String(limit)

@@ -246,3 +246,19 @@
   #sbai-chat-panel.is-open { animation: none; }
   #sbai-chat-launcher { transition: none; }
 }
+
+
+/* Gentle attention cue: only runs while the launcher is idle and chat is closed. */
+@keyframes sbai-chat-wiggle {
+  0%, 82%, 100% { transform: var(--sbai-launcher-transform, none) rotate(0deg); }
+  85% { transform: var(--sbai-launcher-transform, none) rotate(-8deg); }
+  89% { transform: var(--sbai-launcher-transform, none) rotate(8deg); }
+  93% { transform: var(--sbai-launcher-transform, none) rotate(-5deg); }
+  97% { transform: var(--sbai-launcher-transform, none) rotate(5deg); }
+}
+#sbai-chat-launcher.sbai-chat-wiggle {
+  animation: sbai-chat-wiggle .75s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sbai-chat-launcher.sbai-chat-wiggle { animation: none; }
+}

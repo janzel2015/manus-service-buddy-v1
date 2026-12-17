@@ -252,6 +252,21 @@ function toggleMerchantFavorite(profile) {
   }
   showToast(index >= 0 ? "Removed from favorites" : "Added to favorites");
 }
+function renderCustomerProfile() {
+  let user = {};
+  try { user = JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user || {}; } catch {}
+  const metadata = user.user_metadata || {};
+  const name = metadata.full_name || metadata.name || user.email?.split("@")[0] || "Customer";
+  const email = user.email || "";
+  const avatar = metadata.avatar_url || metadata.picture || metadata.photo_url || "";
+  const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase() || "C";
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
+    '<section class="workspace-card customer-profile-card"><div class="customer-profile-heading"><span class="customer-profile-eyebrow">CUSTOMER ACCOUNT</span><h2>My Profile</h2><p>Your Google account details.</p></div><div class="customer-profile-identity">' +
+    (avatar ? '<img class="customer-profile-avatar" src="' + escapeDirectoryText(avatar) + '" alt="Your Google profile photo">' : '<div class="customer-profile-avatar customer-profile-initials" aria-hidden="true">' + escapeDirectoryText(initials) + '</div>') +
+    '<div class="customer-profile-details"><strong>' + escapeDirectoryText(name) + '</strong><span>' + escapeDirectoryText(email) + '</span><small><span class="customer-profile-google-mark">G</span> Signed in with Google</small></div></div>' +
+    '<div class="customer-profile-actions"><button type="button" data-action="go-home">Browse services</button><button type="button" class="customer-profile-signout" data-action="customer-signout">Sign out</button></div></section>';
+  workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
+}
 function renderCustomerFavorites() {
   const favorites = getCustomerFavorites();
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
@@ -278,9 +293,12 @@ function initCustomerAuth() {
     customerSupabase.auth.onAuthStateChange((event, session) => {
       if (session?.user && event === "INITIAL_SESSION") {
         try {
-          if (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type === "merchant") {
+          const savedType = JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type;
+          if (savedType === "merchant") {
             saveMerchantGoogleSession(session);
             navigateTo("Home");
+          } else if (savedType === "customer" && isGoogleCustomerSession(session)) {
+            saveCustomerGoogleSession(session);
           }
         } catch {}
       }
@@ -448,6 +466,7 @@ async function startCustomerGoogleLogin() {
 }
 function continueCustomerAction(action) {
   if (!action) return;
+  if (action.type === "profile") { updateCustomerDrawer(); navigateTo("Profile"); return; }
   if (action.type === "book") {
     const button = directoryList?.querySelector('[data-book-merchant="' + CSS.escape(action.merchantId) + '"].book-merchant-btn');
     if (button) openBookingDialog(button);
@@ -466,6 +485,7 @@ function saveCustomerGoogleSession(session) {
     user: session.user,
     account_type: "customer"
   }));
+  updateCustomerDrawer();
 }
 function isGoogleCustomerSession(session) {
   const user = session?.user;
@@ -777,9 +797,23 @@ const closeButton = document.querySelector(".drawer-close");
 const menuButtons = [...document.querySelectorAll(".menu-button")];
 let lastMenuButton = menuButtons[0] || null;
 const defaultDrawerMarkup = menu?.querySelector(".drawer-links")?.innerHTML || "";
+function isCustomerAccountSession() {
+  try { return JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type === "customer"; }
+  catch { return false; }
+}
 function updateCustomerDrawer() {
   const nav = menu?.querySelector(".drawer-links");
-  if (nav) nav.innerHTML = defaultDrawerMarkup;
+  if (!nav) return;
+  if (isMerchantDashboard()) { updateMerchantDrawer(); return; }
+  if (isCustomerAccountSession()) {
+    nav.innerHTML = [
+      ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
+      ["Services","🛠","Services"],["Inbox","💬","Inbox"],["Profile","👤","My Profile"]
+    ].map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span>' + icon + '</span>' + label + '</button>').join("") +
+    '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span>↪</span>Sign out</button><div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>';
+    return;
+  }
+  nav.innerHTML = defaultDrawerMarkup;
 }
 
 // Keep the drawer outside the dashboard/marketing stacking contexts.
@@ -1238,6 +1272,13 @@ function navigateTo(destination) {
     if (isMerchantDashboard()) renderMerchantDashboard();
     else { workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false; }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (destination === "Profile" && !isMerchantDashboard()) {
+    if (isCustomerAccountSession()) {
+      renderCustomerProfile();
+      workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      showCustomerLogin({ type: "profile" });
+    }
   } else if (destination === "Favorites" && !isMerchantDashboard()) {
     renderCustomerFavorites();
     workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1374,6 +1415,7 @@ workspaceView.addEventListener("click", async (event) => {
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
   if (action === "go-home") navigateTo("Home");
+  if (action === "customer-signout") navigateTo("Logout");
   if (action === "go-marketing") {
     navigateTo("AI Marketing");
     const targetTab = event.target.closest("[data-marketing-tab]")?.dataset.marketingTab;

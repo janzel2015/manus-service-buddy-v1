@@ -72,7 +72,8 @@ export default async function handler(req,res){
     }
     const body=req.body&&typeof req.body==="object"?req.body:JSON.parse(typeof req.body==="string"?req.body:"{}");
     const message=text(body.message,MAX_MESSAGE_LENGTH);
-    if(!message)return sendJson(res,400,{error:"Write a message first."});
+    const startOnly=body.action==="start";
+    if(!message&&!startOnly)return sendJson(res,400,{error:"Write a message first."});
     let conversationId=text(body.conversationId,36);
     if(!conversationId&& !isMerchant){
       const merchantId=text(body.merchantId,36);
@@ -90,6 +91,7 @@ export default async function handler(req,res){
     const crows=await rest(config,"message_conversations?select=id,merchant_id,customer_id&id=eq."+conversationId+"&limit=1");
     const c=crows[0];
     if(!c||(!isMerchant&&c.customer_id!==user.id)||(isMerchant&&c.merchant_id!==merchant.id))return sendJson(res,403,{error:"You are not a participant in this conversation."});
+    if(startOnly)return sendJson(res,200,{conversationId});
     const inserted=await rest(config,"private_messages",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({conversation_id:conversationId,sender_id:user.id,body:message})});
     await rest(config,"message_conversations?id=eq."+conversationId,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({last_message_at:new Date().toISOString()})});
     return sendJson(res,201,{message:inserted[0],conversationId});

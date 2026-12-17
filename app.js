@@ -261,7 +261,7 @@ function renderCustomerFavorites() {
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 }
 
-/* Customer Facebook login gate for booking and calling */
+/* Customer Google login gate for booking and calling */
 let customerSupabase = null;
 let customerAuthReady = false;
 let pendingCustomerAction = null;
@@ -291,7 +291,7 @@ function initCustomerAuth() {
         showToast("Merchant signed in with Google");
       }
       if (session?.user && pendingCustomerAction) {
-        if (isFacebookCustomerSession(session)) {
+        if (isGoogleCustomerSession(session)) {
           const action = pendingCustomerAction;
           pendingCustomerAction = null;
           document.querySelector("#customerLoginDialog")?.remove();
@@ -300,7 +300,7 @@ function initCustomerAuth() {
           continueCustomerAction(action);
         } else {
           const note = document.querySelector(".customer-login-note");
-          if (note) note.textContent = "Please sign in with a Facebook customer account to continue. Merchant accounts cannot call or book.";
+          if (note) note.textContent = "Please sign in with a Google customer account to continue. Merchant accounts cannot call or book.";
         }
       }
     });
@@ -365,8 +365,8 @@ function showCustomerLogin(action) {
   overlay.innerHTML = '<section class="customer-login-card" role="dialog" aria-modal="true" aria-labelledby="customerLoginTitle">' +
     '<button type="button" class="customer-login-close" aria-label="Close">×</button>' +
     '<div class="customer-login-mark">🔐</div><h2 id="customerLoginTitle">Login to continue</h2>' +
-    '<p>Sign in securely with Facebook to book this service or contact the provider.</p>' +
-    '<button type="button" class="customer-facebook-btn"><span aria-hidden="true">f</span> Continue with Facebook</button>' +
+    '<p>Sign in securely with Google to book this service or contact the provider.</p>' +
+    '<button type="button" class="customer-google-btn"><span aria-hidden="true">G</span> Continue with Google</button>' +
     '<p class="customer-login-note" role="status">Your account is protected by Supabase authentication.</p><p class="auth-legal-links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></p></section>';
   overlay.addEventListener("click", event => {
     if (event.target === overlay || event.target.closest(".customer-login-close")) {
@@ -376,36 +376,36 @@ function showCustomerLogin(action) {
       overlay.remove();
     }
   });
-  overlay.querySelector(".customer-facebook-btn").addEventListener("click", startCustomerFacebookLogin);
+  overlay.querySelector(".customer-google-btn").addEventListener("click", startCustomerGoogleLogin);
   document.body.append(overlay);
 }
-async function startCustomerFacebookLogin() {
-  const button = document.querySelector(".customer-facebook-btn");
+async function startCustomerGoogleLogin() {
+  const button = document.querySelector(".customer-google-btn");
   const note = document.querySelector(".customer-login-note");
   if (!customerSupabase) {
-    note.textContent = "Facebook login is not configured. Check the Supabase URL and anon key in Vercel environment variables.";
+    note.textContent = "Google login is not configured. Check the Supabase URL and anon key in Vercel environment variables.";
     return;
   }
   // Open the popup immediately from the click gesture so browsers do not block it.
-  customerLoginPopup = window.open("about:blank", "customerFacebookLogin", "popup=yes,width=520,height=680");
+  customerLoginPopup = window.open("about:blank", "customerGoogleLogin", "popup=yes,width=520,height=680");
   if (!customerLoginPopup) {
     note.textContent = "Your browser blocked the login pop-up. Allow pop-ups for this website and try again.";
     return;
   }
   button.disabled = true;
-  button.textContent = "Connecting to Facebook…";
-  note.textContent = "Waiting for Facebook authentication…";
+  button.textContent = "Connecting to Google…";
+  note.textContent = "Waiting for Google authentication…";
   try {
     const { data, error } = await customerSupabase.auth.signInWithOAuth({
-      provider: "facebook",
+      provider: "google",
       options: {
         redirectTo: window.location.origin + window.location.pathname,
         skipBrowserRedirect: true,
-        scopes: "public_profile,email"
+        scopes: "openid email profile"
       }
     });
     if (error) throw error;
-    if (!data?.url) throw new Error("Supabase did not return a Facebook login URL.");
+    if (!data?.url) throw new Error("Supabase did not return a Google login URL.");
     customerLoginPopup.location.href = data.url;
     const started = Date.now();
     const poll = window.setInterval(async () => {
@@ -413,13 +413,13 @@ async function startCustomerFacebookLogin() {
       if (customerLoginPopup?.closed) {
         window.clearInterval(poll);
         button.disabled = false;
-        button.innerHTML = '<span aria-hidden="true">f</span> Continue with Facebook';
+        button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
         note.textContent = "Login window closed. You can try again.";
         return;
       }
       try {
         const { data: sessionData } = await customerSupabase.auth.getSession();
-        if (isFacebookCustomerSession(sessionData?.session)) {
+        if (isGoogleCustomerSession(sessionData?.session)) {
           window.clearInterval(poll);
           const action = pendingCustomerAction;
           pendingCustomerAction = null;
@@ -433,14 +433,14 @@ async function startCustomerFacebookLogin() {
         window.clearInterval(poll);
         note.textContent = "Login timed out. Please try again.";
         button.disabled = false;
-        button.innerHTML = '<span aria-hidden="true">f</span> Continue with Facebook';
+        button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
       }
     }, 700);
   } catch (error) {
     if (customerLoginPopup && !customerLoginPopup.closed) customerLoginPopup.close();
     customerLoginPopup = null;
     button.disabled = false;
-    button.innerHTML = '<span aria-hidden="true">f</span> Continue with Facebook';
+    button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
     note.textContent = error.message || "Facebook login could not start.";
   }
 }
@@ -454,7 +454,7 @@ function continueCustomerAction(action) {
     window.location.href = action.href;
   }
 }
-function isFacebookCustomerSession(session) {
+function isGoogleCustomerSession(session) {
   const user = session?.user;
   if (!user) return false;
   const appMetadata = user.app_metadata || {};
@@ -468,13 +468,13 @@ function isFacebookCustomerSession(session) {
     appMetadata.role ||
     ""
   ).toLowerCase();
-  return (primaryProvider === "facebook" || providers.includes("facebook")) &&
+  return (primaryProvider === "google" || providers.includes("google")) &&
     accountRole !== "merchant";
 }
 function customerHasSession() {
   if (!customerSupabase) return Promise.resolve(false);
   return customerSupabase.auth.getSession()
-    .then(({data}) => isFacebookCustomerSession(data?.session))
+    .then(({data}) => isGoogleCustomerSession(data?.session))
     .catch(() => false);
 }
 

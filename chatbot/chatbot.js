@@ -69,7 +69,15 @@
     launcher.setAttribute("aria-expanded", "false");
     launcher.innerHTML = '<img src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/refs/heads/main/chatbot.png" alt="" draggable="false">';
 
-    // Keep the launcher compact and draggable; it starts at the screen center.
+    // Mobile starts above the bottom navigation; dragging snaps the launcher to the nearest side.
+    const mobileLauncher = () => window.matchMedia("(max-width: 480px)").matches;
+    if (mobileLauncher()) {
+      launcher.style.left = "auto";
+      launcher.style.top = "auto";
+      launcher.style.right = "max(14px, env(safe-area-inset-right))";
+      launcher.style.bottom = "calc(71px + env(safe-area-inset-bottom) + 14px)";
+      launcher.style.transform = "none";
+    }
     let dragStart = null;
     let dragged = false;
     let suppressNextClick = false;
@@ -87,16 +95,27 @@
       dragged = true;
       const halfW = launcher.offsetWidth / 2;
       const halfH = launcher.offsetHeight / 2;
-      const x = Math.max(halfW + 4, Math.min(window.innerWidth - halfW - 4, dragStart.left + dx));
-      const y = Math.max(halfH + 4, Math.min(window.innerHeight - halfH - 4, dragStart.top + dy));
+      const x = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, dragStart.left + dx));
+      const bottomClearance = mobileLauncher() ? 128 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("env(safe-area-inset-bottom)") || "0") || 0) : halfH + 8;
+      const y = Math.max(halfH + 8, Math.min(window.innerHeight - bottomClearance - halfH, dragStart.top + dy));
       launcher.style.left = x + "px";
       launcher.style.top = y + "px";
+      launcher.style.right = "auto";
+      launcher.style.bottom = "auto";
+      launcher.style.transform = "translate(-50%, -50%)";
     });
     function finishLauncherDrag() {
       if (!dragStart) return;
       if (dragged) {
         suppressNextClick = true;
-        launcher.style.transform = "translate(-50%, -50%)";
+        const rect = launcher.getBoundingClientRect();
+        const snapLeft = rect.left + rect.width / 2 < window.innerWidth / 2;
+        const centerY = rect.top + rect.height / 2;
+        launcher.style.left = snapLeft ? "12px" : (window.innerWidth - 12) + "px";
+        launcher.style.top = centerY + "px";
+        launcher.style.right = "auto";
+        launcher.style.bottom = "auto";
+        launcher.style.transform = snapLeft ? "translate(0, -50%)" : "translate(-100%, -50%)";
       }
       dragStart = null;
     }
@@ -144,13 +163,15 @@
     function openChat() {
       panel.classList.add("is-open");
       launcher.setAttribute("aria-expanded", "true");
-      launcher.style.display = "none";
+      launcher.style.visibility = "hidden";
+      launcher.style.pointerEvents = "none";
       input.focus();
     }
     function closeChat() {
       panel.classList.remove("is-open");
       launcher.setAttribute("aria-expanded", "false");
-      launcher.style.display = "grid";
+      launcher.style.visibility = "visible";
+      launcher.style.pointerEvents = "auto";
       launcher.focus();
     }
 

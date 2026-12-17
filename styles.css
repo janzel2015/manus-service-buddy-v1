@@ -1157,3 +1157,23 @@ html, body { background:#080e29; }
 .auth-legal-links a{color:#ffd19b}
 .customer-login-card .auth-legal-links a{color:#9a4b12}
 .site-legal-footer .legal-links a{color:#ffd19b}
+
+
+/* Customer Google profile — uses the existing workspace card styling. */
+.customer-profile-card{max-width:680px;margin:0 auto;padding:24px}
+.customer-profile-heading{margin-bottom:22px}
+.customer-profile-eyebrow{display:inline-block;color:#8b75ef;font-size:11px;font-weight:800;letter-spacing:1.3px}
+.customer-profile-heading h2{margin:7px 0 5px;font-size:25px}
+.customer-profile-heading p{margin:0;color:#8991a8;font-size:14px}
+.customer-profile-identity{display:flex;align-items:center;gap:17px;padding:20px 0;border-top:1px solid rgba(140,148,180,.18);border-bottom:1px solid rgba(140,148,180,.18)}
+.customer-profile-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;object-fit:cover;background:#252944;border:2px solid rgba(139,117,239,.35)}
+.customer-profile-initials{display:grid;place-items:center;color:#fff;font-size:25px;font-weight:800;background:linear-gradient(135deg,#704be8,#b34fc7)}
+.customer-profile-details{min-width:0;display:flex;flex-direction:column;gap:5px}
+.customer-profile-details strong{color:#fff;font-size:18px;overflow-wrap:anywhere}
+.customer-profile-details>span{color:#aeb5ca;font-size:13px;overflow-wrap:anywhere}
+.customer-profile-details small{display:flex;align-items:center;gap:6px;margin-top:3px;color:#8791a8;font-size:11px}
+.customer-profile-google-mark{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #dadce0;border-radius:50%;background:#fff;color:#4285f4;font:800 12px Arial}
+.customer-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.customer-profile-actions button{min-height:42px;padding:10px 16px;border:0;border-radius:11px;background:linear-gradient(90deg,#704be8,#b34fc7);color:#fff;font-weight:750;cursor:pointer}
+.customer-profile-actions .customer-profile-signout{background:transparent;border:1px solid rgba(180,185,210,.3);color:#c7cbe0}
+@media(max-width:480px){.customer-profile-card{padding:18px}.customer-profile-avatar{width:64px;height:64px;flex-basis:64px}}

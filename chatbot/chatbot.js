@@ -103,7 +103,8 @@
     }
     launcher.addEventListener("pointerdown", (event) => {
       if (event.button !== undefined && event.button !== 0) return;
-      scheduleNudge();\n      dragStart = { x: event.clientX, y: event.clientY, left: launcher.getBoundingClientRect().left + launcher.offsetWidth / 2, top: launcher.getBoundingClientRect().top + launcher.offsetHeight / 2 };
+      scheduleNudge();
+      dragStart = { x: event.clientX, y: event.clientY, left: launcher.getBoundingClientRect().left + launcher.offsetWidth / 2, top: launcher.getBoundingClientRect().top + launcher.offsetHeight / 2 };
       dragged = false;
       launcher.setPointerCapture?.(event.pointerId);
     });

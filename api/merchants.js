@@ -50,17 +50,31 @@ export default async function handler(req, res) {
       query.set("select", "id,public_id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services(id,name,description,price,price_unit)");
     }
 
-    const response = await fetch(`${config.url}/rest/v1/merchants?${query}`, {
-      headers: {
-        apikey: config.key,
-        Authorization: `Bearer ${config.key}`,
-        Accept: "application/json"
-      },
+    const merchantHeaders = {
+      apikey: config.key,
+      Authorization: `Bearer ${config.key}`,
+      Accept: "application/json"
+    };
+    let response = await fetch(`${config.url}/rest/v1/merchants?${query}`, {
+      headers: merchantHeaders,
       signal: AbortSignal.timeout(12000)
     });
     if (!response.ok) {
-      const detail = (await response.text()).slice(0, 300);
-      console.error("Supabase merchant query failed:", response.status, detail);
+      const detail = await response.text();
+      // Keep the directory browsable before the new public-ID migration is applied.
+      if (detail.includes("public_id")) {
+        query.set("select", query.get("select").replace("id,public_id,", "id,"));
+        response = await fetch(`${config.url}/rest/v1/merchants?${query}`, {
+          headers: merchantHeaders,
+          signal: AbortSignal.timeout(12000)
+        });
+      } else {
+        console.error("Supabase merchant query failed:", response.status, detail.slice(0, 300));
+        return sendJson(res, 502, { error: "Could not load merchants." });
+      }
+    }
+    if (!response.ok) {
+      console.error("Supabase merchant query retry failed:", response.status, (await response.text()).slice(0, 300));
       return sendJson(res, 502, { error: "Could not load merchants." });
     }
     const merchants = await response.json();

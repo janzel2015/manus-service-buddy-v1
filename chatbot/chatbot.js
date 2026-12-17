@@ -175,7 +175,8 @@
       });
     }
     function openChat() {
-      stopNudge();\n      panel.classList.add("is-open");
+      stopNudge();
+      panel.classList.add("is-open");
       launcher.setAttribute("aria-expanded", "true");
       launcher.style.visibility = "hidden";
       launcher.style.pointerEvents = "none";

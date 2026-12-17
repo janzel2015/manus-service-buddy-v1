@@ -69,6 +69,40 @@
     launcher.setAttribute("aria-expanded", "false");
     launcher.innerHTML = '<img src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/refs/heads/main/chatbot.png" alt="" draggable="false">';
 
+    // Keep the launcher compact and draggable; it starts at the screen center.
+    let dragStart = null;
+    let dragged = false;
+    let suppressNextClick = false;
+    launcher.addEventListener("pointerdown", (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      dragStart = { x: event.clientX, y: event.clientY, left: launcher.getBoundingClientRect().left + launcher.offsetWidth / 2, top: launcher.getBoundingClientRect().top + launcher.offsetHeight / 2 };
+      dragged = false;
+      launcher.setPointerCapture?.(event.pointerId);
+    });
+    launcher.addEventListener("pointermove", (event) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      if (!dragged && Math.hypot(dx, dy) < 7) return;
+      dragged = true;
+      const halfW = launcher.offsetWidth / 2;
+      const halfH = launcher.offsetHeight / 2;
+      const x = Math.max(halfW + 4, Math.min(window.innerWidth - halfW - 4, dragStart.left + dx));
+      const y = Math.max(halfH + 4, Math.min(window.innerHeight - halfH - 4, dragStart.top + dy));
+      launcher.style.left = x + "px";
+      launcher.style.top = y + "px";
+    });
+    function finishLauncherDrag() {
+      if (!dragStart) return;
+      if (dragged) {
+        suppressNextClick = true;
+        launcher.style.transform = "translate(-50%, -50%)";
+      }
+      dragStart = null;
+    }
+    launcher.addEventListener("pointerup", finishLauncherDrag);
+    launcher.addEventListener("pointercancel", finishLauncherDrag);
+
     const panel = document.createElement("section");
     panel.id = "sbai-chat-panel";
     panel.setAttribute("role", "dialog");
@@ -120,7 +154,10 @@
       launcher.focus();
     }
 
-    launcher.addEventListener("click", openChat);
+    launcher.addEventListener("click", (event) => {
+      if (suppressNextClick) { suppressNextClick = false; event.preventDefault(); return; }
+      openChat();
+    });
     panel.querySelector("#sbai-chat-close").addEventListener("click", closeChat);
     form.addEventListener("submit", (event) => { event.preventDefault(); sendQuestion(input.value); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && panel.classList.contains("is-open")) closeChat(); });

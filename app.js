@@ -222,7 +222,7 @@ function renderMerchantCards(merchants) {
   const price=priceService?'<span class="pro-price">₱'+Number(priceService.price).toLocaleString("en-PH")+(priceService.price_unit?'/'+escapeDirectoryText(priceService.price_unit):"")+'</span>':"";
   const profile=photo?'<img class="pro-avatar" loading="lazy" src="'+escapeDirectoryText(photo)+'" alt="'+escapeDirectoryText(merchant.name)+' profile photo" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':"";
   const avatar='<div class="pro-avatar-wrap">'+profile+'<span class="pro-avatar-fallback" '+(photo?'hidden':"")+'>'+escapeDirectoryText(initials||"P")+'</span>'+(merchant.is_verified?'<span class="pro-verified" aria-label="Verified provider">✓</span>':"")+'</div>';
-  const profileData={id:merchant.id,name:fullName,category:merchant.category?.name||"Service provider",description:merchant.description||serviceNames||"Professional local service",city:merchant.city||"",province:merchant.province||"",phone,email:merchant.email||"",verified:!!merchant.is_verified,services:services.map((item)=>({name:item.name||"Service",price:item.price??null,price_unit:item.price_unit||""})),gallery};
+  const profileData={id:merchant.id,publicId:merchant.public_id||"",name:fullName,category:merchant.category?.name||"Service provider",description:merchant.description||serviceNames||"Professional local service",city:merchant.city||"",province:merchant.province||"",phone,email:merchant.email||"",verified:!!merchant.is_verified,services:services.map((item)=>({name:item.name||"Service",price:item.price??null,price_unit:item.price_unit||""})),gallery};
   const profileJson=escapeDirectoryText(JSON.stringify(profileData));
   const profileButton='<button type="button" class="pro-profile-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'">'+avatar+'<span class="pro-profile-hint">View profile</span></button>';
   const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery" data-merchant-profile="'+profileJson+'"><span aria-hidden="true">▧</span><small>GALLERY</small></button>';
@@ -627,12 +627,18 @@ function openMerchantProfile(trigger) {
     '<p class="booking-intro">'+escapeDirectoryText(profile.description||"Professional local service provider.")+'</p>'+
     '<section class="profile-services"><h3>Services & pricing</h3><ul>'+serviceMarkup+'</ul></section>'+
     '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Public portfolio</strong><span>Browse without signing in</span></div><div class="booking-gallery-grid">'+gallery.slice(0,12).map((item)=>'<figure><img loading="lazy" src="'+escapeDirectoryText(item.image_url||item.url||"")+'" alt="'+escapeDirectoryText(item.caption||"Service portfolio")+'"><figcaption>'+escapeDirectoryText(item.caption||"Service work")+'</figcaption></figure>').join("")+'</div></div>'+
-    '<div class="profile-action-row"><button type="button" class="booking-submit profile-book-action">Book this provider</button>'+(profile.phone?'<button type="button" class="profile-contact-action">Call provider</button>':'')+'</div>'+
-    '<p class="profile-guest-note">You can view this profile, services and gallery as a guest. Sign in with Facebook only when you are ready to book or contact the provider.</p></section>';
+    '<div class="profile-merchant-id">Merchant ID: <strong>'+escapeDirectoryText(profile.publicId||"Pending ID")+'</strong></div>'+ '<div class="profile-action-row"><button type="button" class="booking-submit profile-message-action">Message merchant</button><button type="button" class="booking-submit profile-book-action">Book this provider</button>'+(profile.phone?'<button type="button" class="profile-contact-action">Call provider</button>':'')+'</div>'+
+    '<p class="profile-guest-note">You can view this profile, services and gallery as a guest. Sign in with Google to privately message this merchant or send a booking request.</p></section>';
   dialog.addEventListener("click",(event)=>{
     if(event.target===dialog||event.target.closest(".booking-close")){dialog.remove();return;}
     const img=event.target.closest(".booking-gallery-grid img");
     if(img){const index=Array.from(dialog.querySelectorAll(".booking-gallery-grid figure")).indexOf(img.closest("figure"));openMerchantImageViewer(gallery,index);}
+  });
+  dialog.querySelector(".profile-message-action")?.addEventListener("click",async()=>{
+    const allowed=await customerHasSession();
+    if(!allowed){dialog.remove();showCustomerLogin({type:"message",merchantId:String(profile.id||"")});return;}
+    dialog.remove();
+    openPrivateInbox({merchantId:String(profile.id||""),merchantName:String(profile.name||"Service provider")});
   });
   dialog.querySelector(".profile-book-action")?.addEventListener("click",async()=>{
     const allowed=await customerHasSession();
@@ -1191,6 +1197,89 @@ async function saveMerchantServices() {
     localStorage.setItem("sb-merchant-services", JSON.stringify(selected)); dialog.remove(); renderWorkspace("Services"); showToast(selected.length + " services saved");
   } catch (error) { button.disabled = false; button.textContent = "Save selected services"; showToast(error.message || "Could not save services"); }
 }
+
+/* Private customer/merchant inbox. The API verifies the Supabase access token
+   and enforces participant access on every conversation request. */
+let activePrivateConversation = "";
+let pendingPrivateInboxTarget = null;
+async function privateMessageRequest(url, options = {}) {
+  if (!customerSupabase) throw new Error("Authentication is not ready. Please sign in again.");
+  const { data } = await customerSupabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error("Your session expired. Please sign in again.");
+  const response = await fetch(url, { ...options, headers: { "Accept":"application/json", ...(options.headers||{}), "Authorization":"Bearer "+token } });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.error || "Messaging request failed.");
+  return result;
+}
+function openPrivateInbox(target = null) {
+  pendingPrivateInboxTarget = target;
+  navigateTo("Inbox");
+}
+async function loadPrivateInbox() {
+  const root = workspaceView.querySelector("#privateInbox");
+  if (!root) return;
+  root.innerHTML = '<p class="merchant-ai-gallery-status">Loading your conversations…</p>';
+  try {
+    const data = await privateMessageRequest("/api/messages");
+    const conversations = data.conversations || [];
+    const list = conversations.map(c => {
+      const label = data.accountType === "merchant" ? (c.customer_id || "Customer").slice(0,8) : (c.merchant?.name || "Service provider");
+      const unread = Number(c.unread_count || 0);
+      return '<button type="button" class="private-conversation '+(c.id===activePrivateConversation?'active':'')+'" data-private-conversation="'+escapeDirectoryText(c.id)+'"><span><strong>'+escapeDirectoryText(label)+'</strong><small>'+(c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation")+'</small><small>'+escapeDirectoryText(c.last_message?.body || "Start a conversation")+'</small></span>'+(unread?'<b>'+unread+'</b>':"")+'</button>';
+    }).join("");
+    root.innerHTML = '<div class="private-inbox-layout"><aside class="private-conversation-list">'+(list||'<div class="workspace-empty">💬<strong>No conversations yet</strong><span>Open a merchant profile and tap Message merchant to start a private conversation.</span></div>')+'</aside><section class="private-chat-panel" id="privateChatPanel"><div class="workspace-empty">Select a conversation to read messages.</div></section></div>';
+    root.querySelectorAll("[data-private-conversation]").forEach(button=>button.addEventListener("click",()=>loadPrivateConversation(button.dataset.privateConversation)));
+    if(pendingPrivateInboxTarget && data.accountType==="customer"){
+      const target=pendingPrivateInboxTarget; pendingPrivateInboxTarget=null;
+      await startPrivateConversation(target);
+    } else if(activePrivateConversation && conversations.some(c=>c.id===activePrivateConversation)){
+      await loadPrivateConversation(activePrivateConversation);
+    }
+  } catch(error) {
+    root.innerHTML = '<div class="workspace-empty"><strong>Inbox could not load</strong><span>'+escapeDirectoryText(error.message||"Please try again.")+'</span><button type="button" data-inbox-retry>Try again</button></div>';
+    root.querySelector("[data-inbox-retry]")?.addEventListener("click",loadPrivateInbox);
+  }
+}
+async function startPrivateConversation(target) {
+  const root=workspaceView.querySelector("#privateInbox");
+  if(!root)return;
+  root.querySelector("#privateChatPanel").innerHTML='<div class="workspace-empty">Opening private conversation…</div>';
+  try {
+    const result=await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({merchantId:target.merchantId,message:"Hello! I would like to ask about your service."})});
+    activePrivateConversation=result.conversationId;
+    await loadPrivateInbox();
+    await loadPrivateConversation(activePrivateConversation);
+  } catch(error) {
+    root.querySelector("#privateChatPanel").innerHTML='<div class="workspace-empty"><strong>Could not start conversation</strong><span>'+escapeDirectoryText(error.message)+'</span></div>';
+  }
+}
+async function loadPrivateConversation(id) {
+  activePrivateConversation=id;
+  const root=workspaceView.querySelector("#privateInbox");
+  const panel=root?.querySelector("#privateChatPanel");
+  if(!panel)return;
+  panel.innerHTML='<p class="merchant-ai-gallery-status">Loading messages…</p>';
+  try {
+    const data=await privateMessageRequest("/api/messages?conversationId="+encodeURIComponent(id));
+    const session=JSON.parse(localStorage.getItem("sb-auth-session")||"{}");
+    const ownId=session.user?.id||"";
+    const messages=(data.messages||[]).map(m=>'<div class="private-message '+(m.sender_id===ownId?'mine':'theirs')+'"><p>'+escapeDirectoryText(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
+    panel.innerHTML='<div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message…"></textarea><button type="submit">Send</button></form>';
+    panel.querySelector("#privateMessageForm")?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const form=event.currentTarget, field=form.elements.message, button=form.querySelector("button");
+      button.disabled=true;
+      try{
+        await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:id,message:field.value})});
+        await loadPrivateConversation(id);
+      }catch(error){showToast(error.message||"Message could not be sent.");button.disabled=false;}
+    });
+    const thread=panel.querySelector(".private-message-thread"); if(thread)thread.scrollTop=thread.scrollHeight;
+    root.querySelectorAll(".private-conversation").forEach(button=>button.classList.toggle("active",button.dataset.privateConversation===id));
+  }catch(error){panel.innerHTML='<div class="workspace-empty"><strong>Messages unavailable</strong><span>'+escapeDirectoryText(error.message)+'</span></div>';}
+}
+
 function renderWorkspace(page) {
   const savedAuthUser = (() => { try { return JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user || {}; } catch { return {}; } })();
   const savedAuthMetadata = savedAuthUser.user_metadata || {};
@@ -1201,7 +1290,7 @@ function renderWorkspace(page) {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div class="workspace-empty">📅<strong>No bookings yet</strong><span>New customer requests will appear here.</span></div>'),
     Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
-    Inbox: workspaceCard("Inbox", "Customer messages will appear here when messaging is connected.", '<div class="workspace-empty">💬<strong>No messages yet</strong><span>Your customer conversations will show up here.</span></div><button type="button" data-action="go-marketing">Open AI Marketing</button>'),
+    Inbox: workspaceCard("Inbox", "Private conversations with your customers or service providers.", '<div id="privateInbox" class="private-inbox"><p class="merchant-ai-gallery-status">Loading your conversations…</p></div>'),
     Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || savedAuthMetadata.avatar_url || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
@@ -1223,6 +1312,7 @@ function renderWorkspace(page) {
   homeView.hidden = true;
   marketingView.hidden = true;
   if (page === "Gallery") loadMerchantAiGallery();
+  if (page === "Inbox") loadPrivateInbox();
   const settings = JSON.parse(localStorage.getItem("sb-settings") || "{}");
   const reduce = workspaceView.querySelector('[name="reduceMotion"]');
   const compact = workspaceView.querySelector('[name="compactCards"]');
@@ -1281,6 +1371,9 @@ function navigateTo(destination) {
     }
   } else if (destination === "Favorites" && !isMerchantDashboard()) {
     renderCustomerFavorites();
+    workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (destination === "Inbox") {
+    renderWorkspace("Inbox");
     workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (destination === "AI Marketing") {
     if (!isMerchantDashboard()) {

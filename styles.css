@@ -1146,3 +1146,14 @@ html, body { background:#080e29; }
 .profile-guest-note{font-size:12px;line-height:1.5;color:#aeb9d8;text-align:center;margin:12px 4px 0}
 @media(max-width:380px){.pro-profile-trigger{flex-basis:64px}.profile-action-row{flex-direction:column}}
 
+
+
+/* Public legal links: subtle, accessible and consistent with the existing app UI. */
+.site-legal-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:18px 16px calc(24px + env(safe-area-inset-bottom));margin:0 0 72px;color:#aeb7d6;font-size:11px;text-align:center}
+.legal-links,.drawer-legal-links,.auth-legal-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px}
+.legal-links a,.drawer-legal-links a,.auth-legal-links a{color:#ffd19b;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.drawer-legal-links{padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.12);font-size:12px}
+.auth-legal-links{margin:12px 0 0;font-size:12px;line-height:1.5}
+.auth-legal-links a{color:#ffd19b}
+.customer-login-card .auth-legal-links a{color:#9a4b12}
+.site-legal-footer .legal-links a{color:#ffd19b}

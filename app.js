@@ -259,7 +259,7 @@ function renderCustomerProfile() {
   const name = metadata.full_name || metadata.name || user.email?.split("@")[0] || "Customer";
   const email = user.email || "";
   const avatar = metadata.avatar_url || metadata.picture || metadata.photo_url || "";
-  const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase() || "C";
+  const initials = String(name).trim().split(/\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase() || "C";
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
     '<section class="workspace-card customer-profile-card"><div class="customer-profile-heading"><span class="customer-profile-eyebrow">CUSTOMER ACCOUNT</span><h2>My Profile</h2><p>Your Google account details.</p></div><div class="customer-profile-identity">' +
     (avatar ? '<img class="customer-profile-avatar" src="' + escapeDirectoryText(avatar) + '" alt="Your Google profile photo">' : '<div class="customer-profile-avatar customer-profile-initials" aria-hidden="true">' + escapeDirectoryText(initials) + '</div>') +

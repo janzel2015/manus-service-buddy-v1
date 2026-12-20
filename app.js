@@ -96,7 +96,7 @@ if (track && viewport && pagination) {
       card.type = "button";
       card.className = "category-card";
       card.setAttribute("aria-label", name);
-      card.innerHTML = `<img class="category-icon" src="${iconUrl}" alt="" aria-hidden="true" loading="lazy"><span class="category-name">${name}</span>`;
+      card.innerHTML = `<img class="category-icon" src="${iconUrl}" alt="" aria-hidden="true" loading="lazy">`;
       card.addEventListener("click", () => {
         track.querySelector(".category-card.selected")?.classList.remove("selected");
         card.classList.add("selected");
@@ -900,7 +900,7 @@ function renderMerchantDashboard() {
   const profilePhoto = localStorage.getItem("sb-profile-avatar") || "";
   let profileId = "Merchant ID";
   try { profileId = (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId).slice(0, 8).toUpperCase(); } catch {}
-  const categoryCards = categories.slice(0,8).map(([name,iconUrl]) => '<button type="button" class="category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
+  const categoryCards = categories.slice(0,8).map(([name,iconUrl]) => '<button type="button" class="category-card" aria-label="' + escapeDirectoryText(name) + '" data-merchant-category="' + escapeDirectoryText(name) + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"></button>').join("");
   let selectedServices = [];
   try { selectedServices = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
   const profileComplete = [profileName && profileName !== "Merchant Name", localStorage.getItem("sb-profile-phone"), localStorage.getItem("sb-profile-email"), profilePhoto].filter(Boolean).length;
@@ -1159,7 +1159,7 @@ function openMerchantServicesPicker() {
   document.querySelector("#merchantServicesDialog")?.remove();
   let selected = [];
   try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || "[]"); } catch {}
-  const cards = categories.map(([name,iconUrl,color]) => '<button type="button" class="category-card merchant-service-option ' + (selected.includes(name) ? "selected" : "") + '" data-service-toggle="' + escapeDirectoryText(name) + '" aria-pressed="' + (selected.includes(name) ? "true" : "false") + '" style="background:' + color + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
+  const cards = categories.map(([name,iconUrl,color]) => '<button type="button" class="category-card merchant-service-option ' + (selected.includes(name) ? "selected" : "") + '" aria-label="' + escapeDirectoryText(name) + '" data-service-toggle="' + escapeDirectoryText(name) + '" aria-pressed="' + (selected.includes(name) ? "true" : "false") + '" style="background:' + color + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"></button>').join("");
   const dialog = document.createElement("div");
   dialog.id = "merchantServicesDialog"; dialog.className = "booking-overlay merchant-services-overlay";
   dialog.innerHTML = '<section class="booking-dialog merchant-services-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantServicesTitle"><div class="booking-dialog-head"><div><span class="booking-eyebrow">YOUR BUSINESS</span><h2 id="merchantServicesTitle">Add this services</h2></div><button type="button" class="booking-close" data-close-services aria-label="Close">×</button></div><p class="booking-intro">Choose all services your business offers. Category cards match the customer home page.</p><div class="merchant-services-grid">' + cards + '</div><button type="button" class="booking-submit" data-save-services>Save selected services</button></section>';

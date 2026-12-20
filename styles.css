@@ -1231,3 +1231,34 @@ html, body { background:#080e29; }
 .merchant-services-grid .category-icon{width:58px;height:58px}
 .merchant-category-grid .category-icon{width:64px;height:64px}
 @media(max-width:380px){.category-icon{width:56px;height:56px}.merchant-services-grid .category-icon{width:52px;height:52px}.merchant-category-grid .category-icon{width:58px;height:58px}}
+
+/* Category icons: remove the surrounding card and show larger 70px artwork. */
+.category-card,
+.merchant-services-grid .category-card,
+.merchant-category-grid .category-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 2px !important;
+}
+.category-card.selected,
+.merchant-category-grid .category-card.selected {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.category-card.selected::after { display: none !important; }
+.category-icon,
+.merchant-services-grid .category-icon,
+.merchant-category-grid .category-icon {
+  width: 70px !important;
+  height: 70px !important;
+  max-width: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+  filter: none;
+}
+

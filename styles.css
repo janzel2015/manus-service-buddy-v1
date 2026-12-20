@@ -1224,3 +1224,10 @@ html, body { background:#080e29; }
 .private-message-form button{min-width:94px;min-height:54px;border:0;border-radius:16px;background:#7548ed;color:#fff;font-size:15px;font-weight:800}
 .private-inbox-layout>.private-chat-panel:only-child{min-height:430px}
 @media(max-width:620px){.private-inbox-layout{min-height:0}.private-conversation-list{max-height:210px}.private-chat-panel{min-height:400px}.private-message-thread{min-height:280px}}
+
+
+/* Service category artwork from the shared service-icon repository. */
+.category-icon{display:block;width:44px;height:44px;max-width:100%;object-fit:contain;margin:0 auto 5px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
+.merchant-services-grid .category-icon{width:42px;height:40px}
+.merchant-category-grid .category-icon{width:47px;height:47px}
+@media(max-width:380px){.category-icon{width:40px;height:40px}.merchant-category-grid .category-icon{width:43px;height:43px}}

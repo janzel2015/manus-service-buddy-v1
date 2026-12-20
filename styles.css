@@ -1227,7 +1227,7 @@ html, body { background:#080e29; }
 
 
 /* Service category artwork from the shared service-icon repository. */
-.category-icon{display:block;width:44px;height:44px;max-width:100%;object-fit:contain;margin:0 auto 5px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
-.merchant-services-grid .category-icon{width:42px;height:40px}
-.merchant-category-grid .category-icon{width:47px;height:47px}
-@media(max-width:380px){.category-icon{width:40px;height:40px}.merchant-category-grid .category-icon{width:43px;height:43px}}
+.category-icon{display:block;width:64px;height:64px;max-width:100%;object-fit:contain;margin:0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
+.merchant-services-grid .category-icon{width:58px;height:58px}
+.merchant-category-grid .category-icon{width:64px;height:64px}
+@media(max-width:380px){.category-icon{width:56px;height:56px}.merchant-services-grid .category-icon{width:52px;height:52px}.merchant-category-grid .category-icon{width:58px;height:58px}}

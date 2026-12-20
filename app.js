@@ -1,56 +1,56 @@
 // Favicon: use logo.png so browser stops 404ing on /favicon.ico
 (function(){ if(!document.querySelector('link[rel~="icon"]')){ var l=document.createElement('link'); l.rel='icon'; l.type='image/png'; l.href='/assets/logo.png'; document.head.appendChild(l); } })();
 const categories = [
-  ["Carpenter", "🪚", "#ed9b46"],
-  ["Plumber", "🔧", "#48b9db"],
-  ["Electrician", "💡", "#f4c644"],
-  ["Barber", "💈", "#6f87d8"],
-  ["Massage Therapist", "💆", "#84bd96"],
-  ["House Cleaning", "🧹", "#47c4b4"],
-  ["Aircon Technician", "❄️", "#68a8eb"],
-  ["Painter", "🖌️", "#e9785b"],
-  ["Appliance Repair", "🔌", "#71839e"],
-  ["Gardening / Gardener", "🌿", "#19c861"],
-  ["Nail Technician", "💅", "#eb69b2"],
-  ["Makeup Artist", "💄", "#dc2074"],
-  ["Laundry Services", "👕", "#377deb"],
-  ["Motorcycle Mechanic", "🏍️", "#d4755c"],
-  ["Pest Control", "🐜", "#83bd61"],
-  ["Roofer", "🏠", "#c58b42"],
-  ["Welder", "🧑‍🏭", "#d68d35"],
-  ["Mason / Concrete Worker", "🧱", "#a98b70"],
-  ["Tile Installer", "▦", "#b99a6b"],
-  ["Glass and Aluminum Installer", "🪟", "#79b9d6"],
-  ["Locksmith", "🔐", "#c7a34c"],
-  ["Furniture Maker", "🪑", "#bd8a52"],
-  ["Handyman", "🧰", "#d39b45"],
-  ["CCTV Installer", "📹", "#6d9cce"],
-  ["Solar Panel Installer", "☀️", "#e2b64e"],
-  ["Hair Stylist", "💇", "#d88aab"],
-  ["Facial / Skin Care Therapist", "🧖", "#c991b6"],
-  ["Eyelash Technician", "👁️", "#b88acb"],
-  ["Eyebrow / Microblading Artist", "✍️", "#c69a77"],
-  ["Personal Trainer", "🏋️", "#d18b43"],
-  ["Yoga Instructor", "🧘", "#83bd96"],
-  ["Home Caregiver", "🤲", "#d6ae72"],
-  ["Private Tutor", "📚", "#6e9bd2"],
-  ["Music Teacher", "🎹", "#a78bd1"],
-  ["Language Tutor", "🌐", "#76b8bd"],
-  ["Computer Technician", "🖥️", "#6f9fca"],
-  ["Graphic Designer", "🎨", "#cf8ab5"],
-  ["Video Editor", "🎬", "#b58bd1"],
-  ["Photographer", "📷", "#c6a15d"],
-  ["Virtual Assistant", "💻", "#72a6bc"],
-  ["Private Driver", "🚗", "#7fa3cb"],
-  ["Delivery / Errand Service", "🛵", "#d49b4b"],
-  ["Pet Groomer", "🐾", "#c58b68"],
-  ["Pet Sitter", "🐕", "#c58b68"],
-  ["Dog Trainer", "🦮", "#c58b68"],
-  ["Event Planner", "🎉", "#d58aaf"],
-  ["Caterer", "🍽️", "#c99a5a"],
-  ["Home Baker", "🧁", "#d99eaf"],
-  ["Tailor / Dressmaker", "🧵", "#a98bd0"],
-  ["Shoe and Bag Repair", "👞", "#bd8b58"]
+  ["Carpenter", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/50_carpenter_512.png", "#ed9b46"],
+  ["Plumber", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/01_plumbing_512.png", "#48b9db"],
+  ["Electrician", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/02_electrician_512.png", "#f4c644"],
+  ["Barber", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/03_barber_512.png", "#6f87d8"],
+  ["Massage Therapist", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/04_massage_512.png", "#84bd96"],
+  ["House Cleaning", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/05_cleaning_512.png", "#47c4b4"],
+  ["Aircon Technician", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/06_air_conditioning_512.png", "#68a8eb"],
+  ["Painter", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/07_painting_512.png", "#e9785b"],
+  ["Appliance Repair", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/08_appliance_repair_512.png", "#71839e"],
+  ["Gardening / Gardener", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/09_gardening_512.png", "#19c861"],
+  ["Nail Technician", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/10_nail_technician_512.png", "#eb69b2"],
+  ["Makeup Artist", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/11_makeup_artist_512.png", "#dc2074"],
+  ["Laundry Services", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/12_laundry_512.png", "#377deb"],
+  ["Motorcycle Mechanic", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/13_motorcycle_repair_512.png", "#d4755c"],
+  ["Pest Control", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/14_pest_control_512.png", "#83bd61"],
+  ["Roofer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/15_roofing_512.png", "#c58b42"],
+  ["Welder", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/16_welding_512.png", "#d68d35"],
+  ["Mason / Concrete Worker", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/17_masonry_512.png", "#a98b70"],
+  ["Tile Installer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/18_tile_installation_512.png", "#b99a6b"],
+  ["Glass and Aluminum Installer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/19_glass_and_aluminum_installation_512.png", "#79b9d6"],
+  ["Locksmith", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/20_locksmith_512.png", "#c7a34c"],
+  ["Furniture Maker", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/21_furniture_making_512.png", "#bd8a52"],
+  ["Handyman", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/22_handyman_512.png", "#d39b45"],
+  ["CCTV Installer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/23_cctv_installation_512.png", "#6d9cce"],
+  ["Solar Panel Installer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/24_solar_panel_installation_512.png", "#e2b64e"],
+  ["Hair Stylist", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/26_hair_styling_512.png", "#d88aab"],
+  ["Facial / Skin Care Therapist", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/27_facial_and_skincare_512.png", "#c991b6"],
+  ["Eyelash Technician", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/28_eyelash_extension_512.png", "#b88acb"],
+  ["Eyebrow / Microblading Artist", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/29_eyebrow_and_microblading_512.png", "#c69a77"],
+  ["Personal Trainer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/25_personal_training_512.png", "#d18b43"],
+  ["Yoga Instructor", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/30_yoga_512.png", "#83bd96"],
+  ["Home Caregiver", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/31_home_caregiving_512.png", "#d6ae72"],
+  ["Private Tutor", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/32_private_tutoring_512.png", "#6e9bd2"],
+  ["Music Teacher", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/33_music_lessons_512.png", "#a78bd1"],
+  ["Language Tutor", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/34_language_tutoring_512.png", "#76b8bd"],
+  ["Computer Technician", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/35_computer_repair_512.png", "#6f9fca"],
+  ["Graphic Designer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/36_graphic_design_512.png", "#cf8ab5"],
+  ["Video Editor", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/37_video_editing_512.png", "#b58bd1"],
+  ["Photographer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/38_photography_512.png", "#c6a15d"],
+  ["Virtual Assistant", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/39_virtual_assistant_512.png", "#72a6bc"],
+  ["Private Driver", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/40_private_driving_512.png", "#7fa3cb"],
+  ["Delivery / Errand Service", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/41_delivery_and_errands_512.png", "#d49b4b"],
+  ["Pet Groomer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/42_pet_grooming_512.png", "#c58b68"],
+  ["Pet Sitter", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/43_pet_sitting_512.png", "#c58b68"],
+  ["Dog Trainer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/44_dog_training_512.png", "#c58b68"],
+  ["Event Planner", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/45_event_planning_512.png", "#d58aaf"],
+  ["Caterer", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/46_catering_512.png", "#c99a5a"],
+  ["Home Baker", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/47_home_baking_512.png", "#d99eaf"],
+  ["Tailor / Dressmaker", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/48_tailoring_and_dressmaking_512.png", "#a98bd0"],
+  ["Shoe and Bag Repair", "https://raw.githubusercontent.com/jorjanswebdesign/service-icon/main/49_shoe_and_bag_repair_512.png", "#bd8b58"]
 ];
 
 const track = document.querySelector("#categoryTrack");
@@ -91,12 +91,12 @@ if (track && viewport && pagination) {
     pageElement.className = "category-page";
     pageElement.setAttribute("role", "group");
     pageElement.setAttribute("aria-label", `Category page ${page + 1} of ${pageCount}`);
-    categories.slice(page * perPage, (page + 1) * perPage).forEach(([name, emoji]) => {
+    categories.slice(page * perPage, (page + 1) * perPage).forEach(([name, iconUrl]) => {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "category-card";
       card.setAttribute("aria-label", name);
-      card.innerHTML = `<span class="category-emoji" aria-hidden="true">${emoji}</span><span class="category-name">${name}</span>`;
+      card.innerHTML = `<img class="category-icon" src="${iconUrl}" alt="" aria-hidden="true" loading="lazy"><span class="category-name">${name}</span>`;
       card.addEventListener("click", () => {
         track.querySelector(".category-card.selected")?.classList.remove("selected");
         card.classList.add("selected");
@@ -900,7 +900,7 @@ function renderMerchantDashboard() {
   const profilePhoto = localStorage.getItem("sb-profile-avatar") || "";
   let profileId = "Merchant ID";
   try { profileId = (JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.id || profileId).slice(0, 8).toUpperCase(); } catch {}
-  const categoryCards = categories.slice(0,8).map(([name,emoji]) => '<button type="button" class="category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><span class="category-emoji">' + emoji + '</span><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
+  const categoryCards = categories.slice(0,8).map(([name,iconUrl]) => '<button type="button" class="category-card" data-merchant-category="' + escapeDirectoryText(name) + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
   let selectedServices = [];
   try { selectedServices = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
   const profileComplete = [profileName && profileName !== "Merchant Name", localStorage.getItem("sb-profile-phone"), localStorage.getItem("sb-profile-email"), profilePhoto].filter(Boolean).length;
@@ -1159,7 +1159,7 @@ function openMerchantServicesPicker() {
   document.querySelector("#merchantServicesDialog")?.remove();
   let selected = [];
   try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || "[]"); } catch {}
-  const cards = categories.map(([name,emoji,color]) => '<button type="button" class="category-card merchant-service-option ' + (selected.includes(name) ? "selected" : "") + '" data-service-toggle="' + escapeDirectoryText(name) + '" aria-pressed="' + (selected.includes(name) ? "true" : "false") + '" style="background:' + color + '"><span class="category-emoji" aria-hidden="true">' + emoji + '</span><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
+  const cards = categories.map(([name,iconUrl,color]) => '<button type="button" class="category-card merchant-service-option ' + (selected.includes(name) ? "selected" : "") + '" data-service-toggle="' + escapeDirectoryText(name) + '" aria-pressed="' + (selected.includes(name) ? "true" : "false") + '" style="background:' + color + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"><span class="category-name">' + escapeDirectoryText(name) + '</span></button>').join("");
   const dialog = document.createElement("div");
   dialog.id = "merchantServicesDialog"; dialog.className = "booking-overlay merchant-services-overlay";
   dialog.innerHTML = '<section class="booking-dialog merchant-services-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantServicesTitle"><div class="booking-dialog-head"><div><span class="booking-eyebrow">YOUR BUSINESS</span><h2 id="merchantServicesTitle">Add this services</h2></div><button type="button" class="booking-close" data-close-services aria-label="Close">×</button></div><p class="booking-intro">Choose all services your business offers. Category cards match the customer home page.</p><div class="merchant-services-grid">' + cards + '</div><button type="button" class="booking-submit" data-save-services>Save selected services</button></section>';

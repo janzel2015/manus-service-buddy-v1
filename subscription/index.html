@@ -1,116 +1,766 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071536">
-  <meta name="description" content="Service Buddy Ai subscription plans — Basic and Premium tools to help your business grow.">
-  <title>Service Buddy Ai – Pricing</title>
-  <style>
-    :root{color-scheme:dark;--navy:#071536;--panel:#101f46;--blue:#367cff;--cyan:#35d9f5;--purple:#9b70ff;--muted:#b8c5e3;--white:#fff}
-    *{box-sizing:border-box}
-    html{min-height:100%;background:var(--navy)}
-    body{margin:0;min-height:100vh;padding:24px 16px calc(116px + env(safe-area-inset-bottom));font-family:Inter,Arial,Helvetica,sans-serif;color:var(--white);background:radial-gradient(ellipse at 50% -10%,#173f8a 0%,#0b1b42 43%,#050d21 100%)}
-    .page{width:min(100%,980px);margin:0 auto}
-    .brand{text-align:center;margin:8px 0 30px}
-    .brand-mark{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#31d9f4,#477cff);font-size:25px;font-weight:900;box-shadow:0 8px 30px #1b9fff55}
-    .brand h1{font-size:clamp(25px,5vw,38px);margin:12px 0 5px;letter-spacing:-.7px}
-    .brand p{margin:0;color:#c7d8ff;font-size:14px}
-    .intro{text-align:center;margin:0 auto 26px;max-width:650px}
-    .eyebrow{display:inline-block;padding:7px 12px;border:1px solid #58baff55;border-radius:99px;color:#9cecff;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
-    .intro h2{font-size:clamp(26px,5vw,42px);line-height:1.1;margin:15px 0 10px;letter-spacing:-1px}
-    .intro p{color:var(--muted);line-height:1.6;margin:0;font-size:14px}
-    .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
-    .plan{position:relative;display:flex;flex-direction:column;padding:25px;border:1px solid #a8c7ff2c;border-radius:22px;background:linear-gradient(155deg,#182b58ed,#0d1a3bed);box-shadow:0 18px 45px #0004;min-width:0}
-    .plan.premium{border:1px solid #9b70ff;box-shadow:0 18px 55px #7748ff30,0 0 0 1px #9b70ff33}
-    .popular{position:absolute;top:-12px;right:20px;padding:6px 12px;border-radius:99px;background:linear-gradient(90deg,#8c5dff,#c16cff);font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
-    .plan-name{font-size:19px;font-weight:800;margin:0 0 9px}
-    .price{display:flex;align-items:baseline;gap:6px;margin:0 0 7px}
-    .price strong{font-size:clamp(36px,6vw,48px);letter-spacing:-1.5px}
-    .price span{color:#bdc9e5;font-size:13px}
-    .plan-note{color:#b8c5e3;font-size:12px;min-height:32px;margin:0 0 18px}
-    .choose{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:800;padding:14px 16px;border-radius:13px;background:linear-gradient(100deg,#287cff,#25bce8);box-shadow:0 8px 22px #168bff35;transition:transform .15s,filter .15s}
-    .premium .choose{background:linear-gradient(100deg,#8257f4,#b35ce8);box-shadow:0 8px 22px #9b5cff40}
-    .choose:hover{filter:brightness(1.08);transform:translateY(-1px)}
-    .features{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:13px}
-    .features li{display:flex;align-items:flex-start;gap:10px;color:#e4ebff;font-size:13px;line-height:1.4}
-    .check{flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#20c99724;color:#62e6bd;font-size:12px;font-weight:900}
-    .muted-feature{color:#7786a8!important}
-    .muted-feature .check{background:#ffffff0d;color:#72809f}
-    .bottom-note{text-align:center;margin:28px auto 0;color:#c3d0ed;font-size:13px;line-height:1.6}
-    .bottom-note strong{color:#fff}
-    .subscription-bottom-nav{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);min-height:71px;padding:10px 8px calc(7px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(115deg,#14216c,#101b59);box-shadow:0 -8px 24px #02061a55}
-    .subscription-bottom-nav a{min-width:0;padding:0;border:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:#aeb5df;background:transparent;font-size:11.5px;line-height:1.1;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}
-    .subscription-bottom-nav a.active{color:#ff9a2e}
-    .subscription-bottom-nav .nav-icon{height:27px;display:grid;place-items:center;font-size:27px;font-weight:700;line-height:1}
-    .subscription-bottom-nav .home-icon{position:relative;font-size:0;width:23px;height:20px;margin:3px 0 4px;background:currentColor;clip-path:polygon(50% 0,100% 42%,91% 42%,91% 100%,59% 100%,59% 64%,41% 64%,41% 100%,9% 100%,9% 42%,0 42%)}
-    .subscription-bottom-nav .calendar-icon{width:21px;height:21px;margin:1px 0 5px;border:2.5px solid currentColor;border-radius:5px;font-size:0;position:relative}
-    .subscription-bottom-nav .calendar-icon:before{content:"";position:absolute;left:-3px;right:-3px;top:4px;border-top:2px solid currentColor}
-    .subscription-bottom-nav .calendar-icon:after{content:"";position:absolute;top:-6px;left:4px;width:8px;height:5px;border-left:2px solid currentColor;border-right:2px solid currentColor}
-    .subscription-bottom-nav .tool-icon{font-size:27px;transform:rotate(-12deg)}
-    .subscription-bottom-nav .inbox-icon{width:22px;height:17px;margin:3px 0 7px;border:2.5px solid currentColor;border-radius:2px;font-size:0;position:relative}
-    .subscription-bottom-nav .inbox-icon:after{content:"";position:absolute;width:9px;height:4px;left:4px;bottom:-2px;border-bottom:2px solid currentColor;border-radius:0 0 5px 5px}
-    .subscription-bottom-nav .profile-icon{width:22px;height:22px;margin:0 0 5px;border:2.5px solid currentColor;border-radius:50%;font-size:19px;line-height:17px}
-    @media(max-width:650px){body{padding:16px 13px calc(112px + env(safe-area-inset-bottom))}.brand{margin-bottom:24px}.plans{grid-template-columns:1fr;gap:22px}.plan{padding:22px}.plan-note{min-height:0}.premium{margin-top:2px}}
-    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-  </style>
-  <link rel="stylesheet" href="/chatbot/chatbot.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service Buddy Ai – Pricing</title>
+<style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
+::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
+/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}
+:after,:before{--tw-content:""}
+:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}
+body{margin:0;line-height:inherit}
+hr{height:0;color:inherit;border-top-width:1px}
+abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}
+h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
+a{color:inherit;text-decoration:inherit}
+b,strong{font-weight:bolder}
+code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}
+small{font-size:80%}
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sub{bottom:-.25em}
+sup{top:-.5em}
+table{text-indent:0;border-color:inherit;border-collapse:collapse}
+button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}
+button,select{text-transform:none}
+button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}
+:-moz-focusring{outline:auto}
+:-moz-ui-invalid{box-shadow:none}
+progress{vertical-align:baseline}
+::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}
+[type=search]{-webkit-appearance:textfield;outline-offset:-2px}
+::-webkit-search-decoration{-webkit-appearance:none}
+::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}
+summary{display:list-item}
+blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}
+fieldset{margin:0}
+fieldset,legend{padding:0}
+menu,ol,ul{list-style:none;margin:0;padding:0}
+dialog{padding:0}
+textarea{resize:vertical}
+input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}
+input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}
+[role=button],button{cursor:pointer}
+:disabled{cursor:default}
+audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}
+img,video{max-width:100%;height:auto}
+[hidden]:where(:not([hidden=until-found])){display:none}
+.pointer-events-none{pointer-events:none}
+.absolute{position:absolute}
+.relative{position:relative}
+.-left-28{left:-7rem}
+.-right-24{right:-6rem}
+.-right-3{right:-.75rem}
+.-top-16{top:-4rem}
+.-top-3\.5{top:-.875rem}
+.left-1\/2{left:50%}
+.left-\[-128\%\]{left:-128%}
+.right-0{right:0}
+.top-0{top:0}
+.top-\[430px\]{top:430px}
+.top-\[58px\]{top:58px}
+.z-10{z-index:10}
+.z-20{z-index:20}
+.z-\[2\]{z-index:2}
+.mx-auto{margin-left:auto;margin-right:auto}
+.ml-1{margin-left:.25rem}
+.mt-0\.5{margin-top:.125rem}
+.mt-1{margin-top:.25rem}
+.mt-1\.5{margin-top:.375rem}
+.mt-2{margin-top:.5rem}
+.mt-2\.5{margin-top:.625rem}
+.mt-3{margin-top:.75rem}
+.mt-4{margin-top:1rem}
+.mt-5{margin-top:1.25rem}
+.mt-6{margin-top:1.5rem}
+.mt-7{margin-top:1.75rem}
+.mt-8{margin-top:2rem}
+.mt-\[-40\.2\%\]{margin-top:-40.2%}
+.block{display:block}
+.flex{display:flex}
+.inline-flex{display:inline-flex}
+.grid{display:grid}
+.hidden{display:none}
+.aspect-\[1\.03\]{aspect-ratio:1.03}
+.h-10{height:2.5rem}
+.h-11{height:2.75rem}
+.h-12{height:3rem}
+.h-56{height:14rem}
+.h-64{height:16rem}
+.h-7{height:1.75rem}
+.h-8{height:2rem}
+.h-\[16px\]{height:16px}
+.h-\[18px\]{height:18px}
+.h-\[3px\]{height:3px}
+.min-h-\[48px\]{min-height:48px}
+.min-h-\[52px\]{min-height:52px}
+.min-h-\[72px\]{min-height:72px}
+.min-h-screen{min-height:100vh}
+.w-10{width:2.5rem}
+.w-11{width:2.75rem}
+.w-12{width:3rem}
+.w-14{width:3.5rem}
+.w-16{width:4rem}
+.w-40{width:10rem}
+.w-48{width:12rem}
+.w-56{width:14rem}
+.w-64{width:16rem}
+.w-7{width:1.75rem}
+.w-8{width:2rem}
+.w-\[16px\]{width:16px}
+.w-\[18px\]{width:18px}
+.w-\[238\%\]{width:238%}
+.w-\[46\%\]{width:46%}
+.w-\[64\%\]{width:64%}
+.w-\[66\%\]{width:66%}
+.w-\[72\%\]{width:72%}
+.w-full{width:100%}
+.min-w-0{min-width:0}
+.max-w-\[340px\]{max-width:340px}
+.max-w-\[520px\]{max-width:520px}
+.flex-1{flex:1 1 0%}
+.flex-\[1\.35\]{flex:1.35}
+.shrink-0{flex-shrink:0}
+.grow{flex-grow:1}
+.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.items-start{align-items:flex-start}
+.items-center{align-items:center}
+.items-stretch{align-items:stretch}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-1{gap:.25rem}
+.gap-1\.5{gap:.375rem}
+.gap-2{gap:.5rem}
+.gap-2\.5{gap:.625rem}
+.gap-3{gap:.75rem}
+.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}
+.overflow-hidden{overflow:hidden}
+.overflow-x-clip{overflow-x:clip}
+.whitespace-nowrap{white-space:nowrap}
+.rounded-2xl{border-radius:1rem}
+.rounded-\[1\.15rem\]{border-radius:1.15rem}
+.rounded-\[1\.4rem\]{border-radius:1.4rem}
+.rounded-\[1\.8rem\]{border-radius:1.8rem}
+.rounded-full{border-radius:9999px}
+.border-t{border-top-width:1px}
+.border-\[\#ffe7cf\]{--tw-border-opacity:1;border-color:rgb(255 231 207/var(--tw-border-opacity,1))}
+.bg-\[\#ffb800\]{--tw-bg-opacity:1;background-color:rgb(255 184 0/var(--tw-bg-opacity,1))}
+.bg-\[\#ffe7cf\]{--tw-bg-opacity:1;background-color:rgb(255 231 207/var(--tw-bg-opacity,1))}
+.bg-\[var\(--orange\)\]{background-color:var(--orange)}
+.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}
+.bg-white\/45{background-color:hsla(0,0%,100%,.45)}
+.bg-white\/70{background-color:hsla(0,0%,100%,.7)}
+.bg-\[linear-gradient\(180deg\2c \#fff6ea_0\%\2c var\(--peach\)_34\%\2c \#ffe9d2_72\%\2c \#fff3e4_100\%\)\]{background-image:linear-gradient(180deg,#fff6ea 0,var(--peach) 34%,#ffe9d2 72%,#fff3e4 100%)}
+.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}
+.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}
+.from-\[\#ffd9b3\]{--tw-gradient-from:#ffd9b3 var(--tw-gradient-from-position);--tw-gradient-to:rgba(255,217,179,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+.from-\[var\(--orange\)\]{--tw-gradient-from:var(--orange) var(--tw-gradient-from-position);--tw-gradient-to:hsla(0,0%,100%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+.via-\[\#ff7d12\]{--tw-gradient-to:rgba(255,125,18,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ff7d12 var(--tw-gradient-via-position),var(--tw-gradient-to)}
+.to-\[\#ffc794\]{--tw-gradient-to:#ffc794 var(--tw-gradient-to-position)}
+.to-\[var\(--orange-2\)\]{--tw-gradient-to:var(--orange-2) var(--tw-gradient-to-position)}
+.px-1\.5{padding-left:.375rem;padding-right:.375rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-3\.5{padding-left:.875rem;padding-right:.875rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
+.pb-4{padding-bottom:1rem}
+.pb-5{padding-bottom:1.25rem}
+.pb-9{padding-bottom:2.25rem}
+.pl-2{padding-left:.5rem}
+.pr-3\.5{padding-right:.875rem}
+.pt-3{padding-top:.75rem}.pt-3\.5{padding-top:.875rem}
+.pt-5{padding-top:1.25rem}
+.pt-6{padding-top:1.5rem}
+.text-center{text-align:center}
+.text-\[11\.5px\]{font-size:11.5px}
+.text-\[11px\]{font-size:11px}
+.text-\[12\.5px\]{font-size:12.5px}
+.text-\[12px\]{font-size:12px}
+.text-\[13\.5px\]{font-size:13.5px}
+.text-\[13px\]{font-size:13px}
+.text-\[14px\]{font-size:14px}
+.text-\[15\.5px\]{font-size:15.5px}
+.text-\[15px\]{font-size:15px}
+.text-\[17px\]{font-size:17px}
+.text-\[clamp\(1\.25rem\2c 6vw\2c 1\.6rem\)\]{font-size:clamp(1.25rem,6vw,1.6rem)}
+.text-\[clamp\(1\.3rem\2c 6\.4vw\2c 1\.7rem\)\]{font-size:clamp(1.3rem,6.4vw,1.7rem)}
+.text-\[clamp\(1\.75rem\2c 8\.6vw\2c 2\.5rem\)\]{font-size:clamp(1.75rem,8.6vw,2.5rem)}
+.text-\[clamp\(2\.7rem\2c 14vw\2c 4\.2rem\)\]{font-size:clamp(2.7rem,14vw,4.2rem)}
+.text-\[clamp\(2rem\2c 10vw\2c 2\.7rem\)\]{font-size:clamp(2rem,10vw,2.7rem)}
+.text-\[clamp\(2rem\2c 9\.5vw\2c 2\.8rem\)\]{font-size:clamp(2rem,9.5vw,2.8rem)}
+.font-black{font-weight:900}
+.font-bold{font-weight:700}
+.font-semibold{font-weight:600}
+.uppercase{text-transform:uppercase}
+.italic{font-style:italic}
+.leading-\[0\.95\]{line-height:.95}
+.leading-\[1\.08\]{line-height:1.08}
+.leading-none{line-height:1}
+.leading-snug{line-height:1.375}
+.leading-tight{line-height:1.25}
+.tracking-\[0\.14em\]{letter-spacing:.14em}
+.tracking-tight{letter-spacing:-.025em}
+.tracking-wide{letter-spacing:.025em}
+.text-\[\#8a90a6\]{--tw-text-opacity:1;color:rgb(138 144 166/var(--tw-text-opacity,1))}
+.text-\[\#ffb800\]{--tw-text-opacity:1;color:rgb(255 184 0/var(--tw-text-opacity,1))}
+.text-\[var\(--blue\)\]{color:var(--blue)}
+.text-\[var\(--ink\)\]{color:var(--ink)}
+.text-\[var\(--muted\)\]{color:var(--muted)}
+.text-\[var\(--navy\)\]{color:var(--navy)}
+.text-\[var\(--orange\)\]{color:var(--orange)}
+.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}
+.text-white\/95{color:hsla(0,0%,100%,.95)}
+.shadow-\[0_12px_26px_rgba\(160\2c 90\2c 20\2c \.13\)\]{--tw-shadow:0 12px 26px rgba(160,90,20,.13);--tw-shadow-colored:0 12px 26px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[0_14px_30px_rgba\(160\2c 90\2c 20\2c \.14\)\]{--tw-shadow:0 14px 30px rgba(160,90,20,.14);--tw-shadow-colored:0 14px 30px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[0_16px_34px_rgba\(255\2c 106\2c 0\2c \.28\)\]{--tw-shadow:0 16px 34px rgba(255,106,0,.28);--tw-shadow-colored:0 16px 34px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[0_18px_38px_rgba\(120\2c 60\2c 0\2c \.22\)\]{--tw-shadow:0 18px 38px rgba(120,60,0,.22);--tw-shadow-colored:0 18px 38px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[0_6px_16px_rgba\(255\2c 106\2c 0\2c \.45\)\]{--tw-shadow:0 6px 16px rgba(255,106,0,.45);--tw-shadow-colored:0 6px 16px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[0_6px_18px_rgba\(160\2c 90\2c 20\2c \.12\)\]{--tw-shadow:0 6px 18px rgba(160,90,20,.12);--tw-shadow-colored:0 6px 18px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[0_8px_18px_rgba\(160\2c 90\2c 20\2c \.13\)\]{--tw-shadow:0 8px 18px rgba(160,90,20,.13);--tw-shadow-colored:0 8px 18px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-\[inset_0_1px_0_rgba\(255\2c 255\2c 255\2c \.8\)\]{--tw-shadow:inset 0 1px 0 hsla(0,0%,100%,.8);--tw-shadow-colored:inset 0 1px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.outline{outline-style:solid}
+.outline-\[3px\]{outline-width:3px}
+.outline-offset-2{outline-offset:2px}
+.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color)}
+.ring-1,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}
+.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}
+.ring-\[\#ffe0c2\]{--tw-ring-opacity:1;--tw-ring-color:rgb(255 224 194/var(--tw-ring-opacity,1))}
+.ring-\[var\(--orange\)\]{--tw-ring-color:var(--orange)}
+.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.\[mask-image\:radial-gradient\(ellipse_92\%_88\%_at_50\%_44\%\2c black_72\%\2c transparent_98\%\)\]{-webkit-mask-image:radial-gradient(ellipse 92% 88% at 50% 44%,#000 72%,transparent 98%);mask-image:radial-gradient(ellipse 92% 88% at 50% 44%,#000 72%,transparent 98%)}
+:root{--peach:#fff3e4;--peach-2:#ffe7cf;--peach-3:#ffd9b3;--orange:#ff6a00;--orange-2:#ff8f1f;--navy:#0a1e4e;--blue:#0b5ed7;--ink:#14224d;--muted:#5b6480}
+html{scroll-behavior:smooth}
+body{background:var(--peach-2)}
+.font-display{font-family:Segoe UI,system-ui,-apple-system,Helvetica Neue,sans-serif}
+.btn-effect{position:relative;isolation:isolate;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,filter .22s ease,background-color .22s ease;will-change:transform}
+.btn-effect:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 30%,hsla(0,0%,100%,.55) 50%,transparent 70%);transform:translateX(-130%) skewX(-12deg);transition:transform .55s ease;pointer-events:none}
+.btn-effect:focus-visible,.btn-effect:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.06) saturate(1.08)}
+.btn-effect:focus-visible:after,.btn-effect:hover:after{transform:translateX(130%) skewX(-12deg)}
+.btn-effect:active{transform:translateY(1px) scale(.96);transition-duration:.07s}
+.btn-effect:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.btn-effect .btn-arrow{transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.btn-effect:focus-visible .btn-arrow,.btn-effect:hover .btn-arrow{transform:translateX(5px)}
+.btn-effect .btn-icon{transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.btn-effect:hover .btn-icon{transform:rotate(-10deg) scale(1.18)}
+.btn-orange{box-shadow:0 8px 20px rgba(255,106,0,.38),inset 0 1px 0 hsla(0,0%,100%,.55)}
+.btn-orange:focus-visible,.btn-orange:hover{box-shadow:0 14px 30px rgba(255,106,0,.55),0 0 0 2px rgba(255,143,31,.7),inset 0 1px 0 hsla(0,0%,100%,.6)}
+.btn-white{box-shadow:0 8px 20px rgba(160,90,20,.16),inset 0 1px 0 #fff}
+.btn-white:focus-visible,.btn-white:hover{box-shadow:0 14px 28px rgba(160,90,20,.24),0 0 0 2px rgba(255,143,31,.55)}
+.btn-outline{box-shadow:inset 0 0 0 2px var(--orange)}
+.btn-outline:focus-visible,.btn-outline:hover{background:#fff1e2;box-shadow:inset 0 0 0 2px var(--orange),0 12px 24px rgba(255,106,0,.28)}
+@keyframes pulse-ring{0%{box-shadow:0 10px 24px rgba(255,106,0,.42),0 0 0 0 rgba(255,143,31,.5)}
+70%{box-shadow:0 10px 24px rgba(255,106,0,.42),0 0 0 13px rgba(255,143,31,0)}
+to{box-shadow:0 10px 24px rgba(255,106,0,.42),0 0 0 0 rgba(255,143,31,0)}
+}
+.btn-pulse{animation:pulse-ring 2.2s ease-out infinite}
+.btn-pulse:focus-visible,.btn-pulse:hover{animation:none}
+@keyframes floaty{0%,to{transform:translateY(0)}
+50%{transform:translateY(-7px)}
+}
+.floaty{animation:floaty 4.5s ease-in-out infinite}
+.plan-card{transition:transform .25s cubic-bezier(.34,1.4,.64,1),box-shadow .25s ease}
+.plan-card:hover{transform:translateY(-4px)}
+@media (prefers-reduced-motion:reduce){.btn-pulse,.floaty{animation:none}
+.btn-effect,.btn-effect:after,.plan-card{transition:none}
+}
+.hover\:bg-\[\#fff1e2\]:hover{--tw-bg-opacity:1;background-color:rgb(255 241 226/var(--tw-bg-opacity,1))}
+.active\:bg-\[\#ffe7cf\]:active{--tw-bg-opacity:1;background-color:rgb(255 231 207/var(--tw-bg-opacity,1))}
+
+/* Robot image. To use a hosted image, replace only the url() value. */
+.robot{aspect-ratio:1184/2096;background:url("/subscription/pricing-robot.svg") center/100% 100% no-repeat}
+
+[hidden]{display:none!important}
+
+.robot-box{-webkit-mask-image:radial-gradient(ellipse 55% 55% at 50% 50%,#000 76%,transparent 100%);mask-image:radial-gradient(ellipse 55% 55% at 50% 50%,#000 76%,transparent 100%)}
+
+[aria-expanded=false] .i-x,[aria-expanded=true] .i-menu{display:none}
+
+[data-safe-area-inset-root]{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+<link rel="stylesheet" href="/chatbot/chatbot.css">
+<style>
+.subscription-bottom-nav{position:fixed;z-index:50;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);min-height:71px;padding:10px 8px calc(7px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(115deg,#14216c,#101b59);box-shadow:0 -8px 24px #02061a55}
+.subscription-bottom-nav a{min-width:0;padding:0;border:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:#aeb5df;background:transparent;font:600 11.5px/1.1 Arial,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.subscription-bottom-nav a.active{color:#ff9a2e}
+.subscription-bottom-nav .nav-icon{height:27px;display:grid;place-items:center;font-size:27px;font-weight:700;line-height:1}
+.subscription-bottom-nav .home-icon{position:relative;font-size:0;width:23px;height:20px;margin:3px 0 4px;background:currentColor;clip-path:polygon(50% 0,100% 42%,91% 42%,91% 100%,59% 100%,59% 64%,41% 64%,41% 100%,9% 100%,9% 42%,0 42%)}
+.subscription-bottom-nav .calendar-icon{width:21px;height:21px;margin:1px 0 5px;border:2.5px solid currentColor;border-radius:5px;font-size:0;position:relative}
+.subscription-bottom-nav .calendar-icon:before{content:"";position:absolute;left:-3px;right:-3px;top:4px;border-top:2px solid currentColor}
+.subscription-bottom-nav .calendar-icon:after{content:"";position:absolute;top:-6px;left:4px;width:8px;height:5px;border-left:2px solid currentColor;border-right:2px solid currentColor}
+.subscription-bottom-nav .tool-icon{font-size:27px;transform:rotate(-12deg)}
+.subscription-bottom-nav .inbox-icon{width:22px;height:17px;margin:3px 0 7px;border:2.5px solid currentColor;border-radius:2px;font-size:0;position:relative}
+.subscription-bottom-nav .inbox-icon:after{content:"";position:absolute;width:9px;height:4px;left:4px;bottom:-2px;border-bottom:2px solid currentColor;border-radius:0 0 5px 5px}
+.subscription-bottom-nav .profile-icon{width:22px;height:22px;margin:0 0 5px;border:2.5px solid currentColor;border-radius:50%;font-size:19px;line-height:17px}
+
+</style>
 </head>
 <body>
-  <main class="page">
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true">SB</div>
-      <h1>Service Buddy Ai</h1>
-      <p>Find. Connect. Grow. — Your Smart Business Partner!</p>
-    </header>
-    <section class="intro" aria-labelledby="pricing-title">
-      <span class="eyebrow">Simple and affordable pricing</span>
-      <h2 id="pricing-title">Choose your plan</h2>
-      <p>Affordable tools to help your business grow. No hidden fees.</p>
-    </section>
-    <section class="plans" aria-label="Subscription plans">
-      <article class="plan">
-        <h3 class="plan-name">Basic</h3>
-        <p class="price"><strong>₱99</strong><span>/ Monthly</span></p>
-        <p class="plan-note">Essential tools to connect with customers and manage your service business.</p>
-        <a class="choose" href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-40048#pay" aria-label="Choose Basic plan for 99 pesos per month">Choose Basic</a>
-        <ul class="features">
-          <li><span class="check">✓</span><span>Customer Matching</span></li>
-          <li><span class="check">✓</span><span>Booking Management</span></li>
-          <li><span class="check">✓</span><span>AI Customer Chat — Basic</span></li>
-          <li class="muted-feature"><span class="check">—</span><span>AI Promotional Videos</span></li>
-          <li class="muted-feature"><span class="check">—</span><span>Promotional Posters</span></li>
-          <li class="muted-feature"><span class="check">—</span><span>AI Marketing Captions</span></li>
-          <li><span class="check">✓</span><span>Customer Follow-ups — Basic</span></li>
-        </ul>
-      </article>
-      <article class="plan premium">
-        <span class="popular">Most Popular</span>
-        <h3 class="plan-name">Premium</h3>
-        <p class="price"><strong>₱149</strong><span>/ Monthly</span></p>
-        <p class="plan-note">More ways to promote your business and follow up with customers.</p>
-        <a class="choose" href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-52406#pay" aria-label="Choose Premium plan for 149 pesos per month">Choose Premium</a>
-        <ul class="features">
-          <li><span class="check">✓</span><span>Customer Matching</span></li>
-          <li><span class="check">✓</span><span>Booking Management</span></li>
-          <li><span class="check">✓</span><span>AI Customer Chat — Advanced</span></li>
-          <li><span class="check">✓</span><span>AI Promotional Videos — 2 videos per month</span></li>
-          <li><span class="check">✓</span><span>Promotional Posters — 5 posters per month</span></li>
-          <li><span class="check">✓</span><span>AI Marketing Captions</span></li>
-          <li><span class="check">✓</span><span>Customer Follow-ups — Automated</span></li>
-        </ul>
-      </article>
-    </section>
-    <p class="bottom-note"><strong>Save Time. Boost Sales. Grow Smarter.</strong><br>Smarter tools. Bigger opportunities!<br>Choose a plan above to continue with GCash.</p>
-  </main>
-
-  <nav class="subscription-bottom-nav" aria-label="Main navigation">
-    <a class="active" href="/" aria-label="Home"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></a>
-    <a href="/#Bookings" aria-label="Bookings"><span class="nav-icon calendar-icon" aria-hidden="true">▢</span><span>Bookings</span></a>
-    <a href="/#Services" aria-label="Services"><span class="nav-icon tool-icon" aria-hidden="true">⚒</span><span>Services</span></a>
-    <a href="/#Inbox" aria-label="Inbox"><span class="nav-icon inbox-icon" aria-hidden="true">▱</span><span>Inbox</span></a>
-    <a href="/#Profile" aria-label="Profile"><span class="nav-icon profile-icon" aria-hidden="true">◎</span><span>Profile</span></a>
-  </nav>
-  <script defer src="/chatbot/chatbot.js"></script>
+<div data-safe-area-inset-root="true" class="font-display min-h-screen overflow-x-clip bg-[linear-gradient(180deg,#fff6ea_0%,var(--peach)_34%,#ffe9d2_72%,#fff3e4_100%)] text-[var(--ink)]" style="box-sizing:border-box;padding-top:var(--safe-area-inset-top);padding-bottom:calc(100px + env(safe-area-inset-bottom))">
+<main class="relative mx-auto w-full max-w-[520px] px-4 pb-9">
+<div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-16 h-64 w-64 rounded-full bg-[var(--peach-3)]/60">
+</div>
+<div aria-hidden="true" class="pointer-events-none absolute -left-28 top-[430px] h-56 w-56 rounded-full bg-[var(--peach-3)]/50">
+</div>
+<header class="relative z-20 flex items-center justify-between gap-3 pt-3">
+<p class="inline-flex items-center gap-1.5 rounded-full bg-white/70 py-1.5 pl-2 pr-3.5 shadow-[0_6px_18px_rgba(160,90,20,.12)]">
+<span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffe7cf] text-[var(--orange)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+</span>
+<span class="text-[17px] font-black tracking-tight text-[var(--navy)]">Service <span class="text-[var(--orange)]">Buddy</span> <span class="text-[var(--blue)]">Ai</span>
+</span>
+</p>
+<button type="button" aria-expanded="false" aria-label="Open menu" class="btn-effect btn-white flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[var(--navy)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu i-menu relative z-[2]">
+<line x1="4" x2="20" y1="12" y2="12">
+</line>
+<line x1="4" x2="20" y1="6" y2="6">
+</line>
+<line x1="4" x2="20" y1="18" y2="18">
+</line>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x i-x relative z-[2]">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+<nav id="menu" hidden="" aria-label="Page" class="absolute right-0 top-[58px] w-48 overflow-hidden rounded-2xl bg-white shadow-[0_18px_38px_rgba(120,60,0,.22)] ring-1 ring-[#ffe0c2]">
+<a href="#features" class="block px-4 py-3 text-[15px] font-bold text-[var(--navy)] transition-colors hover:bg-[#fff1e2] active:bg-[#ffe7cf]">Features</a>
+<a href="#plans" class="block px-4 py-3 text-[15px] font-bold text-[var(--navy)] transition-colors hover:bg-[#fff1e2] active:bg-[#ffe7cf]">View Plans</a>
+<a href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-40048#pay" target="_blank" rel="noopener noreferrer" class="block px-4 py-3 text-[15px] font-bold text-[var(--navy)] transition-colors hover:bg-[#fff1e2] active:bg-[#ffe7cf]">Choose Basic ₱99</a>
+<a href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-52406#pay" target="_blank" rel="noopener noreferrer" class="block px-4 py-3 text-[15px] font-bold text-[var(--navy)] transition-colors hover:bg-[#fff1e2] active:bg-[#ffe7cf]">Choose Premium ₱149</a>
+</nav>
+</header>
+<section class="relative z-10 mt-5">
+<div class="relative w-[64%]">
+<p class="text-[clamp(2.7rem,14vw,4.2rem)] font-black leading-[0.95] tracking-tight text-[var(--navy)]">Service<span class="block"><span class="text-[var(--orange)]">Buddy</span> <span class="text-[var(--blue)]">Ai</span>
+</span>
+</p>
+<p class="mt-2.5 text-[17px] font-black text-[var(--navy)]">Find. Connect. Grow.<span aria-hidden="true" class="mt-1 block h-[3px] w-16 rounded-full bg-[var(--orange)]">
+</span>
+</p>
+</div>
+<div aria-hidden="true" class="floaty pointer-events-none absolute -right-3 top-0 robot-box aspect-[1.03] w-[46%] overflow-hidden [mask-image:radial-gradient(ellipse_92%_88%_at_50%_44%,black_72%,transparent_98%)]">
+<div class="robot absolute left-[-128%] mt-[-40.2%] w-[238%]">
+</div>
+</div>
+<h1 class="relative mt-5 w-[72%] text-[clamp(1.75rem,8.6vw,2.5rem)] font-black leading-[1.08] tracking-tight text-[var(--navy)]">Your <span class="text-[var(--orange)]">Smart</span>
+<span class="block text-[var(--orange)]">Business Partner!</span>
+</h1>
+<p class="relative mt-2.5 w-[66%] text-[15.5px] font-semibold leading-snug text-[var(--ink)]">Let AI do the work, while you grow your business!<span aria-hidden="true" class="mt-1.5 block h-[3px] w-14 rounded-full bg-[var(--orange)]">
+</span>
+</p>
+<div class="relative mt-5 flex items-stretch gap-2.5">
+<a data-cta href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-52406#pay" target="_blank" rel="noopener noreferrer" class="btn-effect btn-orange flex min-h-[52px] flex-[1.35] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[var(--orange)] to-[var(--orange-2)] px-3 py-2.5 text-[15px] font-black text-white">
+<span class="relative z-[2]">Get Started Today</span>
+<span class="relative z-[2] flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[var(--orange)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right btn-arrow">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</span>
+</a>
+<a href="#plans" class="btn-effect btn-white flex min-h-[52px] flex-1 items-center justify-center rounded-full bg-white px-3 py-2.5 text-[15px] font-black text-[var(--navy)]">
+<span class="relative z-[2]">View Plans</span>
+</a>
+</div>
+</section>
+<section id="features" aria-label="What Service Buddy Ai does" class="relative z-10 mt-5 grid grid-cols-4 gap-2.5">
+<div class="flex flex-col items-center rounded-[1.15rem] bg-white px-1.5 py-3.5 text-center shadow-[0_12px_26px_rgba(160,90,20,.13)]">
+<span class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-b from-[#ffd9b3] to-[#ffc794] text-[var(--navy)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<path d="M16 3.13a4 4 0 0 1 0 7.75">
+</path>
+</svg>
+</span>
+<span class="mt-2 text-[12px] font-black leading-tight text-[var(--navy)]">Find Customers</span>
+</div>
+<div class="flex flex-col items-center rounded-[1.15rem] bg-white px-1.5 py-3.5 text-center shadow-[0_12px_26px_rgba(160,90,20,.13)]">
+<span class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-b from-[#ffd9b3] to-[#ffc794] text-[var(--navy)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-clock">
+<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5">
+</path>
+<path d="M16 2v4">
+</path>
+<path d="M8 2v4">
+</path>
+<path d="M3 10h5">
+</path>
+<path d="M17.5 17.5 16 16.3V14">
+</path>
+<circle cx="16" cy="16" r="6">
+</circle>
+</svg>
+</span>
+<span class="mt-2 text-[12px] font-black leading-tight text-[var(--navy)]">Manage Bookings</span>
+</div>
+<div class="flex flex-col items-center rounded-[1.15rem] bg-white px-1.5 py-3.5 text-center shadow-[0_12px_26px_rgba(160,90,20,.13)]">
+<span class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-b from-[#ffd9b3] to-[#ffc794] text-[var(--navy)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle">
+<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z">
+</path>
+</svg>
+</span>
+<span class="mt-2 text-[12px] font-black leading-tight text-[var(--navy)]">Chat with Customers</span>
+</div>
+<div class="flex flex-col items-center rounded-[1.15rem] bg-white px-1.5 py-3.5 text-center shadow-[0_12px_26px_rgba(160,90,20,.13)]">
+<span class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-b from-[#ffd9b3] to-[#ffc794] text-[var(--navy)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bar-chart3">
+<path d="M3 3v18h18">
+</path>
+<path d="M18 17V9">
+</path>
+<path d="M13 17V5">
+</path>
+<path d="M8 17v-3">
+</path>
+</svg>
+</span>
+<span class="mt-2 text-[12px] font-black leading-tight text-[var(--navy)]">Grow Your Business</span>
+</div>
+</section>
+<section id="plans" class="relative z-10 mt-8 rounded-[1.8rem] bg-white/45 px-3 pb-5 pt-6 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]">
+<p class="text-center text-[13px] font-black uppercase tracking-[0.14em] text-[var(--orange)]">Choose your plan</p>
+<h2 class="mt-1 text-center text-[clamp(2rem,9.5vw,2.8rem)] font-black leading-none tracking-tight text-[var(--navy)]">Simple <span class="text-[var(--orange)]">Pricing</span>
+</h2>
+<p class="mx-auto mt-2 max-w-[340px] text-center text-[13.5px] font-semibold leading-snug text-[var(--muted)]">Affordable tools to help your business grow. No hidden fees.</p>
+<div class="mt-7 grid grid-cols-2 items-stretch gap-3">
+<article class="plan-card relative flex flex-col rounded-[1.4rem] bg-white px-3.5 pb-4 pt-5 shadow-[0_14px_30px_rgba(160,90,20,.14)] ring-1 ring-[#ffe0c2] ">
+<button data-name="Basic" data-price="₱99" type="button" aria-pressed="false" class="btn-effect block w-full rounded-2xl text-center">
+<span class="relative z-[2] inline-flex items-center gap-1 rounded-full px-4 py-1 text-[13px] font-black uppercase tracking-wide bg-[#ffe7cf] text-[var(--orange)]">Basic<svg class="badge" hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="12" cy="12" r="10"/>
+<path d="m9 12 2 2 4-4"/>
+</svg>
+</span>
+<span class="relative z-[2] mt-2 block leading-none text-[var(--navy)]">
+<span class="text-[clamp(2rem,10vw,2.7rem)] font-black tracking-tight">₱99</span>
+<span class="ml-1 text-[12px] font-semibold text-[var(--muted)]">/ Monthly</span>
+</span>
+<span class="hint relative z-[2] mt-1.5 block text-[11.5px] font-bold text-[var(--muted)]">Tap to select Basic</span>
+</button>
+<ul class="mt-3 flex-1 space-y-2.5 border-t border-[#ffe7cf] pt-3.5">
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Customer Matching</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Booking Management</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">AI Customer Chat</span>
+<span class="block text-[11.5px] font-semibold leading-tight text-[var(--muted)]">Basic</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5 text-[#8a90a6]">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus mt-0.5 shrink-0">
+<path d="M5 12h14">
+</path>
+</svg>
+<span class="text-[12.5px] font-semibold leading-tight">AI Promotional Videos</span>
+</li>
+<li class="flex items-start gap-1.5 text-[#8a90a6]">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus mt-0.5 shrink-0">
+<path d="M5 12h14">
+</path>
+</svg>
+<span class="text-[12.5px] font-semibold leading-tight">Promotional Posters</span>
+</li>
+<li class="flex items-start gap-1.5 text-[#8a90a6]">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus mt-0.5 shrink-0">
+<path d="M5 12h14">
+</path>
+</svg>
+<span class="text-[12.5px] font-semibold leading-tight">AI Marketing Captions</span>
+</li>
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Customer Follow-ups</span>
+<span class="block text-[11.5px] font-semibold leading-tight text-[var(--muted)]">Basic</span>
+</span></li>
+</ul>
+<a href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-40048#pay" target="_blank" rel="noopener noreferrer" aria-label="Choose Basic, ₱99 monthly, pay with GCash" class="btn-effect mt-4 flex min-h-[48px] items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center text-[14px] font-black btn-outline bg-white text-[var(--orange)]">
+<span class="relative z-[2]">Choose Basic</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right btn-arrow relative z-[2] shrink-0">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</article>
+<article class="plan-card relative flex flex-col rounded-[1.4rem] bg-white px-3.5 pb-4 pt-5 shadow-[0_16px_34px_rgba(255,106,0,.28)] ring-2 ring-[var(--orange)] outline outline-[3px] outline-offset-2 outline-[var(--navy)]/70">
+<span class="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--orange)] to-[var(--orange-2)] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow-[0_6px_16px_rgba(255,106,0,.45)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star">
+<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+</polygon>
+</svg> Most Popular</span>
+<button data-name="Premium" data-price="₱149" type="button" aria-pressed="true" class="btn-effect block w-full rounded-2xl text-center">
+<span class="relative z-[2] inline-flex items-center gap-1 rounded-full px-4 py-1 text-[13px] font-black uppercase tracking-wide bg-gradient-to-r from-[var(--orange)] to-[var(--orange-2)] text-white">Premium<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="badge lucide lucide-badge-check" aria-label="Selected plan">
+<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z">
+</path>
+<path d="m9 12 2 2 4-4">
+</path>
+</svg>
+</span>
+<span class="relative z-[2] mt-2 block leading-none text-[var(--navy)]">
+<span class="text-[clamp(2rem,10vw,2.7rem)] font-black tracking-tight">₱149</span>
+<span class="ml-1 text-[12px] font-semibold text-[var(--muted)]">/ Monthly</span>
+</span>
+<span class="hint relative z-[2] mt-1.5 block text-[11.5px] font-bold text-[var(--muted)]">Selected below</span>
+</button>
+<ul class="mt-3 flex-1 space-y-2.5 border-t border-[#ffe7cf] pt-3.5">
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Customer Matching</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Booking Management</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#ffb800" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star mt-0.5 shrink-0 text-[#ffb800]">
+<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+</polygon>
+</svg>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">AI Customer Chat</span>
+<span class="block text-[11.5px] font-semibold leading-tight text-[var(--orange)]">Advanced</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="var(--blue)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-play mt-0.5 shrink-0 text-white">
+<rect width="18" height="18" x="3" y="3" rx="2">
+</rect>
+<path d="m9 8 6 4-6 4Z">
+</path>
+</svg>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">AI Promotional Videos</span>
+<span class="block text-[11.5px] font-semibold leading-tight text-[var(--orange)]">2 Videos per month</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image mt-0.5 shrink-0 text-[var(--navy)]">
+<rect width="18" height="18" x="3" y="3" rx="2" ry="2">
+</rect>
+<circle cx="9" cy="9" r="2">
+</circle>
+<path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21">
+</path>
+</svg>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Promotional Posters</span>
+<span class="block text-[11.5px] font-semibold leading-tight text-[var(--orange)]">5 Posters per month</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<span class="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">AI Marketing Captions</span>
+</span>
+</li>
+<li class="flex items-start gap-1.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="var(--navy)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings mt-0.5 shrink-0 text-[var(--navy)]">
+<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
+</path>
+<circle cx="12" cy="12" r="3">
+</circle>
+</svg>
+<span class="min-w-0">
+<span class="block text-[12.5px] font-bold leading-tight text-[var(--ink)]">Customer Follow-ups</span>
+<span class="block text-[11.5px] font-semibold leading-tight text-[var(--orange)]">Automated</span>
+</span>
+</li>
+</ul>
+<a href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-52406#pay" target="_blank" rel="noopener noreferrer" aria-label="Choose Premium, ₱149 monthly, pay with GCash" class="btn-effect mt-4 flex min-h-[48px] items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center text-[14px] font-black btn-orange bg-gradient-to-r from-[var(--orange)] to-[var(--orange-2)] text-white">
+<span class="relative z-[2]">Choose Premium</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right btn-arrow relative z-[2] shrink-0">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</article>
+</div>
+<p class="mt-5 flex flex-wrap items-center justify-center gap-2">
+<span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-black text-[var(--navy)] shadow-[0_8px_18px_rgba(160,90,20,.13)]">
+<span class="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>Save Time</span>
+<span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-black text-[var(--navy)] shadow-[0_8px_18px_rgba(160,90,20,.13)]">
+<span class="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>Boost Sales</span>
+<span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-black text-[var(--navy)] shadow-[0_8px_18px_rgba(160,90,20,.13)]">
+<span class="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--orange)] text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg>
+</span>Grow Smarter</span>
+</p>
+<a data-cta href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-52406#pay" target="_blank" rel="noopener noreferrer" aria-label="Get started today with Premium, ₱149 monthly, pay with GCash" class="btn-effect btn-orange btn-pulse mt-4 flex min-h-[72px] items-center gap-3 rounded-[1.4rem] bg-gradient-to-r from-[var(--orange)] via-[#ff7d12] to-[var(--orange-2)] px-4 py-3 text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="#ffd9b3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rocket btn-icon relative z-[2] shrink-0 text-[var(--navy)]">
+<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z">
+</path>
+<path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z">
+</path>
+<path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0">
+</path>
+<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5">
+</path>
+</svg>
+<span class="relative z-[2] min-w-0 flex-1 text-center">
+<span class="block text-[clamp(1.3rem,6.4vw,1.7rem)] font-black leading-none">Get Started Today</span>
+<span data-sub class="mt-1 block text-[12px] font-bold leading-tight text-white/95">Premium ₱149/Monthly · Upgrade your business with Service Buddy Ai</span>
+</span>
+<span class="relative z-[2] flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--orange)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right btn-arrow">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</span>
+</a>
+</section>
+<p class="relative z-10 mt-6 text-center text-[clamp(1.25rem,6vw,1.6rem)] font-black italic tracking-tight text-[var(--navy)]">Smarter Tools. <span class="text-[var(--orange)]">Bigger Opportunities!</span>
+<span aria-hidden="true" class="mx-auto mt-1 block h-[3px] w-40 rounded-full bg-[#ffb800]">
+</span>
+</p>
+<p class="relative z-10 mt-3 flex items-center justify-center gap-1.5 text-center text-[12.5px] font-bold text-[var(--muted)]">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pen-line shrink-0 text-[var(--orange)]"><path d="M12 20h9">
+</path>
+<path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z">
+</path>
+</svg>Tap Choose Basic or Choose Premium to pay with GCash.</p>
+</main>
+</div>
+<script>
+var cards=[].slice.call(document.querySelectorAll('.plan-card'));
+var menu=document.getElementById('menu'),mb=document.querySelector('[aria-expanded]');
+var P=cards.map(function(c){var a=c.querySelector('a');return{name:c.querySelector('button').dataset.name,price:c.querySelector('button').dataset.price,url:a.href}});
+var cta=[].slice.call(document.querySelectorAll('[data-cta]')),sub=document.querySelector('[data-sub]');
+function select(n){cards.forEach(function(c,i){var on=i===n,b=c.querySelector('button');
+['outline','outline-[3px]','outline-offset-2','outline-[var(--navy)]/70'].forEach(function(k){c.classList.toggle(k,on)});
+b.setAttribute('aria-pressed',on);b.querySelector('.badge').hidden=!on;
+b.querySelector('.hint').textContent=on?'Selected below':'Tap to select '+P[i].name});
+var p=P[n];cta.forEach(function(a){a.href=p.url});
+sub.textContent=p.name+' '+p.price+'/Monthly · Upgrade your business with Service Buddy Ai';
+cta[cta.length-1].setAttribute('aria-label','Get started today with '+p.name+', '+p.price+' monthly, pay with GCash')}
+cards.forEach(function(c,i){c.querySelector('button').onclick=function(){select(i)};c.querySelector('a').addEventListener('click',function(){select(i)})});
+function setMenu(o){menu.hidden=!o;mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu')}
+mb.onclick=function(){setMenu(menu.hidden)};menu.onclick=function(){setMenu(false)};
+select(1);
+</script>
+<nav class="subscription-bottom-nav" aria-label="Main navigation">
+<a class="active" href="/" aria-label="Home">
+<span class="nav-icon home-icon" aria-hidden="true">◆</span>
+<span>Home</span>
+</a>
+<a href="/#Bookings" aria-label="Bookings">
+<span class="nav-icon calendar-icon" aria-hidden="true">▢</span>
+<span>Bookings</span>
+</a>
+<a href="/#Services" aria-label="Services">
+<span class="nav-icon tool-icon" aria-hidden="true">⚒</span>
+<span>Services</span>
+</a>
+<a href="/#Inbox" aria-label="Inbox">
+<span class="nav-icon inbox-icon" aria-hidden="true">▱</span>
+<span>Inbox</span>
+</a>
+<a href="/#Profile" aria-label="Profile">
+<span class="nav-icon profile-icon" aria-hidden="true">◎</span>
+<span>Profile</span>
+</a>
+</nav>
+<script defer src="/chatbot/chatbot.js">
+</script>
 </body>
 </html>

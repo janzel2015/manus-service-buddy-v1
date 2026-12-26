@@ -1,37 +1,116 @@
-Service Buddy Ai – Pricing
-Service Buddy Ai
-FeaturesView PlansChoose Basic ₱99Choose Premium ₱149
-ServiceBuddy Ai
-Find. Connect. Grow.
-Your SmartBusiness Partner!
-Let AI do the work, while you grow your business!
-Get Started TodayView Plans
-Find Customers
-Manage Bookings
-Chat with Customers
-Grow Your Business
-Choose your plan
-Simple Pricing
-Affordable tools to help your business grow. No hidden fees.
-Basic₱99/ MonthlyTap to select Basic
-Customer Matching
-Booking Management
-AI Customer ChatBasic
-AI Promotional Videos
-Promotional Posters
-AI Marketing Captions
-Customer Follow-upsBasic
-Choose Basic
-Most PopularPremium₱149/ MonthlySelected below
-Customer Matching
-Booking Management
-AI Customer ChatAdvanced
-AI Promotional Videos2 Videos per month
-Promotional Posters5 Posters per month
-AI Marketing Captions
-Customer Follow-upsAutomated
-Choose Premium
-Save TimeBoost SalesGrow Smarter
-Get Started TodayPremium ₱149/Monthly · Upgrade your business with Service Buddy Ai
-Smarter Tools. Bigger Opportunities!
-Tap Choose Basic or Choose Premium to pay with GCash.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071536">
+  <meta name="description" content="Service Buddy Ai subscription plans — Basic and Premium tools to help your business grow.">
+  <title>Service Buddy Ai – Pricing</title>
+  <style>
+    :root{color-scheme:dark;--navy:#071536;--panel:#101f46;--blue:#367cff;--cyan:#35d9f5;--purple:#9b70ff;--muted:#b8c5e3;--white:#fff}
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--navy)}
+    body{margin:0;min-height:100vh;padding:24px 16px calc(116px + env(safe-area-inset-bottom));font-family:Inter,Arial,Helvetica,sans-serif;color:var(--white);background:radial-gradient(ellipse at 50% -10%,#173f8a 0%,#0b1b42 43%,#050d21 100%)}
+    .page{width:min(100%,980px);margin:0 auto}
+    .brand{text-align:center;margin:8px 0 30px}
+    .brand-mark{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#31d9f4,#477cff);font-size:25px;font-weight:900;box-shadow:0 8px 30px #1b9fff55}
+    .brand h1{font-size:clamp(25px,5vw,38px);margin:12px 0 5px;letter-spacing:-.7px}
+    .brand p{margin:0;color:#c7d8ff;font-size:14px}
+    .intro{text-align:center;margin:0 auto 26px;max-width:650px}
+    .eyebrow{display:inline-block;padding:7px 12px;border:1px solid #58baff55;border-radius:99px;color:#9cecff;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+    .intro h2{font-size:clamp(26px,5vw,42px);line-height:1.1;margin:15px 0 10px;letter-spacing:-1px}
+    .intro p{color:var(--muted);line-height:1.6;margin:0;font-size:14px}
+    .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+    .plan{position:relative;display:flex;flex-direction:column;padding:25px;border:1px solid #a8c7ff2c;border-radius:22px;background:linear-gradient(155deg,#182b58ed,#0d1a3bed);box-shadow:0 18px 45px #0004;min-width:0}
+    .plan.premium{border:1px solid #9b70ff;box-shadow:0 18px 55px #7748ff30,0 0 0 1px #9b70ff33}
+    .popular{position:absolute;top:-12px;right:20px;padding:6px 12px;border-radius:99px;background:linear-gradient(90deg,#8c5dff,#c16cff);font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+    .plan-name{font-size:19px;font-weight:800;margin:0 0 9px}
+    .price{display:flex;align-items:baseline;gap:6px;margin:0 0 7px}
+    .price strong{font-size:clamp(36px,6vw,48px);letter-spacing:-1.5px}
+    .price span{color:#bdc9e5;font-size:13px}
+    .plan-note{color:#b8c5e3;font-size:12px;min-height:32px;margin:0 0 18px}
+    .choose{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:800;padding:14px 16px;border-radius:13px;background:linear-gradient(100deg,#287cff,#25bce8);box-shadow:0 8px 22px #168bff35;transition:transform .15s,filter .15s}
+    .premium .choose{background:linear-gradient(100deg,#8257f4,#b35ce8);box-shadow:0 8px 22px #9b5cff40}
+    .choose:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .features{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:13px}
+    .features li{display:flex;align-items:flex-start;gap:10px;color:#e4ebff;font-size:13px;line-height:1.4}
+    .check{flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#20c99724;color:#62e6bd;font-size:12px;font-weight:900}
+    .muted-feature{color:#7786a8!important}
+    .muted-feature .check{background:#ffffff0d;color:#72809f}
+    .bottom-note{text-align:center;margin:28px auto 0;color:#c3d0ed;font-size:13px;line-height:1.6}
+    .bottom-note strong{color:#fff}
+    .subscription-bottom-nav{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);min-height:71px;padding:10px 8px calc(7px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(115deg,#14216c,#101b59);box-shadow:0 -8px 24px #02061a55}
+    .subscription-bottom-nav a{min-width:0;padding:0;border:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:#aeb5df;background:transparent;font-size:11.5px;line-height:1.1;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}
+    .subscription-bottom-nav a.active{color:#ff9a2e}
+    .subscription-bottom-nav .nav-icon{height:27px;display:grid;place-items:center;font-size:27px;font-weight:700;line-height:1}
+    .subscription-bottom-nav .home-icon{position:relative;font-size:0;width:23px;height:20px;margin:3px 0 4px;background:currentColor;clip-path:polygon(50% 0,100% 42%,91% 42%,91% 100%,59% 100%,59% 64%,41% 64%,41% 100%,9% 100%,9% 42%,0 42%)}
+    .subscription-bottom-nav .calendar-icon{width:21px;height:21px;margin:1px 0 5px;border:2.5px solid currentColor;border-radius:5px;font-size:0;position:relative}
+    .subscription-bottom-nav .calendar-icon:before{content:"";position:absolute;left:-3px;right:-3px;top:4px;border-top:2px solid currentColor}
+    .subscription-bottom-nav .calendar-icon:after{content:"";position:absolute;top:-6px;left:4px;width:8px;height:5px;border-left:2px solid currentColor;border-right:2px solid currentColor}
+    .subscription-bottom-nav .tool-icon{font-size:27px;transform:rotate(-12deg)}
+    .subscription-bottom-nav .inbox-icon{width:22px;height:17px;margin:3px 0 7px;border:2.5px solid currentColor;border-radius:2px;font-size:0;position:relative}
+    .subscription-bottom-nav .inbox-icon:after{content:"";position:absolute;width:9px;height:4px;left:4px;bottom:-2px;border-bottom:2px solid currentColor;border-radius:0 0 5px 5px}
+    .subscription-bottom-nav .profile-icon{width:22px;height:22px;margin:0 0 5px;border:2.5px solid currentColor;border-radius:50%;font-size:19px;line-height:17px}
+    @media(max-width:650px){body{padding:16px 13px calc(112px + env(safe-area-inset-bottom))}.brand{margin-bottom:24px}.plans{grid-template-columns:1fr;gap:22px}.plan{padding:22px}.plan-note{min-height:0}.premium{margin-top:2px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+  <link rel="stylesheet" href="/chatbot/chatbot.css">
+</head>
+<body>
+  <main class="page">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">SB</div>
+      <h1>Service Buddy Ai</h1>
+      <p>Find. Connect. Grow. — Your Smart Business Partner!</p>
+    </header>
+    <section class="intro" aria-labelledby="pricing-title">
+      <span class="eyebrow">Simple and affordable pricing</span>
+      <h2 id="pricing-title">Choose your plan</h2>
+      <p>Affordable tools to help your business grow. No hidden fees.</p>
+    </section>
+    <section class="plans" aria-label="Subscription plans">
+      <article class="plan">
+        <h3 class="plan-name">Basic</h3>
+        <p class="price"><strong>₱99</strong><span>/ Monthly</span></p>
+        <p class="plan-note">Essential tools to connect with customers and manage your service business.</p>
+        <a class="choose" href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-40048#pay" aria-label="Choose Basic plan for 99 pesos per month">Choose Basic</a>
+        <ul class="features">
+          <li><span class="check">✓</span><span>Customer Matching</span></li>
+          <li><span class="check">✓</span><span>Booking Management</span></li>
+          <li><span class="check">✓</span><span>AI Customer Chat — Basic</span></li>
+          <li class="muted-feature"><span class="check">—</span><span>AI Promotional Videos</span></li>
+          <li class="muted-feature"><span class="check">—</span><span>Promotional Posters</span></li>
+          <li class="muted-feature"><span class="check">—</span><span>AI Marketing Captions</span></li>
+          <li><span class="check">✓</span><span>Customer Follow-ups — Basic</span></li>
+        </ul>
+      </article>
+      <article class="plan premium">
+        <span class="popular">Most Popular</span>
+        <h3 class="plan-name">Premium</h3>
+        <p class="price"><strong>₱149</strong><span>/ Monthly</span></p>
+        <p class="plan-note">More ways to promote your business and follow up with customers.</p>
+        <a class="choose" href="https://gcash-paylinks.vercel.app/?ref=PL-20261226-52406#pay" aria-label="Choose Premium plan for 149 pesos per month">Choose Premium</a>
+        <ul class="features">
+          <li><span class="check">✓</span><span>Customer Matching</span></li>
+          <li><span class="check">✓</span><span>Booking Management</span></li>
+          <li><span class="check">✓</span><span>AI Customer Chat — Advanced</span></li>
+          <li><span class="check">✓</span><span>AI Promotional Videos — 2 videos per month</span></li>
+          <li><span class="check">✓</span><span>Promotional Posters — 5 posters per month</span></li>
+          <li><span class="check">✓</span><span>AI Marketing Captions</span></li>
+          <li><span class="check">✓</span><span>Customer Follow-ups — Automated</span></li>
+        </ul>
+      </article>
+    </section>
+    <p class="bottom-note"><strong>Save Time. Boost Sales. Grow Smarter.</strong><br>Smarter tools. Bigger opportunities!<br>Choose a plan above to continue with GCash.</p>
+  </main>
+
+  <nav class="subscription-bottom-nav" aria-label="Main navigation">
+    <a class="active" href="/" aria-label="Home"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></a>
+    <a href="/#Bookings" aria-label="Bookings"><span class="nav-icon calendar-icon" aria-hidden="true">▢</span><span>Bookings</span></a>
+    <a href="/#Services" aria-label="Services"><span class="nav-icon tool-icon" aria-hidden="true">⚒</span><span>Services</span></a>
+    <a href="/#Inbox" aria-label="Inbox"><span class="nav-icon inbox-icon" aria-hidden="true">▱</span><span>Inbox</span></a>
+    <a href="/#Profile" aria-label="Profile"><span class="nav-icon profile-icon" aria-hidden="true">◎</span><span>Profile</span></a>
+  </nav>
+  <script defer src="/chatbot/chatbot.js"></script>
+</body>
+</html>

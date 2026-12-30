@@ -1949,7 +1949,7 @@ if ("MutationObserver" in window) {
       overlay.classList.add("fade-out");
       dismissTimer = setTimeout(() => {
         overlay.hidden = true;
-      }, 360);
+      }, 510);
     }
 
     // Allow user to skip by tapping anywhere on the overlay
@@ -1959,10 +1959,10 @@ if ("MutationObserver" in window) {
     };
     overlay.addEventListener("click", handleTapSkip, { once: true });
 
-    // Auto-dismiss after exactly 1.6 seconds (1600ms)
+    // Auto-dismiss after exactly 5.0 seconds (5000ms)
     introTimer = setTimeout(() => {
       dismissIntro();
-    }, 1600);
+    }, 5000);
   }
 
   // Expose global controller helper

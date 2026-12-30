@@ -19,6 +19,10 @@ for (const item of publicItems) {
   else console.warn("[build] not found, skipped:", item);
 }
 
+if (existsSync(path.join(root, "public", "icons"))) {
+  await cp(path.join(root, "public", "icons"), path.join(dist, "icons"), { recursive: true });
+}
+
 const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const anon = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY
   || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";

@@ -995,7 +995,7 @@
       <section class="bookings-section" aria-labelledby="bookings-title">
         <div class="section-heading">
           <h2 id="bookings-title"><span class="clock-icon" aria-hidden="true">◷</span>Recent Bookings</h2>
-          <button class="see-all" type="button">See all <span aria-hidden="true">→</span></button>
+          <button class="see-all" type="button" aria-label="See all recent bookings">See all <span aria-hidden="true">→</span></button>
         </div>
         <p class="empty-state">No bookings yet. Find a service to get started.</p>
       </section>
@@ -1035,8 +1035,8 @@
         <div class="sbai-progress"><i></i></div>
       </div>
       <div class="sbai-actions">
-        <button class="sbai-outline" id="videoPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
-        <a class="sbai-outline" id="videoDownload" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Open / Download MP4</a>
+        <button class="sbai-outline" id="videoPreviewButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
+        <a class="sbai-outline" id="videoDownload" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Open / Download MP4</a>
       </div>
       <label class="sbai-label" for="videoServiceSelect">Service selector</label>
       <div class="sbai-select-wrap"><svg class="sbai-select-icon" viewBox="0 0 24 24"><path d="M14 4l5 5-3 3-5-5zM13 6L4 15l3 3 9-9"/><rect x="15" y="15" width="6" height="4.5" rx="1"/></svg><select class="sbai-select" id="videoServiceSelect">
@@ -1107,13 +1107,13 @@
 
     <section class="sbai-screen" id="posterPanel" role="tabpanel" aria-labelledby="posterTab" hidden>
       <div class="sbai-poster-gallery" id="posterGallery" aria-label="Three generated vertical poster previews">
-        <button class="sbai-poster-card" type="button" data-poster-index="0" aria-label="Select poster design 1">
+        <button class="sbai-poster-card" type="button" data-poster-index="0" aria-label="Select poster design 1" aria-pressed="false">
           <span class="sbai-poster-style">DESIGN 01</span><img id="generatedPoster1" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030914.jpg" alt="Laundry service poster placeholder"><span class="sbai-poster-empty" hidden><b>01</b><small>Waiting for render</small></span>
         </button>
-        <button class="sbai-poster-card is-selected" type="button" data-poster-index="1" id="posterMedia" aria-label="Select poster design 2">
+        <button class="sbai-poster-card is-selected" type="button" data-poster-index="1" id="posterMedia" aria-label="Select poster design 2" aria-pressed="true">
           <span class="sbai-poster-style">DESIGN 02</span><img id="generatedPosterV2" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030914_1.jpg" alt="Motorcycle mechanic poster placeholder"><span class="sbai-poster-empty" hidden><b>02</b><small>Waiting for render</small></span>
         </button>
-        <button class="sbai-poster-card" type="button" data-poster-index="2" aria-label="Select poster design 3">
+        <button class="sbai-poster-card" type="button" data-poster-index="2" aria-label="Select poster design 3" aria-pressed="false">
           <span class="sbai-poster-style">DESIGN 03</span><img id="generatedPoster3" src="https://raw.githubusercontent.com/Smile-Wifi/OrangeTech-PlayStore/main/image_20261214_030916%20(1).jpg" alt="Appliance repair poster placeholder"><span class="sbai-poster-empty" hidden><b>03</b><small>Waiting for render</small></span>
         </button>
       </div>
@@ -1123,8 +1123,8 @@
       </section>
       <h3 class="sbai-ready" id="posterReadyHeading" hidden>Your poster is ready</h3>
       <div class="sbai-actions" id="posterReadyActions" hidden>
-        <button class="sbai-outline" id="posterPreviewButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
-        <button class="sbai-outline" id="posterDownloadV2" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download All Posters</button>
+        <button class="sbai-outline" id="posterPreviewButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Preview</button>
+        <button class="sbai-outline" id="posterDownloadV2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Download All Posters</button>
       </div>
       <label class="sbai-label" for="posterServiceSelect">Service selector</label>
       <div class="sbai-select-wrap"><svg class="sbai-select-icon" viewBox="0 0 24 24"><path d="M14 4l5 5-3 3-5-5zM13 6L4 15l3 3 9-9"/><rect x="15" y="15" width="6" height="4.5" rx="1"/></svg><select class="sbai-select" id="posterServiceSelect">
@@ -1217,11 +1217,11 @@
     </div>
 
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" type="button" data-tab="Home"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></button>
-      <button class="nav-item" type="button" data-tab="Bookings"><span class="nav-icon calendar-icon" aria-hidden="true">▢</span><span>Bookings</span></button>
-      <button class="nav-item" type="button" data-tab="Services"><span class="nav-icon tool-icon" aria-hidden="true">⚒</span><span>Services</span></button>
-      <button class="nav-item" type="button" data-tab="Inbox"><span class="nav-icon inbox-icon" aria-hidden="true">▱</span><span>Inbox</span></button>
-      <button class="nav-item" type="button" data-tab="Profile"><span class="nav-icon profile-icon" aria-hidden="true">◎</span><span>Profile</span></button>
+      <button class="nav-item active" type="button" data-tab="Home" aria-label="Home tab" aria-current="page"><span class="nav-icon home-icon" aria-hidden="true">◆</span><span>Home</span></button>
+      <button class="nav-item" type="button" data-tab="Bookings" aria-label="Bookings tab"><span class="nav-icon calendar-icon" aria-hidden="true">▢</span><span>Bookings</span></button>
+      <button class="nav-item" type="button" data-tab="Services" aria-label="Services tab"><span class="nav-icon tool-icon" aria-hidden="true">⚒</span><span>Services</span></button>
+      <button class="nav-item" type="button" data-tab="Inbox" aria-label="Inbox tab"><span class="nav-icon inbox-icon" aria-hidden="true">▱</span><span>Inbox</span></button>
+      <button class="nav-item" type="button" data-tab="Profile" aria-label="Profile tab"><span class="nav-icon profile-icon" aria-hidden="true">◎</span><span>Profile</span></button>
     </nav>
     <div class="drawer-backdrop" hidden></div>
     <aside class="menu-drawer" id="menuDrawer" aria-label="Main menu" aria-hidden="true" inert>
@@ -1234,20 +1234,20 @@
         </div>
       </div>
       <nav class="drawer-links" aria-label="More options">
-        <button type="button" class="drawer-link selected" data-drawer-item="Home"><span>🏠</span>Home</button>
-        <button type="button" class="drawer-link" data-drawer-item="Bookings"><span>📅</span>Bookings</button>
-        <button type="button" class="drawer-link" data-drawer-item="Favorites"><span>♥</span>Favorites</button>
-        <button type="button" class="drawer-link" data-drawer-item="Services"><span>🛠</span>Services</button>
-        <button type="button" class="drawer-link" data-drawer-item="Inbox"><span>💬</span>Inbox</button>
-        <button type="button" class="drawer-link" data-drawer-item="Profile"><span>👤</span>Profile</button>
-        <button type="button" class="drawer-link" data-drawer-item="AI Marketing"><span>✨</span>AI Marketing</button>
-        <button type="button" class="drawer-link" data-drawer-item="Reviews"><span>⭐</span>Reviews</button>
-        <button type="button" class="drawer-link" data-drawer-item="Subscription"><span>💎</span>Subscription</button>
-        <button type="button" class="drawer-link" data-drawer-item="Settings"><span>⚙</span>Settings</button>
-        <button type="button" class="drawer-link" data-drawer-item="Contact Admin"><span>📩</span>Contact Admin</button>
+        <button type="button" class="drawer-link selected" data-drawer-item="Home"><span aria-hidden="true">🏠</span>Home</button>
+        <button type="button" class="drawer-link" data-drawer-item="Bookings"><span aria-hidden="true">📅</span>Bookings</button>
+        <button type="button" class="drawer-link" data-drawer-item="Favorites"><span aria-hidden="true">♥</span>Favorites</button>
+        <button type="button" class="drawer-link" data-drawer-item="Services"><span aria-hidden="true">🛠</span>Services</button>
+        <button type="button" class="drawer-link" data-drawer-item="Inbox"><span aria-hidden="true">💬</span>Inbox</button>
+        <button type="button" class="drawer-link" data-drawer-item="Profile"><span aria-hidden="true">👤</span>Profile</button>
+        <button type="button" class="drawer-link" data-drawer-item="AI Marketing"><span aria-hidden="true">✨</span>AI Marketing</button>
+        <button type="button" class="drawer-link" data-drawer-item="Reviews"><span aria-hidden="true">⭐</span>Reviews</button>
+        <button type="button" class="drawer-link" data-drawer-item="Subscription"><span aria-hidden="true">💎</span>Subscription</button>
+        <button type="button" class="drawer-link" data-drawer-item="Settings"><span aria-hidden="true">⚙</span>Settings</button>
+        <button type="button" class="drawer-link" data-drawer-item="Contact Admin"><span aria-hidden="true">📩</span>Contact Admin</button>
         <div class="drawer-auth-divider" role="separator"><span>YOUR ACCOUNT</span></div>
-        <button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Login"><span>🔐</span>Login</button>
-        <button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Sign Up"><span>✨</span>Sign Up</button>
+        <button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Login"><span aria-hidden="true">🔐</span>Login</button>
+        <button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Sign Up"><span aria-hidden="true">✨</span>Sign Up</button>
         <div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>
       </nav>
     </aside>

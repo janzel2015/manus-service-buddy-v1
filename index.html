@@ -875,6 +875,90 @@
     <link rel="stylesheet" href="/chatbot/chatbot.css">
 </head>
 <body>
+  <!-- Location Pin Drop Intro Animation Overlay (1.6s) -->
+  <div id="sbIntroOverlay" class="sb-intro-overlay" role="dialog" aria-label="Welcome to Service Buddy" aria-modal="true">
+    <div class="sb-intro-map-bg"></div>
+    <div class="sb-intro-glow"></div>
+
+    <div class="sb-intro-stage">
+      <!-- Concentric Expanding Pulse Rings -->
+      <div class="sb-intro-pulse ring-1"></div>
+      <div class="sb-intro-pulse ring-2"></div>
+      <div class="sb-intro-pulse ring-3"></div>
+
+      <!-- Impact Ground Shadow -->
+      <div class="sb-intro-shadow"></div>
+
+      <!-- Blue Map Pin Drop -->
+      <div class="sb-intro-pin-wrap">
+        <svg class="sb-intro-pin-svg" viewBox="0 0 56 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sb-pin-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0088ff"/>
+              <stop offset="50%" stop-color="#0055ff"/>
+              <stop offset="100%" stop-color="#0d6b75"/>
+            </linearGradient>
+          </defs>
+          <!-- Map Pin Body -->
+          <path class="sb-intro-pin-body" d="M28 0C12.536 0 0 12.536 0 28c0 21 28 42 28 42s28-21 28-42C56 12.536 43.464 0 28 0z"/>
+          <!-- Inner Dark Ring -->
+          <circle cx="28" cy="26" r="14" fill="#0b1338" opacity="0.35"/>
+          <!-- White Center Signal Dot -->
+          <circle class="sb-intro-pin-dot" cx="28" cy="26" r="9" fill="#ffffff"/>
+          <!-- Center Spark Dot -->
+          <circle cx="28" cy="26" r="4" fill="#0066ff"/>
+        </svg>
+      </div>
+
+      <!-- Nearby Service Cards popping around pin -->
+      <div class="sb-intro-cards">
+        <!-- Top Left: Carpentry -->
+        <div class="sb-intro-card card-tl">
+          <div class="sb-intro-card-icon">🪚</div>
+          <div class="sb-intro-card-meta">
+            <span class="sb-intro-card-title">Carpentry</span>
+            <span class="sb-intro-card-sub"><i class="sb-intro-card-dot"></i> 0.3 km • 4.9 ★</span>
+          </div>
+        </div>
+
+        <!-- Top Right: Plumbing -->
+        <div class="sb-intro-card card-tr">
+          <div class="sb-intro-card-icon">🚰</div>
+          <div class="sb-intro-card-meta">
+            <span class="sb-intro-card-title">Plumbing</span>
+            <span class="sb-intro-card-sub"><i class="sb-intro-card-dot"></i> Nearby • Active</span>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Electrical -->
+        <div class="sb-intro-card card-br">
+          <div class="sb-intro-card-icon">⚡</div>
+          <div class="sb-intro-card-meta">
+            <span class="sb-intro-card-title">Electrical</span>
+            <span class="sb-intro-card-sub"><i class="sb-intro-card-dot"></i> 5 pros online</span>
+          </div>
+        </div>
+
+        <!-- Bottom Left: Cleaning -->
+        <div class="sb-intro-card card-bl">
+          <div class="sb-intro-card-icon">🧹</div>
+          <div class="sb-intro-card-meta">
+            <span class="sb-intro-card-title">Cleaning</span>
+            <span class="sb-intro-card-sub"><i class="sb-intro-card-dot"></i> On-demand</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Branding & Tagline -->
+    <div class="sb-intro-brand">
+      <div class="sb-intro-brand-title">SERVICE <span class="highlight">BUDDY</span></div>
+      <div class="sb-intro-badge">📍 Local Services Nearby</div>
+    </div>
+
+    <div class="sb-intro-skip-hint">Tap anywhere to skip</div>
+  </div>
+
   <div class="phone-shell">
     <main class="dashboard">
       <section class="welcome-card" aria-label="Service Buddy AI">

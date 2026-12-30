@@ -1908,3 +1908,80 @@ if ("MutationObserver" in window) {
     }));
   }).observe(document.body, { childList: true, subtree: true });
 }
+
+/* ============================================================
+   INTRO ANIMATION CONTROLLER (1.6s Location Pin Drop)
+   ============================================================ */
+(function setupIntroAnimation() {
+  let introTimer = null;
+  let dismissTimer = null;
+
+  function runIntroAnimation(forceReplay = false) {
+    const overlay = document.querySelector("#sbIntroOverlay");
+    if (!overlay) return;
+
+    // Clear any previous running timers
+    if (introTimer) clearTimeout(introTimer);
+    if (dismissTimer) clearTimeout(dismissTimer);
+
+    // Reset overlay state and force reflow to restart CSS keyframe animations
+    overlay.hidden = false;
+    overlay.classList.remove("fade-out");
+
+    // Force DOM reflow to re-trigger CSS animations from 0s
+    void overlay.offsetWidth;
+
+    // Reset inner animated elements by temporarily re-inserting stage if needed
+    const stage = overlay.querySelector(".sb-intro-stage");
+    if (stage && forceReplay) {
+      const clone = stage.cloneNode(true);
+      stage.parentNode.replaceChild(clone, stage);
+    }
+    const brand = overlay.querySelector(".sb-intro-brand");
+    if (brand && forceReplay) {
+      const cloneB = brand.cloneNode(true);
+      brand.parentNode.replaceChild(cloneB, brand);
+    }
+
+    // Function to dismiss the intro overlay smoothly
+    function dismissIntro() {
+      if (overlay.classList.contains("fade-out")) return;
+      overlay.classList.add("fade-out");
+      dismissTimer = setTimeout(() => {
+        overlay.hidden = true;
+      }, 360);
+    }
+
+    // Allow user to skip by tapping anywhere on the overlay
+    const handleTapSkip = () => {
+      dismissIntro();
+      overlay.removeEventListener("click", handleTapSkip);
+    };
+    overlay.addEventListener("click", handleTapSkip, { once: true });
+
+    // Auto-dismiss after exactly 1.6 seconds (1600ms)
+    introTimer = setTimeout(() => {
+      dismissIntro();
+    }, 1600);
+  }
+
+  // Expose global controller helper
+  window.playIntroAnimation = function(force = true) {
+    runIntroAnimation(force);
+  };
+
+  // Run automatically on page load
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => runIntroAnimation(false));
+  } else {
+    runIntroAnimation(false);
+  }
+
+  // Attach tap-to-replay listeners to brand logos across the header and drawer
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".welcome-brand-logo, .top-logo-icon, .top-logo-word, .drawer-brand-new, .brand-logo")) {
+      window.playIntroAnimation(true);
+    }
+  });
+})();
+

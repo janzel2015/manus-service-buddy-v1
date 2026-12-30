@@ -2029,4 +2029,172 @@ html, body { background:#080e29; }
   }
 }
 
+/* ============================================================
+   MERCHANT RECRUITMENT CARD (Pattern A + Image Design Style)
+   ============================================================ */
+.merchant-recruit-card {
+  position: relative;
+  margin: 16px 12px 18px;
+  padding: 20px 18px 18px;
+  background: linear-gradient(140deg, #0259e6 0%, #003db3 60%, #002c8c 100%);
+  border-radius: 22px;
+  color: #ffffff;
+  box-shadow: 0 10px 26px -4px rgba(0, 61, 179, 0.48);
+  overflow: hidden;
+  text-align: center;
+}
+.merchant-recruit-card::before {
+  content: "";
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
+  pointer-events: none;
+}
+.merchant-recruit-card::after {
+  content: "";
+  position: absolute;
+  bottom: -35px;
+  left: -35px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+  pointer-events: none;
+}
+.merchant-recruit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  background: #ffffff;
+  color: #0048c4;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border-radius: 100px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.merchant-badge-icon {
+  font-size: 11px;
+}
+.merchant-recruit-title {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ffffff;
+  margin: 0 0 6px;
+}
+.merchant-recruit-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0 0 16px;
+  line-height: 1.35;
+}
+.merchant-recruit-avatars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+.recruit-avatar-circle {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: #1042a8;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  margin: 0 -8px;
+  flex-shrink: 0;
+}
+.recruit-avatar-circle.center {
+  z-index: 2;
+  transform: scale(1.08);
+}
+.recruit-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.circle-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0048c4;
+  color: #ffffff;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.merchant-recruit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 18px;
+  background: #ffffff;
+  color: #0048c4;
+  font-size: 15px;
+  font-weight: 800;
+  border: 0;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.merchant-recruit-btn:active {
+  transform: scale(0.97);
+}
+.merchant-recruit-btn .btn-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eef4ff;
+  color: #0048c4;
+  font-size: 13px;
+  font-weight: 900;
+}
+.merchant-recruit-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.merchant-signin-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.home-recruit-container {
+  margin: 20px 14px 28px;
+}
+.home-recruit-container .merchant-recruit-card {
+  margin: 0;
+}
+
 

@@ -999,6 +999,8 @@
         </div>
         <p class="empty-state">No bookings yet. Find a service to get started.</p>
       </section>
+
+      <div id="homeMerchantRecruit" class="home-recruit-container"></div>
     </main>
 
     <!-- ========== AI Marketing (exact UI from design) ========== -->
@@ -1240,14 +1242,40 @@
         <button type="button" class="drawer-link" data-drawer-item="Services"><span aria-hidden="true">🛠</span>Services</button>
         <button type="button" class="drawer-link" data-drawer-item="Inbox"><span aria-hidden="true">💬</span>Inbox</button>
         <button type="button" class="drawer-link" data-drawer-item="Profile"><span aria-hidden="true">👤</span>Profile</button>
-        <button type="button" class="drawer-link" data-drawer-item="AI Marketing"><span aria-hidden="true">✨</span>AI Marketing</button>
-        <button type="button" class="drawer-link" data-drawer-item="Reviews"><span aria-hidden="true">⭐</span>Reviews</button>
-        <button type="button" class="drawer-link" data-drawer-item="Subscription"><span aria-hidden="true">💎</span>Subscription</button>
-        <button type="button" class="drawer-link" data-drawer-item="Settings"><span aria-hidden="true">⚙</span>Settings</button>
-        <button type="button" class="drawer-link" data-drawer-item="Contact Admin"><span aria-hidden="true">📩</span>Contact Admin</button>
-        <div class="drawer-auth-divider" role="separator"><span>YOUR ACCOUNT</span></div>
-        <button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Login"><span aria-hidden="true">🔐</span>Login</button>
-        <button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Sign Up"><span aria-hidden="true">✨</span>Sign Up</button>
+
+        <div class="merchant-recruit-card">
+          <div class="merchant-recruit-badge">
+            <span class="merchant-badge-icon" aria-hidden="true">💼</span>
+            <span>FOR MERCHANTS</span>
+          </div>
+          <h3 class="merchant-recruit-title">Earn with Service Buddy</h3>
+          <p class="merchant-recruit-sub">Get customers near you. Join as a provider.</p>
+          <div class="merchant-recruit-avatars" aria-hidden="true">
+            <div class="recruit-avatar-circle">
+              <img src="/icons/01_plumbing_256.webp" alt="" onerror="this.src='/assets/logo.png'">
+              <span class="circle-badge plumbing">🔧</span>
+            </div>
+            <div class="recruit-avatar-circle center">
+              <img src="/icons/02_electrician_256.webp" alt="" onerror="this.src='/assets/logo.png'">
+              <span class="circle-badge electrical">⚡</span>
+            </div>
+            <div class="recruit-avatar-circle">
+              <img src="/icons/22_handyman_256.webp" alt="" onerror="this.src='/assets/logo.png'">
+              <span class="circle-badge handyman">🔨</span>
+            </div>
+          </div>
+          <button type="button" class="merchant-recruit-btn" data-action="go-merchant-signup">
+            <span>Join as Merchant</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="merchant-recruit-signin">
+            <span>Already a merchant?</span>
+            <button type="button" class="merchant-signin-link" data-action="go-merchant-login">Sign in →</button>
+          </div>
+        </div>
+
+        <div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div>
+        <button type="button" class="drawer-link drawer-auth-link" data-action="customer-login"><span aria-hidden="true">🔐</span>Login / Sign Up</button>
         <div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>
       </nav>
     </aside>

@@ -264,7 +264,8 @@ function renderCustomerProfile() {
     '<section class="workspace-card customer-profile-card"><div class="customer-profile-heading"><span class="customer-profile-eyebrow">CUSTOMER ACCOUNT</span><h2>My Profile</h2><p>Your Google account details.</p></div><div class="customer-profile-identity">' +
     (avatar ? '<img class="customer-profile-avatar" src="' + escapeDirectoryText(avatar) + '" alt="Your Google profile photo">' : '<div class="customer-profile-avatar customer-profile-initials" aria-hidden="true">' + escapeDirectoryText(initials) + '</div>') +
     '<div class="customer-profile-details"><strong>' + escapeDirectoryText(name) + '</strong><span>' + escapeDirectoryText(email) + '</span><small><span class="customer-profile-google-mark">G</span> Signed in with Google</small></div></div>' +
-    '<div class="customer-profile-actions"><button type="button" data-action="go-home">Browse services</button><button type="button" class="customer-profile-signout" data-action="customer-signout">Sign out</button></div></section>';
+    '<div class="customer-profile-actions"><button type="button" data-action="go-home">Browse services</button><button type="button" class="customer-profile-signout" data-action="customer-signout">Sign out</button></div></section>' +
+    (!isMerchantDashboard() ? getMerchantRecruitCardHtml() : "");
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 }
 function renderCustomerFavorites() {
@@ -808,19 +809,74 @@ function isCustomerAccountSession() {
   try { return JSON.parse(localStorage.getItem("sb-auth-session") || "{}").account_type === "customer"; }
   catch { return false; }
 }
+
+function getMerchantRecruitCardHtml() {
+  return `<div class="merchant-recruit-card">
+    <div class="merchant-recruit-badge">
+      <span class="merchant-badge-icon" aria-hidden="true">💼</span>
+      <span>FOR MERCHANTS</span>
+    </div>
+    <h3 class="merchant-recruit-title">Earn with Service Buddy</h3>
+    <p class="merchant-recruit-sub">Get customers near you. Join as a provider.</p>
+    <div class="merchant-recruit-avatars" aria-hidden="true">
+      <div class="recruit-avatar-circle">
+        <img src="/icons/01_plumbing_256.webp" alt="" onerror="this.src='/assets/logo.png'">
+        <span class="circle-badge plumbing">🔧</span>
+      </div>
+      <div class="recruit-avatar-circle center">
+        <img src="/icons/02_electrician_256.webp" alt="" onerror="this.src='/assets/logo.png'">
+        <span class="circle-badge electrical">⚡</span>
+      </div>
+      <div class="recruit-avatar-circle">
+        <img src="/icons/22_handyman_256.webp" alt="" onerror="this.src='/assets/logo.png'">
+        <span class="circle-badge handyman">🔨</span>
+      </div>
+    </div>
+    <button type="button" class="merchant-recruit-btn" data-action="go-merchant-signup">
+      <span>Join as Merchant</span>
+      <span class="btn-arrow" aria-hidden="true">→</span>
+    </button>
+    <div class="merchant-recruit-signin">
+      <span>Already a merchant?</span>
+      <button type="button" class="merchant-signin-link" data-action="go-merchant-login">Sign in →</button>
+    </div>
+  </div>`;
+}
+
+function renderHomeRecruitCard() {
+  const container = document.querySelector("#homeMerchantRecruit");
+  if (!container) return;
+  if (isMerchantDashboard()) {
+    container.innerHTML = "";
+    container.hidden = true;
+  } else {
+    container.innerHTML = getMerchantRecruitCardHtml();
+    container.hidden = false;
+  }
+}
+
 function updateCustomerDrawer() {
   const nav = menu?.querySelector(".drawer-links");
   if (!nav) return;
   if (isMerchantDashboard()) { updateMerchantDrawer(); return; }
-  if (isCustomerAccountSession()) {
-    nav.innerHTML = [
-      ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
-      ["Services","🛠","Services"],["Inbox","💬","Inbox"],["Profile","👤","My Profile"]
-    ].map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") +
-    '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">↪</span>Sign out</button><div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>';
-    return;
-  }
-  nav.innerHTML = defaultDrawerMarkup;
+  renderHomeRecruitCard();
+
+  const links = isCustomerAccountSession() ? [
+    ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
+    ["Services","🛠","Services"],["Inbox","💬","Inbox"],["Profile","👤","My Profile"]
+  ] : [
+    ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
+    ["Services","🛠","Services"],["Inbox","💬","Inbox"],["Profile","👤","Profile"]
+  ];
+
+  const authSection = isCustomerAccountSession()
+    ? '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">↪</span>Sign out</button>'
+    : '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-action="customer-login"><span aria-hidden="true">🔐</span>Login / Sign Up</button>';
+
+  nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") +
+    getMerchantRecruitCardHtml() +
+    authSection +
+    '<div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>';
 }
 
 // Keep the drawer outside the dashboard/marketing stacking contexts.
@@ -890,6 +946,7 @@ function isMerchantDashboard() {
 }
 function updateMerchantDrawer() {
   if (!menu) return;
+  renderHomeRecruitCard();
   const links = [["Home","⌂","Dashboard"],["Bookings","▣","Bookings"],["Services","⚒","Services"],["Gallery","▧","Public Gallery"],["AI Marketing","✦","AI Marketing"],["Inbox","▤","Inbox"],["Reviews","★","Reviews"],["Profile","◎","Profile"],["Subscription","◇","Subscription"],["Settings","⚙","Settings"],["Contact Admin","✉","Contact Admin"]];
   const nav = menu.querySelector(".drawer-links");
   if (!nav) return;
@@ -1411,6 +1468,29 @@ menu?.addEventListener("click", (event) => {
   navigateTo(item.dataset.drawerItem);
   setDrawerOpen(false);
 });
+
+document.addEventListener("click", (event) => {
+  const signupBtn = event.target.closest('[data-action="go-merchant-signup"]');
+  if (signupBtn) {
+    setDrawerOpen(false);
+    navigateTo("Sign Up");
+    return;
+  }
+  const loginBtn = event.target.closest('[data-action="go-merchant-login"]');
+  if (loginBtn) {
+    setDrawerOpen(false);
+    navigateTo("Login");
+    return;
+  }
+  const customerLoginBtn = event.target.closest('[data-action="customer-login"]');
+  if (customerLoginBtn) {
+    setDrawerOpen(false);
+    showCustomerLogin({ type: "login" });
+    return;
+  }
+});
+
+renderHomeRecruitCard();
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
 document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
 document.querySelector("#startAiSearchButton")?.addEventListener("click", async () => {

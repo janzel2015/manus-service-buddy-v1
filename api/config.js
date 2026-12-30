@@ -7,7 +7,7 @@ export default function handler(req, res) {
   }
 
   const config = {
-    SUPABASE_URL: (process.env.SUPABASE_URL || "").replace(/\\/$/, ""),
+    SUPABASE_URL: (process.env.SUPABASE_URL || "").replace(/\/$/, ""),
     SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || ""
   };
 

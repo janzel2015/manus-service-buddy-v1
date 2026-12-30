@@ -97,7 +97,7 @@ export default async function handler(req, res) {
     if (action === "booking-status") {
       const id = String(body.id || "");
       const status = String(body.status || "");
-      if (!id || !["pending", "confirmed", "completed", "cancelled", "rejected"].includes(status)) return send(res, 400, { error: "Invalid booking status." });
+      if (!id || !["pending", "confirmed", "completed", "cancelled", "declined"].includes(status)) return send(res, 400, { error: "Invalid booking status." });
       await rest(cfg, "bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ status }) });
       await audit(cfg, user.id, "booking.status", "booking", id, { status });
       return send(res, 200, { success: true });

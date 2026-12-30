@@ -31,8 +31,9 @@ function validDate(value) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "GET") return listMerchantBookings(req, res);
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return sendJson(res, 405, { error: "Method not allowed" });
   }
 
@@ -42,7 +43,7 @@ export default async function handler(req, res) {
   try {
     const authorization = String(req.headers.authorization || "");
     const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1] || "";
-    if (!accessToken) return sendJson(res, 401, { error: "Please sign in with Facebook before sending a booking request." });
+    if (!accessToken) return sendJson(res, 401, { error: "Please sign in with Google before sending a booking request." });
     const authResponse = await fetch(config.url + "/auth/v1/user", {
       headers: { apikey: config.anonKey, Authorization: "Bearer " + accessToken, Accept: "application/json" },
       signal: AbortSignal.timeout(10000)
@@ -59,14 +60,14 @@ export default async function handler(req, res) {
       return sendJson(res, 403, { error: "Merchant accounts cannot submit customer bookings. Please sign in with a customer account." });
     }
 
-    // Customer sign-in is Facebook-only. Do not treat an arbitrary valid
+    // Customer sign-in is Google-only. Do not treat an arbitrary valid
     // Supabase session (including one with missing role metadata) as a customer.
     const authProviders = Array.isArray(authenticatedUser?.app_metadata?.providers)
       ? authenticatedUser.app_metadata.providers.map((provider) => String(provider).toLowerCase())
       : [];
     const authProvider = String(authenticatedUser?.app_metadata?.provider || "").toLowerCase();
-    if (authProvider !== "facebook" && !authProviders.includes("facebook")) {
-      return sendJson(res, 403, { error: "Only signed-in customer accounts using Facebook can submit bookings." });
+    if (authProvider !== "google" && !authProviders.includes("google")) {
+      return sendJson(res, 403, { error: "Only signed-in customer accounts using Google can submit bookings." });
     }
 
     // Also reject any user already linked to a merchant directory record,
@@ -184,5 +185,35 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error("Booking API error:", error);
     return sendJson(res, 400, { error: "Invalid booking request. Please check your details and try again." });
+  }
+}
+
+async function listMerchantBookings(req, res) {
+  const config = getConfig();
+  if (!config) return sendJson(res, 503, { error: "Booking service is not configured on the server." });
+  try {
+    const token = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i)?.[1] || "";
+    if (!token) return sendJson(res, 401, { error: "Sign in to see your bookings." });
+    const auth = await fetch(config.url + "/auth/v1/user", {
+      headers: { apikey: config.anonKey, Authorization: "Bearer " + token },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!auth.ok) return sendJson(res, 401, { error: "Your session expired. Please sign in again." });
+    const user = await auth.json();
+    const get = async (query) => {
+      const r = await fetch(config.url + "/rest/v1/" + query, {
+        headers: { apikey: config.key, Authorization: "Bearer " + config.key },
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!r.ok) throw new Error("Database request failed: " + r.status);
+      return r.json();
+    };
+    const merchants = await get("merchants?select=id&limit=1&auth_user_id=eq." + encodeURIComponent(user.id));
+    if (!merchants.length) return sendJson(res, 403, { error: "No merchant profile is linked to this account." });
+    const bookings = await get("bookings?select=reference,service_name,customer_name,customer_phone,customer_email,preferred_date,preferred_time,notes,status,created_at&order=created_at.desc&limit=100&merchant_id=eq." + merchants[0].id);
+    return sendJson(res, 200, { bookings });
+  } catch (error) {
+    console.error("Booking list error:", error);
+    return sendJson(res, 500, { error: "Could not load bookings." });
   }
 }

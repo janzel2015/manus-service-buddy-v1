@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
@@ -7,7 +7,16 @@ ENV PORT=3000
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-COPY server.js index.html styles.css app.js manus-routes.json ./
+COPY server.js index.html styles.css app.js merchant-secure.js logo-top.js sw.js manifest.json manus-routes.json ./
+COPY icons ./icons
+COPY chatbot ./chatbot
+COPY public ./public
+COPY profile ./profile
+COPY merchant-galler ./merchant-galler
+COPY subscription ./subscription
+COPY super-admin ./super-admin
+COPY data-deletion ./data-deletion
+COPY privacy-policy ./privacy-policy
 COPY lib ./lib
 COPY api ./api
 COPY assets ./assets

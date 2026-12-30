@@ -461,7 +461,7 @@ async function startCustomerGoogleLogin() {
     customerLoginPopup = null;
     button.disabled = false;
     button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
-    note.textContent = error.message || "Facebook login could not start.";
+    note.textContent = error.message || "Google login could not start.";
   }
 }
 function continueCustomerAction(action) {
@@ -1289,7 +1289,7 @@ function renderWorkspace(page) {
   const profilePhone = localStorage.getItem("sb-profile-phone") || savedAuthMetadata.phone || "";
   const profileEmail = localStorage.getItem("sb-profile-email") || savedAuthMetadata.contact_email || savedAuthUser.email || "";
   const pages = {
-    Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div class="workspace-empty">📅<strong>No bookings yet</strong><span>New customer requests will appear here.</span></div>'),
+    Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div id="merchantBookings"><p>Loading your bookings...</p></div>'),
     Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>＋ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
     Inbox: workspaceCard("Inbox", "Private conversations with your customers or service providers.", '<div id="privateInbox" class="private-inbox"><p class="merchant-ai-gallery-status">Loading your conversations…</p></div>'),
@@ -1315,6 +1315,7 @@ function renderWorkspace(page) {
   marketingView.hidden = true;
   if (page === "Gallery") loadMerchantAiGallery();
   if (page === "Inbox") loadPrivateInbox();
+  if (page === "Bookings") window.loadMerchantBookings?.();
   const settings = JSON.parse(localStorage.getItem("sb-settings") || "{}");
   const reduce = workspaceView.querySelector('[name="reduceMotion"]');
   const compact = workspaceView.querySelector('[name="compactCards"]');

@@ -2073,3 +2073,55 @@ if ("MutationObserver" in window) {
   });
 })();
 
+
+/* AI SEARCH POPOUT */
+(function(){
+ const overlay=document.querySelector('#aiSearchOverlay'); if(!overlay||overlay.dataset.ready)return; overlay.dataset.ready='1';
+ const input=overlay.querySelector('#aiSearchInput'), box=overlay.querySelector('#aiSearchSuggestions');
+ const data=[
+  ['Plumber','Plumbing','Popular service','ðŸ”§',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
+  ['Electrician','Electrician','Popular service','âš¡',['electrician','kuryente','wire','outlet','breaker','suga']],
+  ['Aircon Technician','Aircon Cleaning','Service Â· From â‚±500','â„ï¸',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
+  ['Carpenter','Carpenter','Popular service','ðŸ”¨',['carpenter','panday','kahoy','cabinet','door']],
+  ['House Cleaning','House Cleaning','Service','ðŸ§¹',['cleaning','limpyo','house clean']],
+  ['Barber','Barber','Popular service','âœ‚ï¸',['barber','haircut','tupi','alot']],
+  ['Painter','Painter','Service','ðŸŽ¨',['painter','pintal','paint']],
+  ['Appliance Repair','Appliance Repair','Service','ðŸ› ï¸',['appliance','ref','washing','tv repair']],
+  ['Handyman','Handyman','Service','ðŸ§°',['handyman','repair','ayo']],
+  ['Massage Therapist','Massage','Service','ðŸ’†',['massage','hilot']]
+ ];
+ let selected=data[0];
+ function render(q=''){
+  q=q.trim().toLowerCase();
+  let list=data.filter(d=>!q||d[0].toLowerCase().includes(q)||d[1].toLowerCase().includes(q)||d[4].some(k=>k.includes(q)||q.includes(k)));
+  if(!list.length)list=data.slice(0,3);
+  selected=list[0];
+  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?'Near Dauis, Bohol':d[2])+'</small></span><span style="margin-left:auto">â†—</span></button>').join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=data[+b.dataset.i];input.value=selected[1];render(input.value);});
+ }
+ function open(){overlay.hidden=false;render(input.value);setTimeout(()=>input.focus(),80);}
+ function close(){overlay.hidden=true;}
+ document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');
+  if(t&&/start ai search/i.test(t.textContent||'')){e.preventDefault();e.stopPropagation();open();}
+ },true);
+ overlay.querySelector('#aiSearchClose').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!overlay.hidden)go();});
+ overlay.querySelector('#aiSearchClear').onclick=()=>{input.value='';render('');input.focus();};
+ input.addEventListener('input',()=>render(input.value));
+ overlay.querySelectorAll('.ai-search-prices button').forEach(b=>b.onclick=()=>{overlay.querySelectorAll('.ai-search-prices button').forEach(x=>x.classList.remove('active'));b.classList.add('active');});
+ overlay.querySelector('#aiSearchLocation').onclick=()=>{
+  const el=overlay.querySelector('#aiSearchLocationText'); el.textContent='Finding location...';
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>el.textContent='Near your location',()=>el.textContent='Near Dauis, Bohol',{timeout:5000});
+ };
+ function go(){
+  render(input.value); close();
+  const card=document.querySelector('[data-merchant-category="'+selected[0]+'"]');
+  if(card){card.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>card.click(),350);return;}
+  const tab=document.querySelector('[data-tab="Services"]'); if(tab)tab.click();
+ }
+ overlay.querySelector('#aiSearchGo').onclick=go;
+ render('');
+})();
+

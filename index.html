@@ -1896,7 +1896,21 @@
   })();
   </script>
   <script defer src="/chatbot/chatbot.js"></script>
+
+<div id="aiSearchOverlay" class="ai-search-overlay" hidden>
+ <div class="ai-search-card" role="dialog" aria-modal="true" aria-label="AI Search">
+  <div class="ai-search-head"><div class="ai-search-icon">âœ¨</div><div><h2>AI Search</h2><p>Find the right pro in seconds</p></div><button type="button" id="aiSearchClose" aria-label="Close">Ã—</button></div>
+  <div class="ai-search-input-wrap"><span>âŒ•</span><input id="aiSearchInput" type="search" placeholder="Plumbing, tubero, leaking sink..." autocomplete="off"><button type="button" id="aiSearchClear" aria-label="Clear">Ã—</button></div>
+  <div id="aiSearchSuggestions" class="ai-search-suggestions"></div>
+  <button type="button" class="ai-search-location" id="aiSearchLocation"><span>ðŸ“</span><span><small>Location</small><strong id="aiSearchLocationText">Near Dauis, Bohol</strong></span><em>Change â€º</em></button>
+  <p class="ai-search-label">Price</p>
+  <div class="ai-search-prices"><button type="button" class="active" data-price="any">âœ“ Any price</button><button type="button" data-price="500">Under â‚±500</button><button type="button" data-price="1000">â‚±500 - â‚±1,000</button></div>
+  <button type="button" id="aiSearchGo" class="ai-search-go">âŒ• Search</button>
+  <p class="ai-search-foot">âœ¨ AI finds best matches near you</p>
+ </div>
+</div>
 </body>
 </html>
+
 
 

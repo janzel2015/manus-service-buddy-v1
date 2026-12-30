@@ -127,6 +127,20 @@ export default async function handler(req, res) {
 
 function validUuid(value){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||""));}
 function text(value,max){return typeof value==="string"?value.trim().slice(0,max):"";}
+async function readJsonBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string" && req.body.trim()) {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return new Promise((resolve) => {
+    let raw = "";
+    req.on("data", (chunk) => { raw += chunk; });
+    req.on("end", () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+    });
+    req.on("error", () => resolve({}));
+  });
+}
 async function rest(config,path,options={}) {
   const response=await fetch(config.url+"/rest/v1/"+path,{
     ...options,headers:{apikey:config.key,Authorization:"Bearer "+config.key,Accept:"application/json",...(options.headers||{})},
@@ -150,9 +164,6 @@ async function handleMessages(req,res){
     const merchant=linked[0]||null;
     const isMerchant=!!merchant;
     if(!isMerchant){
-      const providers=Array.isArray(user.app_metadata?.providers)?user.app_metadata.providers.map(x=>String(x).toLowerCase()):[];
-      const provider=String(user.app_metadata?.provider||"").toLowerCase();
-      if(provider!=="google"&&!providers.includes("google"))return sendJson(res,403,{error:"Customer messaging requires a Google sign-in."});
       const role=String(user.user_metadata?.account_type||user.user_metadata?.role||user.app_metadata?.role||"").toLowerCase();
       if(role==="merchant")return sendJson(res,403,{error:"Use your linked merchant account to access merchant messages."});
     }
@@ -181,11 +192,12 @@ async function handleMessages(req,res){
         const m=await rest(config,"merchants?select=id,public_id,name,logo_url&id=eq."+c.merchant_id+"&limit=1".replace("& ","&"));
         const last=await rest(config,"private_messages?select=body,sender_id,created_at,read_at&conversation_id=eq."+c.id+"&order=created_at.desc&limit=1");
         const unread=await rest(config,"private_messages?select=id&conversation_id=eq."+c.id+"&sender_id="+(isMerchant?"eq."+c.customer_id:"neq."+user.id)+"&read_at=is.null&limit=50");
-        result.push({...c,merchant:m[0]||null,last_message:last[0]||null,unread_count:unread.length});
+        const customerLabel = isMerchant ? "Customer (" + (c.customer_id ? String(c.customer_id).slice(0, 8).toUpperCase() : "User") + ")" : null;
+        result.push({...c,merchant:m[0]||null,customer_label:customerLabel,last_message:last[0]||null,unread_count:unread.length});
       }
       return sendJson(res,200,{conversations:result,accountType:isMerchant?"merchant":"customer",merchant:merchant?{id:merchant.id,public_id:merchant.public_id,name:merchant.name}:null});
     }
-    const body=req.body&&typeof req.body==="object"?req.body:JSON.parse(typeof req.body==="string"?req.body:"{}");
+    const body = await readJsonBody(req);
     const message=text(body.message,MAX_MESSAGE_LENGTH);
     const startOnly=body.action==="start";
     if(!message&&!startOnly)return sendJson(res,400,{error:"Write a message first."});

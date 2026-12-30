@@ -1283,7 +1283,7 @@ async function loadPrivateInbox() {
     const data = await privateMessageRequest("/api/messages");
     const conversations = data.conversations || [];
     const list = conversations.map(c => {
-      const label = data.accountType === "merchant" ? "Customer" : (c.merchant?.name || "Service provider");
+      const label = data.accountType === "merchant" ? (c.customer_label || "Customer") : (c.merchant?.name || "Service provider");
       const unread = Number(c.unread_count || 0);
       const isSelected = c.id === activePrivateConversation;
       const unreadText = unread ? ', ' + unread + ' unread message' + (unread > 1 ? 's' : '') : '';
@@ -1323,8 +1323,9 @@ async function loadPrivateConversation(id) {
   panel.innerHTML='<p class="merchant-ai-gallery-status">Loading messages…</p>';
   try {
     const data=await privateMessageRequest("/api/messages?conversationId="+encodeURIComponent(id));
+    const { data: sessionData } = customerSupabase ? await customerSupabase.auth.getSession().catch(()=>({})) : {};
     const session=JSON.parse(localStorage.getItem("sb-auth-session")||"{}");
-    const ownId=session.user?.id||"";
+    const ownId=sessionData?.session?.user?.id||session.user?.id||"";
     const messages=(data.messages||[]).map(m=>'<div class="private-message '+(m.sender_id===ownId?'mine':'theirs')+'"><p>'+escapeDirectoryText(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
     panel.innerHTML='<div class="private-chat-heading"><button type="button" class="private-chat-back" aria-label="Back to conversations">‹</button><strong>Private conversation</strong></div><div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message…"></textarea><button type="submit">Send</button></form>';
     panel.querySelector(".private-chat-back")?.addEventListener("click",()=>{activePrivateConversation="";loadPrivateInbox();});

@@ -53,6 +53,16 @@ export function createAppServer(options = {}) {
       await handleMarketingRequest(req, res, apiPaths[pathname], providers);
       return;
     }
+    if (pathname === "/api/messages" || pathname === "/api/merchants") {
+      if (pathname === "/api/messages") {
+        const u = new URL(req.url || "/", "http://localhost");
+        u.searchParams.set("resource", "messages");
+        req.url = u.pathname + u.search;
+      }
+      const { default: merchantsHandler } = await import("./api/merchants.js");
+      await merchantsHandler(req, res);
+      return;
+    }
     if (pathname === "/_app/health") {
       return sendText(res, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
     }

@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     if (search) query.set("or", `(name.ilike.*${search.replace(/[(),.*]/g, " ")}*,description.ilike.*${search.replace(/[(),.*]/g, " ")}*)`);
     if (city) query.set("city", `ilike.*${city.replace(/[(),.*]/g, " ")}*`);
     if (service) {
-      query.set("services.name", `eq.${service}`);
+      query.set("services.name", `ilike.*${service.replace(/[(),.*]/g, " ")}*`);
       query.set("services.is_active", "eq.true");
     } else {
       query.set("select", "id,public_id,name,slug,description,email,phone,address,city,province,logo_url,cover_image_url,is_verified,category:service_categories(name,slug),services:merchant_services(id,name,description,price,price_unit)");

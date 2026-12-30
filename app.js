@@ -96,6 +96,7 @@ if (track && viewport && pagination) {
       card.type = "button";
       card.className = "category-card";
       card.setAttribute("aria-label", `${name} category`);
+      card.setAttribute("data-merchant-category", name);
       card.innerHTML = `<img class="category-icon" src="${iconUrl}" alt="" aria-hidden="true" loading="lazy">`;
       card.addEventListener("click", () => {
         track.querySelector(".category-card.selected")?.classList.remove("selected");
@@ -1493,31 +1494,50 @@ document.addEventListener("click", (event) => {
 renderHomeRecruitCard();
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
 document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
-document.querySelector("#startAiSearchButton")?.addEventListener("click", async () => {
-  const requestedService = window.prompt("What service do you need? (Example: plumber, electrician, carpenter)");
-  const service = String(requestedService || "").trim();
+async function executeAiSearch(searchTerm) {
+  const service = String(searchTerm || "").trim();
   if (!service) return;
 
-  const normalized = service.toLocaleLowerCase();
+  if (typeof navigateTo === "function") {
+    navigateTo("Home");
+  } else if (typeof homeView !== "undefined" && homeView) {
+    homeView.hidden = false;
+    if (typeof workspaceView !== "undefined" && workspaceView) workspaceView.hidden = true;
+    if (typeof marketingView !== "undefined" && marketingView) marketingView.hidden = true;
+  }
+
+  const normalized = service.toLowerCase();
   const matchIndex = categories.findIndex(([name]) => {
-    const category = name.toLocaleLowerCase();
+    const category = name.toLowerCase();
     return category === normalized || category.includes(normalized) || normalized.includes(category);
   });
 
+  let targetCategory = service;
   if (matchIndex >= 0) {
+    targetCategory = categories[matchIndex][0];
     const page = Math.floor(matchIndex / perPage);
-    setCurrentPage(page, true);
+    if (typeof setCurrentPage === "function") {
+      setCurrentPage(page, true);
+    }
     document.querySelector(".categories-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
     const card = track?.querySelectorAll(".category-card")[matchIndex];
     track?.querySelector(".category-card.selected")?.classList.remove("selected");
     card?.classList.add("selected");
-    showToast("Searching for " + categories[matchIndex][0] + " providers…");
-    await loadMerchantsForCategory(categories[matchIndex][0]);
-    return;
   }
 
-  showToast("Searching provider directory…");
-  await loadMerchantsForCategory(service);
+  showToast("AI Searching for " + targetCategory + " providers…");
+  await loadMerchantsForCategory(targetCategory);
+}
+window.executeAiSearch = executeAiSearch;
+
+document.querySelector("#startAiSearchButton")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (typeof window.openAiSearchOverlay === "function") {
+    window.openAiSearchOverlay();
+  } else {
+    const requestedService = window.prompt("What service do you need? (Example: plumber, electrician, carpenter)");
+    if (requestedService) executeAiSearch(requestedService);
+  }
 });
 
 workspaceView.addEventListener("click", async (event) => {
@@ -2079,16 +2099,16 @@ if ("MutationObserver" in window) {
  const overlay=document.querySelector('#aiSearchOverlay'); if(!overlay||overlay.dataset.ready)return; overlay.dataset.ready='1';
  const input=overlay.querySelector('#aiSearchInput'), box=overlay.querySelector('#aiSearchSuggestions');
  const data=[
-  ['Plumber','Plumbing','Popular service','ðŸ”§',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
-  ['Electrician','Electrician','Popular service','âš¡',['electrician','kuryente','wire','outlet','breaker','suga']],
-  ['Aircon Technician','Aircon Cleaning','Service Â· From â‚±500','â„ï¸',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
-  ['Carpenter','Carpenter','Popular service','ðŸ”¨',['carpenter','panday','kahoy','cabinet','door']],
-  ['House Cleaning','House Cleaning','Service','ðŸ§¹',['cleaning','limpyo','house clean']],
-  ['Barber','Barber','Popular service','âœ‚ï¸',['barber','haircut','tupi','alot']],
-  ['Painter','Painter','Service','ðŸŽ¨',['painter','pintal','paint']],
-  ['Appliance Repair','Appliance Repair','Service','ðŸ› ï¸',['appliance','ref','washing','tv repair']],
-  ['Handyman','Handyman','Service','ðŸ§°',['handyman','repair','ayo']],
-  ['Massage Therapist','Massage','Service','ðŸ’†',['massage','hilot']]
+  ['Plumber','Plumbing','Popular service','🔧',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
+  ['Electrician','Electrician','Popular service','⚡',['electrician','kuryente','wire','outlet','breaker','suga']],
+  ['Aircon Technician','Aircon Cleaning','Service · From ₱500','❄️',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
+  ['Carpenter','Carpenter','Popular service','🔨',['carpenter','panday','kahoy','cabinet','door']],
+  ['House Cleaning','House Cleaning','Service','🧹',['cleaning','limpyo','house clean']],
+  ['Barber','Barber','Popular service','✂️',['barber','haircut','tupi','alot']],
+  ['Painter','Painter','Service','🎨',['painter','pintal','paint']],
+  ['Appliance Repair','Appliance Repair','Service','🧰',['appliance','ref','washing','tv repair']],
+  ['Handyman','Handyman','Service','🧰',['handyman','repair','ayo']],
+  ['Massage Therapist','Massage','Service','💆',['massage','hilot']]
  ];
  let selected=data[0];
  function render(q=''){
@@ -2096,11 +2116,16 @@ if ("MutationObserver" in window) {
   let list=data.filter(d=>!q||d[0].toLowerCase().includes(q)||d[1].toLowerCase().includes(q)||d[4].some(k=>k.includes(q)||q.includes(k)));
   if(!list.length)list=data.slice(0,3);
   selected=list[0];
-  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?'Near Dauis, Bohol':d[2])+'</small></span><span style="margin-left:auto">â†—</span></button>').join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=data[+b.dataset.i];input.value=selected[1];render(input.value);});
+  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?'Near Dauis, Bohol':d[2])+'</small></span><span style="margin-left:auto">↗</span></button>').join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    selected=data[+b.dataset.i];
+    input.value=selected[1]||selected[0];
+    go();
+  });
  }
  function open(){overlay.hidden=false;render(input.value);setTimeout(()=>input.focus(),80);}
  function close(){overlay.hidden=true;}
+ window.openAiSearchOverlay = open;
  document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');
   if(t&&/start ai search/i.test(t.textContent||'')){e.preventDefault();e.stopPropagation();open();}
@@ -2115,11 +2140,13 @@ if ("MutationObserver" in window) {
   const el=overlay.querySelector('#aiSearchLocationText'); el.textContent='Finding location...';
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>el.textContent='Near your location',()=>el.textContent='Near Dauis, Bohol',{timeout:5000});
  };
- function go(){
-  render(input.value); close();
-  const card=document.querySelector('[data-merchant-category="'+selected[0]+'"]');
-  if(card){card.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>card.click(),350);return;}
-  const tab=document.querySelector('[data-tab="Services"]'); if(tab)tab.click();
+ async function go(){
+  render(input.value);
+  const query = (input.value.trim() || (selected && (selected[1] || selected[0])) || '').trim();
+  close();
+  if (query && typeof executeAiSearch === 'function') {
+    await executeAiSearch(query);
+  }
  }
  overlay.querySelector('#aiSearchGo').onclick=go;
  render('');

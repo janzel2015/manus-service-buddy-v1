@@ -278,6 +278,149 @@ function renderCustomerFavorites() {
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 }
 
+async function renderCustomerBookings() {
+  const allowed = await customerHasSession();
+  if (!allowed) {
+    workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
+      '<section class="workspace-card"><h2>My Bookings</h2><p>Sign in with Google to view your booking history, track job statuses, and manage your requests.</p>' +
+      '<div style="display:flex;justify-content:center;padding:20px 0;"><button type="button" class="booking-submit customer-google-signin-btn" style="width:auto;padding:14px 24px;">Sign in with Google to View Bookings</button></div>' +
+      '</section>';
+    workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
+    workspaceView.querySelector(".customer-google-signin-btn")?.addEventListener("click", () => showCustomerLogin({ type: "bookings" }));
+    return;
+  }
+
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
+    '<section class="workspace-card customer-bookings-card"><h2>My Bookings</h2><p>Track your pending, confirmed, completed, and cancelled service appointments.</p>' +
+    '<div class="bookings-filter-tabs" style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px">' +
+    '<button type="button" class="booking-filter-tab active" data-filter="all">All</button>' +
+    '<button type="button" class="booking-filter-tab" data-filter="pending">Pending</button>' +
+    '<button type="button" class="booking-filter-tab" data-filter="confirmed">Confirmed</button>' +
+    '<button type="button" class="booking-filter-tab" data-filter="completed">Completed</button>' +
+    '<button type="button" class="booking-filter-tab" data-filter="cancelled">Cancelled</button>' +
+    '</div>' +
+    '<div id="customerBookingsList" class="customer-bookings-list"><div class="workspace-empty"><strong>Loading your bookings…</strong><span>Please wait while we retrieve your job history.</span></div></div>' +
+    '</section>';
+  workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
+
+  try {
+    const session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+    const accessToken = session.access_token;
+    if (!accessToken) throw new Error("Please sign in again.");
+    const response = await fetch("/api/bookings", {
+      headers: { "Authorization": "Bearer " + accessToken, "Accept": "application/json" },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Could not load bookings.");
+    const bookings = Array.isArray(data.bookings) ? data.bookings : [];
+    window._customerBookingsCache = bookings;
+    displayCustomerBookings(bookings, "all");
+  } catch (error) {
+    const container = workspaceView.querySelector("#customerBookingsList");
+    if (container) {
+      container.innerHTML = '<div class="workspace-empty"><strong>Bookings unavailable</strong><span>' + escapeDirectoryText(error.message || "Could not load bookings.") + '</span></div>';
+    }
+  }
+
+  workspaceView.querySelector(".bookings-filter-tabs")?.addEventListener("click", (event) => {
+    const tab = event.target.closest(".booking-filter-tab");
+    if (!tab) return;
+    workspaceView.querySelectorAll(".booking-filter-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    const filter = tab.dataset.filter || "all";
+    displayCustomerBookings(window._customerBookingsCache || [], filter);
+  });
+
+  workspaceView.querySelector("#customerBookingsList")?.addEventListener("click", async (event) => {
+    const cancelBtn = event.target.closest("[data-cancel-booking]");
+    if (cancelBtn) {
+      const bookingId = cancelBtn.dataset.cancelBooking;
+      if (!confirm("Are you sure you want to cancel this booking?")) return;
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = "Cancelling…";
+      try {
+        const session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+        const res = await fetch("/api/bookings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token },
+          body: JSON.stringify({ bookingId, action: "cancel" })
+        });
+        const resData = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(resData.error || "Could not cancel booking.");
+        showToast("Booking cancelled successfully");
+        renderCustomerBookings();
+      } catch (err) {
+        showToast(err.message || "Failed to cancel booking.");
+        cancelBtn.disabled = false;
+        cancelBtn.textContent = "Cancel Booking";
+      }
+      return;
+    }
+
+    const rebookBtn = event.target.closest("[data-rebook-merchant]");
+    if (rebookBtn) {
+      const merchantId = rebookBtn.dataset.rebookMerchant;
+      const merchantName = rebookBtn.dataset.merchantName || "Service provider";
+      const serviceName = rebookBtn.dataset.serviceName || "General Service";
+      const tempBtn = document.createElement("button");
+      tempBtn.dataset.bookMerchant = merchantId;
+      tempBtn.dataset.merchantName = merchantName;
+      tempBtn.dataset.services = JSON.stringify([serviceName]);
+      openBookingDialog(tempBtn);
+    }
+  });
+}
+
+function displayCustomerBookings(bookings, filter) {
+  const container = workspaceView.querySelector("#customerBookingsList");
+  if (!container) return;
+  const filtered = bookings.filter(b => {
+    if (filter === "all") return true;
+    return String(b.status || "pending").toLowerCase() === filter;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="workspace-empty"><strong>No ' + (filter === "all" ? "" : filter + " ") + 'bookings found</strong><span>' + (filter === "all" ? 'When you request services from providers, your bookings will appear here with live statuses.' : 'You have no bookings with status "' + filter + '".') + '</span></div>';
+    return;
+  }
+
+  container.innerHTML = '<div class="customer-bookings-grid" style="display:grid;gap:14px;">' + filtered.map(b => {
+    const status = String(b.status || "pending").toLowerCase();
+    const statusBadgeClass = "booking-status-badge status-" + status;
+    const merchant = b.merchant || {};
+    const merchantName = merchant.name || "Service Provider";
+    const merchantCategory = merchant.category?.name || merchant.category || "Local Service";
+    const merchantCity = merchant.city || "";
+    const merchantPhone = merchant.phone || "";
+    const dateFormatted = b.preferred_date ? new Date(b.preferred_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+    const timeFormatted = b.preferred_time || "";
+    const ref = b.reference || b.id?.slice(0, 8).toUpperCase() || "SB-BOOKING";
+    const canCancel = ["pending", "confirmed"].includes(status);
+    const canRebook = ["completed", "cancelled", "declined"].includes(status) || status === "pending";
+
+    return '<article class="customer-booking-item" style="padding:16px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#141b3d;display:grid;gap:10px;">' +
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">' +
+      '<div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-size:11px;color:#94a3b8;font-weight:700;">Ref: ' + escapeDirectoryText(ref) + '</span><span class="' + statusBadgeClass + '" style="font-size:11px;padding:2px 8px;border-radius:6px;font-weight:700;text-transform:uppercase;">' + escapeDirectoryText(status) + '</span></div>' +
+      '<h3 style="margin:0;font-size:16px;color:#fff;font-weight:700;">' + escapeDirectoryText(b.service_name || "Service Appointment") + '</h3>' +
+      '<p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;"><strong>' + escapeDirectoryText(merchantName) + '</strong> <small style="color:#94a3b8;">(' + escapeDirectoryText(merchantCategory) + (merchantCity ? ' · ' + escapeDirectoryText(merchantCity) : '') + ')</small></p>' +
+      '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;font-size:12px;color:#94a3b8;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);">' +
+      '<div>📅 <strong>' + escapeDirectoryText(dateFormatted) + ' ' + escapeDirectoryText(timeFormatted) + '</strong></div>' +
+      (merchantPhone ? '<div>📞 <strong>' + escapeDirectoryText(merchantPhone) + '</strong></div>' : '') +
+      '</div>' +
+      (b.notes ? '<p style="margin:0;font-size:12px;color:#cbd5e1;background:#0d1231;padding:8px;border-radius:8px;"><em>Notes: ' + escapeDirectoryText(b.notes) + '</em></p>' : '') +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">' +
+      (canCancel ? '<button type="button" data-cancel-booking="' + escapeDirectoryText(b.id || "") + '" style="padding:8px 14px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#fca5a5;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Cancel Booking</button>' : '') +
+      (canRebook ? '<button type="button" data-rebook-merchant="' + escapeDirectoryText(b.merchant_id || "") + '" data-merchant-name="' + escapeDirectoryText(merchantName) + '" data-service-name="' + escapeDirectoryText(b.service_name || "General Service") + '" style="padding:8px 14px;border:0;background:linear-gradient(100deg,#078879,#0b9c8d);color:#fff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Rebook Service</button>' : '') +
+      '</div>' +
+      '</article>';
+  }).join("") + '</div>';
+}
+
+
 /* Customer Google login gate for booking and calling */
 let customerSupabase = null;
 let customerAuthReady = false;
@@ -469,6 +612,7 @@ async function startCustomerGoogleLogin() {
 function continueCustomerAction(action) {
   if (!action) return;
   if (action.type === "profile") { updateCustomerDrawer(); navigateTo("Profile"); return; }
+  if (action.type === "bookings") { updateCustomerDrawer(); navigateTo("Bookings"); return; }
   if (action.type === "message" && action.merchantId) { openPrivateInbox({ merchantId:String(action.merchantId) }); return; }
   if (action.type === "book") {
     const button = directoryList?.querySelector('[data-book-merchant="' + CSS.escape(action.merchantId) + '"].book-merchant-btn');
@@ -1261,6 +1405,41 @@ async function saveMerchantServices() {
    and enforces participant access on every conversation request. */
 let activePrivateConversation = "";
 let pendingPrivateInboxTarget = null;
+let privateInboxPollInterval = null;
+
+function clearPrivateInboxPoll() {
+  if (privateInboxPollInterval) {
+    window.clearInterval(privateInboxPollInterval);
+    privateInboxPollInterval = null;
+  }
+}
+
+async function updateInboxUnreadBadges() {
+  if (!customerSupabase) return;
+  try {
+    const data = await privateMessageRequest("/api/messages");
+    const conversations = data.conversations || [];
+    const totalUnread = conversations.reduce((sum, c) => sum + Number(c.unread_count || 0), 0);
+    document.querySelectorAll('[data-tab="Inbox"], [data-drawer-item="Inbox"]').forEach(el => {
+      let badge = el.querySelector(".nav-unread-badge");
+      if (totalUnread > 0) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "nav-unread-badge";
+          badge.style.cssText = "position:absolute;top:6px;right:18px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;line-height:1;";
+          el.style.position = el.style.position || "relative";
+          el.append(badge);
+        }
+        badge.textContent = totalUnread;
+      } else {
+        badge?.remove();
+      }
+    });
+  } catch {}
+}
+
+window.setInterval(updateInboxUnreadBadges, 30000);
+
 async function privateMessageRequest(url, options = {}) {
   if (!customerSupabase) throw new Error("Authentication is not ready. Please sign in again.");
   const { data } = await customerSupabase.auth.getSession();
@@ -1276,12 +1455,14 @@ function openPrivateInbox(target = null) {
   navigateTo("Inbox");
 }
 async function loadPrivateInbox() {
+  clearPrivateInboxPoll();
   const root = workspaceView.querySelector("#privateInbox");
   if (!root) return;
   root.innerHTML = '<p class="merchant-ai-gallery-status">Loading your conversations…</p>';
   try {
     const data = await privateMessageRequest("/api/messages");
     const conversations = data.conversations || [];
+    updateInboxUnreadBadges();
     const list = conversations.map(c => {
       const label = data.accountType === "merchant" ? (c.customer_label || "Customer") : (c.merchant?.name || "Service provider");
       const unread = Number(c.unread_count || 0);
@@ -1297,6 +1478,13 @@ async function loadPrivateInbox() {
     } else if(activePrivateConversation && conversations.some(c=>c.id===activePrivateConversation)){
       await loadPrivateConversation(activePrivateConversation);
     }
+
+    privateInboxPollInterval = window.setInterval(async () => {
+      try {
+        await privateMessageRequest("/api/messages");
+        updateInboxUnreadBadges();
+      } catch {}
+    }, 15000);
   } catch(error) {
     root.innerHTML = '<div class="workspace-empty"><strong>Inbox could not load</strong><span>'+escapeDirectoryText(error.message||"Please try again.")+'</span><button type="button" data-inbox-retry>Try again</button></div>';
     root.querySelector("[data-inbox-retry]")?.addEventListener("click",loadPrivateInbox);
@@ -1327,14 +1515,25 @@ async function loadPrivateConversation(id) {
     const session=JSON.parse(localStorage.getItem("sb-auth-session")||"{}");
     const ownId=sessionData?.session?.user?.id||session.user?.id||"";
     const messages=(data.messages||[]).map(m=>'<div class="private-message '+(m.sender_id===ownId?'mine':'theirs')+'"><p>'+escapeDirectoryText(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
-    panel.innerHTML='<div class="private-chat-heading"><button type="button" class="private-chat-back" aria-label="Back to conversations">‹</button><strong>Private conversation</strong></div><div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message…"></textarea><button type="submit">Send</button></form>';
+    panel.innerHTML='<div class="private-chat-heading"><button type="button" class="private-chat-back" aria-label="Back to conversations">‹</button><strong>Private conversation</strong></div><div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message… (Press Enter to send)"></textarea><button type="submit">Send</button></form>';
     panel.querySelector(".private-chat-back")?.addEventListener("click",()=>{activePrivateConversation="";loadPrivateInbox();});
+
+    const textarea = panel.querySelector("textarea[name='message']");
+    textarea?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        panel.querySelector("#privateMessageForm")?.requestSubmit();
+      }
+    });
+
     panel.querySelector("#privateMessageForm")?.addEventListener("submit",async event=>{
       event.preventDefault();
       const form=event.currentTarget, field=form.elements.message, button=form.querySelector("button");
+      const msgText = field.value.trim();
+      if (!msgText) return;
       button.disabled=true;
       try{
-        await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:id,message:field.value})});
+        await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:id,message:msgText})});
         await loadPrivateConversation(id);
       }catch(error){showToast(error.message||"Message could not be sent.");button.disabled=false;}
     });
@@ -1342,6 +1541,7 @@ async function loadPrivateConversation(id) {
     root.querySelectorAll(".private-conversation").forEach(button=>button.classList.toggle("active",button.dataset.privateConversation===id));
   }catch(error){panel.innerHTML='<div class="workspace-empty"><strong>Messages unavailable</strong><span>'+escapeDirectoryText(error.message)+'</span></div>';}
 }
+
 
 function renderWorkspace(page) {
   const savedAuthUser = (() => { try { return JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user || {}; } catch { return {}; } })();
@@ -1407,6 +1607,9 @@ function showMerchantRegistrationPrompt() {
   document.body.append(overlay);
 }
 function navigateTo(destination) {
+  if (destination !== "Inbox") {
+    clearPrivateInboxPoll();
+  }
   if (destination === "Subscription") {
     window.location.href = "/subscription/index.html";
     return;
@@ -1453,9 +1656,12 @@ function navigateTo(destination) {
     homeView.hidden = true;
     marketingView.hidden = false;
     marketingView.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else if ((destination === "Bookings" || destination === "Services") && !isMerchantDashboard()) {
+  } else if (destination === "Bookings" && !isMerchantDashboard()) {
+    renderCustomerBookings();
+    workspaceView.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (destination === "Services" && !isMerchantDashboard()) {
     workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false;
-    const target = destination === "Bookings" ? document.querySelector(".bookings-section") : document.querySelector(".categories-section");
+    const target = document.querySelector(".categories-section");
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
     renderWorkspace(destination);

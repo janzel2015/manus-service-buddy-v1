@@ -2224,3 +2224,27 @@ html, body { background:#080e29; }
 .ai-search-foot{text-align:center;color:#7a869e;margin:14px 0 0}
 @media(max-width:480px){.ai-search-overlay{align-items:flex-end;padding:10px}.ai-search-card{border-radius:26px;padding:18px}}
 
+/* Customer Bookings Status Badges & Filter Tabs */
+.booking-status-badge.status-pending { background: rgba(245,158,11,.2); color: #fcd34d; }
+.booking-status-badge.status-confirmed { background: rgba(59,130,246,.2); color: #60a5fa; }
+.booking-status-badge.status-completed { background: rgba(16,185,129,.2); color: #34d399; }
+.booking-status-badge.status-cancelled { background: rgba(239,68,68,.2); color: #f87171; }
+.booking-status-badge.status-declined { background: rgba(107,114,128,.2); color: #9ca3af; }
+.booking-filter-tab {
+  background: #171d42;
+  color: #cbd5e1;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.booking-filter-tab.active {
+  background: linear-gradient(100deg,#078879,#0b9c8d);
+  color: #fff;
+  border-color: transparent;
+}
+
+

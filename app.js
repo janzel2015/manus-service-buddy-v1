@@ -232,17 +232,76 @@ function renderMerchantCards(merchants) {
 }
 
 
-/* Customer favorites are stored locally without changing the approved card layout. */
-function getCustomerFavorites() {
+async function getCustomerAccessToken() {
+  try {
+    const session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+    if (session.access_token) return session.access_token;
+    if (customerSupabase) {
+      const { data } = await customerSupabase.auth.getSession();
+      return data?.session?.access_token || null;
+    }
+  } catch {}
+  return null;
+}
+
+async function fetchServerFavorites() {
+  const token = await getCustomerAccessToken();
+  if (!token) return null;
+  try {
+    const res = await fetch("/api/favorites", {
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+      cache: "no-store"
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data.favorites) ? data.favorites : null;
+  } catch {
+    return null;
+  }
+}
+
+let serverFavoritesCache = null;
+
+async function getCustomerFavorites() {
+  const serverFavs = await fetchServerFavorites();
+  if (serverFavs !== null) {
+    serverFavoritesCache = serverFavs;
+    localStorage.setItem("sb-customer-favorites", JSON.stringify(serverFavs));
+    return serverFavs;
+  }
   try { const value = JSON.parse(localStorage.getItem("sb-customer-favorites") || "[]"); return Array.isArray(value) ? value : []; }
   catch { return []; }
 }
-function isMerchantFavorite(id) { return getCustomerFavorites().some((item) => String(item.id) === String(id)); }
-function toggleMerchantFavorite(profile) {
+function isMerchantFavorite(id) {
+  const favs = serverFavoritesCache || getCustomerFavorites();
+  return Array.isArray(favs) && favs.some((item) => String(item.id) === String(id));
+}
+async function toggleMerchantFavorite(profile) {
+  const token = await getCustomerAccessToken();
+  const currentlyFav = isMerchantFavorite(profile.id);
+
+  if (token) {
+    try {
+      const method = currentlyFav ? "DELETE" : "POST";
+      const url = "/api/favorites" + (currentlyFav ? "?merchantId=" + encodeURIComponent(profile.id) : "");
+      const options = {
+        method,
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: currentlyFav ? undefined : JSON.stringify({ merchantId: profile.id })
+      };
+      const res = await fetch(url, options);
+      if (!res.ok) throw new Error("Could not update favorites");
+    } catch (error) {
+      showToast(error.message || "Failed to update server favorites");
+      return;
+    }
+  }
+
   const favorites = getCustomerFavorites();
   const index = favorites.findIndex((item) => String(item.id) === String(profile.id));
   if (index >= 0) favorites.splice(index, 1);
   else favorites.push({ id:String(profile.id), name:String(profile.name || "Service provider"), category:String(profile.category || "Local service"), city:String(profile.city || ""), province:String(profile.province || ""), savedAt:new Date().toISOString() });
+  serverFavoritesCache = favorites;
   localStorage.setItem("sb-customer-favorites", JSON.stringify(favorites));
   const activeButton = directoryList?.querySelector('[data-favorite-merchant="' + CSS.escape(String(profile.id)) + '"]');
   if (activeButton) {
@@ -269,13 +328,23 @@ function renderCustomerProfile() {
     (!isMerchantDashboard() ? getMerchantRecruitCardHtml() : "");
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 }
-function renderCustomerFavorites() {
-  const favorites = getCustomerFavorites();
+async function renderCustomerFavorites() {
   workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
-    '<section class="workspace-card"><h2>My Favorites</h2><p>Your saved service providers on this device.</p>' +
-    (favorites.length ? '<div class="customer-favorites-list">' + favorites.map((item) => '<article class="customer-favorite-row"><div><strong>' + escapeDirectoryText(item.name) + '</strong><small>' + escapeDirectoryText(item.category) + (item.city ? ' · ' + escapeDirectoryText(item.city) : '') + '</small></div><button type="button" data-remove-favorite="' + escapeDirectoryText(item.id) + '">Remove</button></article>').join("") + '</div>' : '<div class="workspace-empty"><strong>No favorites saved yet</strong><span>Browse service providers and tap the heart to save one here.</span></div>') +
+    '<section class="workspace-card"><h2>My Favorites</h2><p>Your saved service providers synced across your account and devices.</p>' +
+    '<div id="customerFavoritesList"><div class="workspace-empty"><strong>Loading favorites…</strong><span>Please wait while we retrieve your saved providers.</span></div></div>' +
     '</section>';
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
+
+  const favorites = await getCustomerFavorites();
+  const container = workspaceView.querySelector("#customerFavoritesList");
+  if (!container) return;
+
+  if (!favorites.length) {
+    container.innerHTML = '<div class="workspace-empty"><strong>No favorites saved yet</strong><span>Browse service providers and tap the heart to save them across your account.</span></div>';
+    return;
+  }
+
+  container.innerHTML = '<div class="customer-favorites-list">' + favorites.map((item) => '<article class="customer-favorite-row"><div><strong>' + escapeDirectoryText(item.name) + '</strong><small>' + escapeDirectoryText(item.category) + (item.city ? ' · ' + escapeDirectoryText(item.city) : '') + '</small></div><button type="button" data-remove-favorite="' + escapeDirectoryText(item.id) + '">Remove</button></article>').join("") + '</div>';
 }
 
 async function renderCustomerBookings() {
@@ -1756,7 +1825,18 @@ workspaceView.addEventListener("click", async (event) => {
   }
   const removeFavorite = event.target.closest("[data-remove-favorite]");
   if (removeFavorite) {
-    const favorites = getCustomerFavorites().filter((item) => String(item.id) !== String(removeFavorite.dataset.removeFavorite));
+    const merchantId = removeFavorite.dataset.removeFavorite;
+    const token = await getCustomerAccessToken();
+    if (token) {
+      try {
+        await fetch("/api/favorites?merchantId=" + encodeURIComponent(merchantId), {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + token }
+        });
+      } catch {}
+    }
+    const favorites = (serverFavoritesCache || getCustomerFavorites()).filter((item) => String(item.id) !== String(merchantId));
+    serverFavoritesCache = favorites;
     localStorage.setItem("sb-customer-favorites", JSON.stringify(favorites));
     renderCustomerFavorites();
     showToast("Favorite removed");

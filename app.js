@@ -745,19 +745,21 @@ function openMerchantImageViewer(images, startIndex) {
   viewer.setAttribute("role", "dialog");
   viewer.setAttribute("aria-modal", "true");
   viewer.setAttribute("aria-label", "Merchant gallery image viewer");
-  viewer.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(5,8,15,.96);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;color:#fff;touch-action:pan-y;";
-  viewer.innerHTML = '<button type="button" data-viewer-close aria-label="Close image" style="position:absolute;top:14px;right:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:30px;cursor:pointer;z-index:2">×</button>' +
-    '<button type="button" data-viewer-prev aria-label="Previous image" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:46px;height:54px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:32px;cursor:pointer;z-index:2">‹</button>' +
-    '<figure style="margin:0;width:min(100%,1100px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0">' +
-    '<img data-viewer-image alt="" style="display:block;max-width:100%;max-height:calc(100% - 82px);width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 12px 50px rgba(0,0,0,.4)">' +
-    '<figcaption data-viewer-caption style="max-width:90%;text-align:center;font-size:14px;color:#fff"></figcaption>' +
-    '<span data-viewer-count style="font-size:12px;color:rgba(255,255,255,.72)"></span></figure>' +
-    '<button type="button" data-viewer-next aria-label="Next image" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:46px;height:54px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:32px;cursor:pointer;z-index:2">›</button>';
+  viewer.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(3,6,15,.98);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color:#fff;touch-action:none;transition:opacity .2s ease;";
+  viewer.innerHTML = '<button type="button" data-viewer-close aria-label="Close image" style="position:absolute;top:16px;right:16px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:32px;cursor:pointer;z-index:3;display:grid;place-items:center;">×</button>' +
+    '<button type="button" data-viewer-prev aria-label="Previous image" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:48px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;cursor:pointer;z-index:3">‹</button>' +
+    '<figure style="margin:0;width:min(100%,1100px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;transition:transform .2s ease, opacity .2s ease;">' +
+    '<img data-viewer-image alt="" style="display:block;max-width:100%;max-height:calc(100% - 90px);width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 16px 60px rgba(0,0,0,.6);transition:transform .2s ease;">' +
+    '<figcaption data-viewer-caption style="max-width:90%;text-align:center;font-size:14px;color:#fff;font-weight:600;"></figcaption>' +
+    '<span data-viewer-count style="font-size:12px;color:rgba(255,255,255,.75);background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px;"></span></figure>' +
+    '<button type="button" data-viewer-next aria-label="Next image" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:48px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;cursor:pointer;z-index:3">›</button>';
   const image = viewer.querySelector("[data-viewer-image]");
   const caption = viewer.querySelector("[data-viewer-caption]");
   const count = viewer.querySelector("[data-viewer-count]");
   const previous = viewer.querySelector("[data-viewer-prev]");
   const next = viewer.querySelector("[data-viewer-next]");
+  const figure = viewer.querySelector("figure");
+
   const render = () => {
     const item = images[currentIndex] || {};
     image.src = item.image_url || item.url || "";
@@ -767,7 +769,11 @@ function openMerchantImageViewer(images, startIndex) {
     previous.hidden = images.length < 2;
     next.hidden = images.length < 2;
   };
-  const close = () => { document.removeEventListener("keydown", onKeyDown); viewer.remove(); };
+  const close = () => {
+    document.removeEventListener("keydown", onKeyDown);
+    viewer.style.opacity = "0";
+    setTimeout(() => viewer.remove(), 200);
+  };
   const onKeyDown = (event) => {
     if (event.key === "Escape") close();
     else if (event.key === "ArrowLeft") { currentIndex = (currentIndex - 1 + images.length) % images.length; render(); }
@@ -778,15 +784,37 @@ function openMerchantImageViewer(images, startIndex) {
     else if (event.target.closest("[data-viewer-prev]")) { currentIndex = (currentIndex - 1 + images.length) % images.length; render(); }
     else if (event.target.closest("[data-viewer-next]")) { currentIndex = (currentIndex + 1) % images.length; render(); }
   });
-  let touchStartX = 0;
-  viewer.addEventListener("touchstart", (event) => { touchStartX = event.changedTouches[0]?.clientX || 0; }, {passive:true});
-  viewer.addEventListener("touchend", (event) => {
-    const endX = event.changedTouches[0]?.clientX || 0;
-    const delta = endX - touchStartX;
-    if (Math.abs(delta) > 45 && images.length > 1) {
-      currentIndex = delta < 0 ? (currentIndex + 1) % images.length : (currentIndex - 1 + images.length) % images.length;
+  let touchStartX = 0, touchStartY = 0, currentX = 0, currentY = 0;
+  viewer.addEventListener("touchstart", (event) => {
+    touchStartX = event.touches[0]?.clientX || 0;
+    touchStartY = event.touches[0]?.clientY || 0;
+    currentX = touchStartX; currentY = touchStartY;
+  }, {passive:true});
+  viewer.addEventListener("touchmove", (event) => {
+    currentX = event.touches[0]?.clientX || touchStartX;
+    currentY = event.touches[0]?.clientY || touchStartY;
+    const deltaX = currentX - touchStartX;
+    const deltaY = currentY - touchStartY;
+    if (Math.abs(deltaY) > Math.abs(deltaX) && deltaY > 0) {
+      viewer.style.background = 'rgba(3,6,15,' + Math.max(0.2, 0.98 - (deltaY / 400)) + ')';
+      figure.style.transform = 'translateY(' + deltaY + 'px) scale(' + Math.max(0.8, 1 - (deltaY / 800)) + ')';
+    } else {
+      figure.style.transform = 'translateX(' + (deltaX * 0.4) + 'px)';
+    }
+  }, {passive:true});
+  viewer.addEventListener("touchend", () => {
+    const deltaX = currentX - touchStartX;
+    const deltaY = currentY - touchStartY;
+    figure.style.transition = "transform .2s ease, opacity .2s ease";
+    viewer.style.transition = "background .2s ease";
+    if (deltaY > 120) { close(); return; }
+    if (Math.abs(deltaX) > 50 && images.length > 1) {
+      currentIndex = deltaX < 0 ? (currentIndex + 1) % images.length : (currentIndex - 1 + images.length) % images.length;
       render();
     }
+    figure.style.transform = "none";
+    viewer.style.background = "rgba(3,6,15,.98)";
+    setTimeout(() => { figure.style.transition = ""; viewer.style.transition = ""; }, 200);
   }, {passive:true});
   document.addEventListener("keydown", onKeyDown);
   document.body.append(viewer);
@@ -1179,15 +1207,47 @@ function renderMerchantDashboard() {
   const categoryCards = categories.slice(0,8).map(([name,iconUrl]) => '<button type="button" class="category-card" aria-label="' + escapeDirectoryText(name) + ' category" data-merchant-category="' + escapeDirectoryText(name) + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"></button>').join("");
   let selectedServices = [];
   try { selectedServices = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
-  const profileComplete = [profileName && profileName !== "Merchant Name", localStorage.getItem("sb-profile-phone"), localStorage.getItem("sb-profile-email"), profilePhoto].filter(Boolean).length;
-  const growthScore = Math.round(((profileComplete + Math.min(selectedServices.length, 2)) / 6) * 100);
-  const growthTips = [
-    (!profilePhoto || !localStorage.getItem("sb-profile-phone") || !localStorage.getItem("sb-profile-email")) ? '<li><span>①</span><div><strong>Complete your business profile</strong><small>Add a profile photo and contact details so customers know how to reach you.</small><button type="button" data-merchant-profile>Update profile</button></div></li>' : '',
-    selectedServices.length === 0 ? '<li><span>②</span><div><strong>Add your services</strong><small>Choose the categories customers should use to find your business.</small><button type="button" data-merchant-category="Carpenter">Add services</button></div></li>' : '',
-    '<li><span>③</span><div><strong>Show your best work</strong><small>Use clear, real photos of completed projects to build customer confidence.</small><button type="button" data-merchant-gallery>View gallery</button></div></li>',
-    '<li><span>④</span><div><strong>Promote one service this week</strong><small>Create a simple poster or short video with your service, location, and contact details.</small><button type="button" data-action="go-marketing">Create an ad</button></div></li>'
-  ].filter(Boolean).slice(0,3).join("");
-  const growthPanel = '<section class="merchant-growth-card"><div class="merchant-growth-heading"><div><span>BUSINESS BOOST</span><h2>Grow your business</h2></div><strong>' + growthScore + '%</strong></div><div class="merchant-growth-meter"><i style="width:' + growthScore + '%"></i></div><p>Quick actions that can help customers discover and trust your services.</p><ul>' + growthTips + '</ul></section>';
+
+  const hasLogo = Boolean(profilePhoto);
+  const hasContact = Boolean(localStorage.getItem("sb-profile-phone") && localStorage.getItem("sb-profile-email"));
+  const hasServices = selectedServices.length > 0;
+  let hasGallery = false;
+  try {
+    const galleryItems = JSON.parse(localStorage.getItem("sb-merchant-gallery") || "[]");
+    hasGallery = galleryItems.length > 0;
+  } catch {
+    hasGallery = false;
+  }
+  const isVerified = Boolean(localStorage.getItem("sb-merchant-verified") || JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.is_verified);
+
+  const completenessItems = [
+    { label: "Business Logo / Profile Photo", done: hasLogo, action: "Add Logo", attr: 'data-merchant-profile' },
+    { label: "Service Categories & Pricing", done: hasServices, action: "Add Services", attr: 'data-drawer-item="Services"' },
+    { label: "Portfolio Gallery Images", done: hasGallery, action: "Add Gallery", attr: 'data-merchant-gallery' },
+    { label: "Contact Phone & Email", done: hasContact, action: "Update Contact", attr: 'data-merchant-profile' },
+    { label: "Account Verification", done: isVerified, action: "Get Verified", attr: 'data-merchant-profile' }
+  ];
+
+  const completedCount = completenessItems.filter(i => i.done).length;
+  const growthScore = Math.round((completedCount / completenessItems.length) * 100);
+
+  const checklistMarkup = completenessItems.map(item =>
+    '<li style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;">' +
+    '<span style="display:flex;align-items:center;gap:8px;">' + (item.done ? '<span style="color:#34d399;font-weight:800;">✓</span>' : '<span style="color:#f59e0b;font-weight:800;">○</span>') + '<span style="color:' + (item.done ? '#fff' : '#cbd5e1') + '">' + escapeDirectoryText(item.label) + '</span></span>' +
+    (!item.done ? '<button type="button" ' + item.attr + ' style="padding:4px 10px;border:0;background:linear-gradient(100deg,#078879,#0b9c8d);color:#fff;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Finish</button>' : '<small style="color:#34d399;font-weight:700;">Completed</small>') +
+    '</li>'
+  ).join("");
+
+  const growthPanel = '<section class="merchant-growth-card" style="padding:18px;background:linear-gradient(145deg,#1b244d,#111836);border:1px solid rgba(255,255,255,.12);border-radius:20px;margin-bottom:18px;">' +
+    '<div class="merchant-growth-heading" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+    '<div><span style="font-size:10px;letter-spacing:.12em;font-weight:800;color:#078879;">PROFILE COMPLETENESS</span><h2 style="margin:4px 0 0;font-size:18px;color:#fff;">Complete your profile</h2></div>' +
+    '<strong style="font-size:24px;color:#ffb24c;">' + growthScore + '%</strong>' +
+    '</div>' +
+    '<div class="merchant-growth-meter" style="background:#0d1231;height:10px;border-radius:999px;overflow:hidden;margin-bottom:14px;"><i style="display:block;height:100%;width:' + growthScore + '%;background:linear-gradient(90deg,#078879,#ffb24c);border-radius:999px;"></i></div>' +
+    '<p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;">Finish your profile details, services, logo, and portfolio gallery to build customer trust and receive more bookings.</p>' +
+    '<ul style="list-style:none;margin:0;padding:0;display:grid;gap:4px;">' + checklistMarkup + '</ul>' +
+    '</section>';
+
   workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section>' + growthPanel + '<section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Public Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▧</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▧</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▧</span><strong>Video</strong></button></section></section>';
   workspaceView.hidden = false;
   homeView.hidden = true;
@@ -1281,6 +1341,42 @@ async function unpublishMerchantGalleryItem(galleryId) {
   if (updateError) console.warn("Could not reset private gallery publish status:", updateError);
   await loadMerchantAiGallery();
   showToast("Removed from Public Gallery");
+}
+
+async function updateMerchantGalleryCaption(galleryId, currentCaption) {
+  const newCaption = prompt("Edit image caption:", currentCaption || "");
+  if (newCaption === null) return;
+  try {
+    await ensureMerchantSupabaseSession();
+    const { error } = await customerSupabase.from("merchant_gallery")
+      .update({ caption: newCaption.trim() })
+      .eq("id", galleryId);
+    if (error) throw error;
+    showToast("Caption updated");
+    await loadMerchantAiGallery();
+  } catch (error) {
+    showToast(error.message || "Could not update caption");
+  }
+}
+
+async function moveMerchantGalleryItem(galleryId, direction, publicRows) {
+  const index = publicRows.findIndex(r => r.id === galleryId);
+  if (index < 0) return;
+  const targetIndex = direction === "up" ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= publicRows.length) return;
+  const currentItem = publicRows[index];
+  const targetItem = publicRows[targetIndex];
+  const newOrderCurrent = targetItem.sort_order ?? targetIndex;
+  const newOrderTarget = currentItem.sort_order ?? index;
+  try {
+    await ensureMerchantSupabaseSession();
+    await customerSupabase.from("merchant_gallery").update({ sort_order: newOrderCurrent }).eq("id", currentItem.id);
+    await customerSupabase.from("merchant_gallery").update({ sort_order: newOrderTarget }).eq("id", targetItem.id);
+    showToast("Gallery reordered");
+    await loadMerchantAiGallery();
+  } catch (error) {
+    showToast(error.message || "Could not reorder gallery");
+  }
 }
 
 async function refreshPosterPublishControls() {
@@ -1389,7 +1485,7 @@ async function loadMerchantAiGallery() {
     privateRows = privateResult.data || [];
     privateError = privateResult.error || null;
 
-    const publicCards = (publicRows || []).map((item) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>Visible to customers</small><button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove from public</button></div></article>').join("");
+    const publicCards = (publicRows || []).map((item, index) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>Visible to customers</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button type="button" data-edit-caption="' + escapeDirectoryText(item.id) + '" data-current-caption="' + escapeDirectoryText(item.caption || "") + '">Edit caption</button>' + (index > 0 ? '<button type="button" data-move-up="' + escapeDirectoryText(item.id) + '">↑ Up</button>' : '') + (index < publicRows.length - 1 ? '<button type="button" data-move-down="' + escapeDirectoryText(item.id) + '">↓ Down</button>' : '') + '<button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove</button></div></div></article>').join("");
 
     let privateMarkup = "";
     if (privateError) {
@@ -1415,6 +1511,16 @@ async function loadMerchantAiGallery() {
       : ((publicRows || []).length
         ? '<div class="merchant-ai-gallery-grid">' + publicCards + '</div>'
         : '<div class="workspace-empty"><strong>No public images yet</strong><span>Publish AI posters below to display them on your customer-facing merchant profile.</span></div>');
+
+    container.querySelectorAll("[data-edit-caption]").forEach(btn => {
+      btn.addEventListener("click", () => updateMerchantGalleryCaption(btn.dataset.editCaption, btn.dataset.currentCaption));
+    });
+    container.querySelectorAll("[data-move-up]").forEach(btn => {
+      btn.addEventListener("click", () => moveMerchantGalleryItem(btn.dataset.moveUp, "up", publicRows));
+    });
+    container.querySelectorAll("[data-move-down]").forEach(btn => {
+      btn.addEventListener("click", () => moveMerchantGalleryItem(btn.dataset.moveDown, "down", publicRows));
+    });
 
     container.innerHTML = '<section class="merchant-public-gallery-section"><h3>Public Gallery <span>' + (publicRows || []).length + '</span></h3><p>These are the images customers can see on your merchant profile.</p>' + publicSection + '</section>' +
       '<section class="merchant-private-gallery-section"><h3>My AI Gallery <span>' + (privateRows || []).length + '</span></h3><p>Rendered AI posters are saved here. Select posters to publish them for customers.</p>' + privateMarkup + '</section>';

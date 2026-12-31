@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const publicItems = [
-  "index.html", "app.js", "modules", "merchant-secure.js", "styles.css", "logo-top.js", "manifest.json",
+  "index.html", "app.js", "merchant-secure.js", "styles.css", "logo-top.js", "manifest.json",
   "manus-routes.json", "sw.js", "assets", "icons", "chatbot", "data-deletion", "privacy-policy",
   "merchant-galler", "profile", "public", "subscription", "super-admin"
 ];

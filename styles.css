@@ -1220,7 +1220,8 @@ html, body { background:#080e29; }
 .private-message.mine{align-self:flex-end;background:#7548ed;color:#fff}
 .private-message p{font-size:14px}
 .private-message-form{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #e6e8f0;background:#fff}
-.private-message-form textarea{min-height:54px;max-height:110px;resize:vertical;border:1px solid #d9deea;border-radius:16px;padding:14px 15px;background:#f7f8fc;font-size:14px}
+.private-message-form textarea{min-height:54px;max-height:110px;resize:vertical;border:1px solid #cbd5e1;border-radius:16px;padding:14px 15px;background:#ffffff !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;caret-color:#ff5a00;font-size:14px}
+.private-message-form textarea::placeholder{color:#64748b !important;-webkit-text-fill-color:#64748b !important;opacity:1}
 .private-message-form button{min-width:94px;min-height:54px;border:0;border-radius:16px;background:#7548ed;color:#fff;font-size:15px;font-weight:800}
 .private-inbox-layout>.private-chat-panel:only-child{min-height:430px}
 @media(max-width:620px){.private-inbox-layout{min-height:0}.private-conversation-list{max-height:210px}.private-chat-panel{min-height:400px}.private-message-thread{min-height:280px}}

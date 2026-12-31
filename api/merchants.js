@@ -1,3 +1,4 @@
+import { handleFavorites } from "../lib/favorites.js";
 const MAX_LIMIT = 100;
 const MAX_MESSAGE_LENGTH = 4000;
 
@@ -20,6 +21,7 @@ function getConfig() {
 export default async function handler(req, res) {
   const routeParams = new URL(req.url || "/", "http://localhost").searchParams;
   if (routeParams.get("resource") === "messages") return handleMessages(req, res);
+  if (routeParams.get("resource") === "favorites") return handleFavorites(req, res);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return sendJson(res, 405, { error: "Method not allowed" });

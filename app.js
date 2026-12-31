@@ -248,7 +248,7 @@ async function fetchServerFavorites() {
   const token = await getCustomerAccessToken();
   if (!token) return null;
   try {
-    const res = await fetch("/api/favorites", {
+    const res = await fetch("/api/merchants?resource=favorites", {
       headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
       cache: "no-store"
     });
@@ -288,7 +288,7 @@ async function toggleMerchantFavorite(profile) {
   if (token) {
     try {
       const method = currentlyFav ? "DELETE" : "POST";
-      const url = "/api/favorites" + (currentlyFav ? "?merchantId=" + encodeURIComponent(profile.id) : "");
+      const url = "/api/merchants?resource=favorites" + (currentlyFav ? "&merchantId=" + encodeURIComponent(profile.id) : "");
       const options = {
         method,
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
@@ -1834,7 +1834,7 @@ workspaceView.addEventListener("click", async (event) => {
     const token = await getCustomerAccessToken();
     if (token) {
       try {
-        await fetch("/api/favorites?merchantId=" + encodeURIComponent(merchantId), {
+        await fetch("/api/merchants?resource=favorites&merchantId=" + encodeURIComponent(merchantId), {
           method: "DELETE",
           headers: { "Authorization": "Bearer " + token }
         });

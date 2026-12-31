@@ -272,8 +272,13 @@ async function getCustomerFavorites() {
   try { const value = JSON.parse(localStorage.getItem("sb-customer-favorites") || "[]"); return Array.isArray(value) ? value : []; }
   catch { return []; }
 }
+function getLocalFavorites() {
+  if (Array.isArray(serverFavoritesCache)) return serverFavoritesCache;
+  try { const v = JSON.parse(localStorage.getItem("sb-customer-favorites") || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
 function isMerchantFavorite(id) {
-  const favs = serverFavoritesCache || getCustomerFavorites();
+  const favs = getLocalFavorites();
   return Array.isArray(favs) && favs.some((item) => String(item.id) === String(id));
 }
 async function toggleMerchantFavorite(profile) {
@@ -297,7 +302,7 @@ async function toggleMerchantFavorite(profile) {
     }
   }
 
-  const favorites = getCustomerFavorites();
+  const favorites = [...getLocalFavorites()];
   const index = favorites.findIndex((item) => String(item.id) === String(profile.id));
   if (index >= 0) favorites.splice(index, 1);
   else favorites.push({ id:String(profile.id), name:String(profile.name || "Service provider"), category:String(profile.category || "Local service"), city:String(profile.city || ""), province:String(profile.province || ""), savedAt:new Date().toISOString() });

@@ -2247,4 +2247,36 @@ html, body { background:#080e29; }
   border-color: transparent;
 }
 
+/* Skeleton Loaders & Offline Handling */
+@keyframes skeletonPulse {
+  0% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+  100% { opacity: 0.5; }
+}
+.skeleton-card {
+  background: linear-gradient(90deg, #162045 25%, #202b59 50%, #162045 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+  border-radius: 16px;
+  min-height: 150px;
+}
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20000;
+  background: #b91c1c;
+  color: #fff;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}
+.offline-banner[hidden] {
+  display: none;
+}
+
+
 

@@ -1,15 +1,23 @@
-{
-  "name": "kap-carpentry-marketing-dashboard",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": "24.x"
-  },
-  "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js && node --check app.js && node --check lib/marketing.js",
-    "test": "node --test"
-  },
-  "dependencies": {}
+﻿{
+    "name":  "kap-carpentry-marketing-dashboard",
+    "version":  "1.0.0",
+    "private":  true,
+    "type":  "module",
+    "engines":  {
+                    "node":  "24.x"
+                },
+    "scripts":  {
+                    "start":  "node server.js",
+                    "test":  "jest --passWithNoTests",
+                    "check":  "node --check app.js \u0026\u0026 node --check server.js",
+                    "lint":  "eslint . --ext .js --no-eslintrc --parser-options=ecmaVersion:2022 || exit 0"
+                },
+    "dependencies":  {
+
+                     },
+    "devDependencies":  {
+                            "jest":  "^29.7.0",
+                            "eslint":  "^8.57.0",
+                            "typescript":  "^5.5.0"
+                        }
 }

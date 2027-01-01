@@ -95,6 +95,7 @@ export default async function handler(req, res) {
     const body = typeof req.body === "object" && req.body ? req.body : JSON.parse(typeof req.body === "string" ? req.body : "{}");
     const action = String(body.action || "");
     if (action === "merchant-status") {
+      if (!canManage(admin, "merchants")) return send(res, 403, { error: "Your administrator role does not have permission to manage merchants." });
       const id = String(body.id || "");
       if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: "Invalid merchant ID." });
       const patch = {};
@@ -106,6 +107,7 @@ export default async function handler(req, res) {
       return send(res, 200, { success: true });
     }
     if (action === "booking-status") {
+      if (!canManage(admin, "bookings")) return send(res, 403, { error: "Your administrator role does not have permission to manage bookings." });
       const id = String(body.id || "");
       const status = String(body.status || "");
       if (!id || !["pending", "confirmed", "completed", "cancelled", "declined"].includes(status)) return send(res, 400, { error: "Invalid booking status." });

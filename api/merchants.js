@@ -257,8 +257,10 @@ async function handleMerchantProfile(req, res) {
       const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 30) : "";
       const email = typeof body.email === "string" ? body.email.trim().slice(0, 120) : "";
       const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 2000) : "";
-      if (!name || !email) return sendJson(res, 400, { error: "Business name and email are required." });
-      const values = { auth_user_id: user.id, name, phone, email, logo_url: avatarUrl || null };
+      const city = typeof body.city === "string" ? body.city.trim().slice(0, 80) : "";
+      const province = typeof body.province === "string" ? body.province.trim().slice(0, 80) : "";
+      if (!name || !email || !city) return sendJson(res, 400, { error: "Business name, city, and email are required." });
+      const values = { auth_user_id: user.id, name, phone, email, city, province, logo_url: avatarUrl || null };
       if (merchant) {
         const updated = await rest(config, "merchants?id=eq." + merchant.id, {
           method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(values)

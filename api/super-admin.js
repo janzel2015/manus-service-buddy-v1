@@ -56,9 +56,11 @@ function canManage(admin, area) {
   if (!["admin", "moderator"].includes(role)) return false;
   const permissions = admin?.permissions && typeof admin.permissions === "object" ? admin.permissions : {};
   if (permissions.all === true) return true;
+  // Read access (for example, permissions.merchants === true) must never
+  // grant mutation rights. Only explicit management/status permissions do.
   const keys = area === "merchants"
-    ? ["merchants", "merchant_management", "merchant_status", "manage_merchants"]
-    : ["bookings", "booking_management", "booking_status", "manage_bookings"];
+    ? ["merchant_management", "merchant_status", "manage_merchants"]
+    : ["booking_management", "booking_status", "manage_bookings"];
   return keys.some((key) => permissions[key] === true);
 }
 async function audit(cfg, actor, action, targetType, targetId, details = {}) {

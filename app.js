@@ -1233,7 +1233,7 @@ function renderMerchantDashboard() {
   } catch {
     hasGallery = false;
   }
-  const isVerified = Boolean(localStorage.getItem("sb-merchant-verified") || JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.is_verified);
+  const isVerified = Boolean(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.is_verified);
 
   const completenessItems = [
     { label: "Business Logo / Profile Photo", done: hasLogo, action: "Add Logo", attr: 'data-merchant-profile' },

@@ -82,6 +82,7 @@ export default async function handler(req, res) {
         return send(res, 200, { admin, items: result.data || [] });
       }
       if (section === "audit") {
+        if (String(admin.role || "").toLowerCase() !== "super_admin") return send(res, 403, { error: "Only a Super Admin can view audit logs." });
         const result = await rest(cfg, "platform_admin_audit_logs?select=id,actor_user_id,action,target_type,target_id,details,created_at&order=created_at.desc&limit=200");
         return send(res, 200, { admin, items: result.data || [] });
       }
@@ -128,7 +129,7 @@ export default async function handler(req, res) {
       if (!canManage(admin, "bookings")) return send(res, 403, { error: "Your administrator role does not have permission to manage bookings." });
       const id = String(body.id || "");
       const status = String(body.status || "");
-      if (!id || !["pending", "confirmed", "completed", "cancelled", "declined"].includes(status)) return send(res, 400, { error: "Invalid booking status." });
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !["pending", "confirmed", "completed", "cancelled", "declined"].includes(status)) return send(res, 400, { error: "Invalid booking status." });
       const updated = await rest(cfg, "bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ status }) });
       if (!updated.data?.length) return send(res, 404, { error: "Booking not found." });
       const auditLogged = await audit(cfg, user.id, "booking.status", "booking", id, { status });

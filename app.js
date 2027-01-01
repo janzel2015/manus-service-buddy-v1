@@ -548,19 +548,34 @@ function initCustomerAuth() {
 }
 initCustomerAuth();
 
-function saveMerchantGoogleSession(session) {
-  if (!session?.access_token || !session?.user) return;
-  const googleName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || "";
-  if (googleName && !localStorage.getItem("sb-profile-name")) localStorage.setItem("sb-profile-name", googleName);
-  if (session.user.email && !localStorage.getItem("sb-profile-email")) localStorage.setItem("sb-profile-email", session.user.email);
-  localStorage.setItem("sb-auth-session", JSON.stringify({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token || null,
-    token_type: session.token_type || "bearer",
-    expires_at: session.expires_at || null,
-    user: session.user,
-    account_type: "merchant"
-  }));
+async function saveMerchantGoogleSession(session) {
+  if (!session?.access_token || !session?.user || !customerSupabase) return;
+  try {
+    // Google OAuth does not automatically add the merchant role. Persist the
+    // selected merchant account type in Supabase user metadata so the
+    // authenticated merchant profile API can verify this registration path.
+    const { error } = await customerSupabase.auth.updateUser({
+      data: { account_type: "merchant", role: "merchant" }
+    });
+    if (error) throw error;
+    const { data } = await customerSupabase.auth.getSession();
+    const current = data?.session || session;
+    const user = current.user || session.user;
+    const googleName = user.user_metadata?.full_name || user.user_metadata?.name || "";
+    if (googleName && !localStorage.getItem("sb-profile-name")) localStorage.setItem("sb-profile-name", googleName);
+    if (user.email && !localStorage.getItem("sb-profile-email")) localStorage.setItem("sb-profile-email", user.email);
+    localStorage.setItem("sb-auth-session", JSON.stringify({
+      access_token: current.access_token,
+      refresh_token: current.refresh_token || null,
+      token_type: current.token_type || "bearer",
+      expires_at: current.expires_at || null,
+      user,
+      account_type: "merchant"
+    }));
+  } catch (error) {
+    console.error("Could not save merchant Google account role:", error);
+    showToast("Merchant sign-in succeeded, but account setup could not be completed. Please sign in again.");
+  }
 }
 
 async function startMerchantGoogleLogin(button) {

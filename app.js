@@ -227,7 +227,7 @@ function renderMerchantCards(merchants) {
   const profileJson=escapeDirectoryText(JSON.stringify(profileData));
   const profileButton='<button type="button" class="pro-profile-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'">'+avatar+'<span class="pro-profile-hint">View profile</span></button>';
   const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery" data-merchant-profile="'+profileJson+'"><span aria-hidden="true">▫</span><small>GALLERY</small></button>';
-  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">â€¢ '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
+  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">• '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
  }).join("");
 }
 
@@ -328,7 +328,7 @@ async function toggleMerchantFavorite(profile) {
     const saved = index < 0;
     activeButton.setAttribute("aria-pressed", String(saved));
     activeButton.setAttribute("aria-label", (saved ? "Remove " : "Save ") + profile.name + " " + (saved ? "from" : "to") + " favorites");
-    activeButton.textContent = saved ? "â™¥" : "â™¡";
+    activeButton.textContent = saved ? "♥" : "♡";
   }
   showToast(index >= 0 ? "Removed from favorites" : "Added to favorites");
 }
@@ -497,7 +497,7 @@ function displayCustomerBookings(bookings, filter) {
       '</div>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;font-size:12px;color:#94a3b8;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);">' +
-      '<div>ðŸ“… <strong>' + escapeDirectoryText(dateFormatted) + ' ' + escapeDirectoryText(timeFormatted) + '</strong></div>' +
+      '<div>📅 <strong>' + escapeDirectoryText(dateFormatted) + ' ' + escapeDirectoryText(timeFormatted) + '</strong></div>' +
       (merchantPhone ? '<div>ðŸ“ž <strong>' + escapeDirectoryText(merchantPhone) + '</strong></div>' : '') +
       '</div>' +
       (b.notes ? '<p style="margin:0;font-size:12px;color:#cbd5e1;background:#0d1231;padding:8px;border-radius:8px;"><em>Notes: ' + escapeDirectoryText(b.notes) + '</em></p>' : '') +
@@ -791,7 +791,7 @@ function openMerchantImageViewer(images, startIndex) {
     '<img data-viewer-image alt="" style="display:block;max-width:100%;max-height:calc(100% - 90px);width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 16px 60px rgba(0,0,0,.6);transition:transform .2s ease;">' +
     '<figcaption data-viewer-caption style="max-width:90%;text-align:center;font-size:14px;color:#fff;font-weight:600;"></figcaption>' +
     '<span data-viewer-count style="font-size:12px;color:rgba(255,255,255,.75);background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px;"></span></figure>' +
-    '<button type="button" data-viewer-next aria-label="Next image" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:48px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;cursor:pointer;z-index:3">â€º</button>';
+    '<button type="button" data-viewer-next aria-label="Next image" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:48px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;cursor:pointer;z-index:3">›</button>';
   const image = viewer.querySelector("[data-viewer-image]");
   const caption = viewer.querySelector("[data-viewer-caption]");
   const count = viewer.querySelector("[data-viewer-count]");
@@ -873,7 +873,7 @@ function openMerchantGallery(button) {
   dialog.className = "booking-overlay";
   dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantGalleryTitle">' +
     '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC PORTFOLIO</span><h2 id="merchantGalleryTitle">' + escapeDirectoryText(merchantName) + ' Gallery</h2></div><button type="button" class="booking-close" aria-label="Close gallery">×</button></div>' +
-    '<p class="booking-intro">You can browse this providerâ€™s work without signing in. Sign in is only needed to book or contact the provider.</p>' +
+    '<p class="booking-intro">You can browse this provider’s work without signing in. Sign in is only needed to book or contact the provider.</p>' +
     '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Service gallery</strong><span>Recent work & examples</span></div><div class="booking-gallery-grid">' +
     gallery.slice(0, 12).map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.image_url || item.url || "") + '" alt="' + escapeDirectoryText(item.caption || "Service work") + '"><figcaption>' + escapeDirectoryText(item.caption || "Service work") + '</figcaption></figure>').join("") +
     '</div></div><div class="gallery-public-actions"><button type="button" class="book-merchant-btn gallery-book-btn" data-book-merchant="' + escapeDirectoryText(merchantId) + '" data-merchant-name="' + escapeDirectoryText(merchantName) + '" data-services="' + escapeDirectoryText(button.dataset.services || "[]") + '" data-gallery="' + escapeDirectoryText(JSON.stringify(gallery)) + '">Login to Book Now</button></div></section>';
@@ -978,7 +978,7 @@ function openBookingDialog(button) {
   const minDate = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
   dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">' +
     '<div class="booking-dialog-head"><div><span class="booking-eyebrow">SERVICE REQUEST</span><h2 id="bookingTitle">Book ' + escapeDirectoryText(merchantName) + '</h2></div><button type="button" class="booking-close" aria-label="Close booking">×</button></div>' +
-    '<p class="booking-intro">Browse this providerâ€™s work, choose a service, and send a booking request.</p>' + galleryMarkup + '' +
+    '<p class="booking-intro">Browse this provider’s work, choose a service, and send a booking request.</p>' + galleryMarkup + '' +
     '<form id="merchantBookingForm" class="booking-form">' +
     '<input type="hidden" name="merchantId" value="' + escapeDirectoryText(merchantId) + '">' +
     '<label>Service<select name="serviceName" required>' + options + '</select></label>' +
@@ -1121,7 +1121,7 @@ function getMerchantRecruitCardHtml() {
       </div>
       <div class="recruit-avatar-circle center">
         <img src="/icons/02_electrician_256.webp" alt="" onerror="this.src='/assets/logo.png'">
-        <span class="circle-badge electrical">âš¡</span>
+        <span class="circle-badge electrical">⚡</span>
       </div>
       <div class="recruit-avatar-circle">
         <img src="/icons/22_handyman_256.webp" alt="" onerror="this.src='/assets/logo.png'">
@@ -1158,10 +1158,10 @@ function updateCustomerDrawer() {
   renderHomeRecruitCard();
 
   const links = isCustomerAccountSession() ? [
-    ["Home","ðŸ ","Home"],["Bookings","ðŸ“…","Bookings"],["Favorites","â™¥","Favorites"],
+    ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
     ["Services","ðŸ› ","Services"],["Inbox","ðŸ’¬","Inbox"],["Profile","ðŸ‘¤","My Profile"]
   ] : [
-    ["Home","ðŸ ","Home"],["Bookings","ðŸ“…","Bookings"],["Favorites","â™¥","Favorites"],
+    ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
     ["Services","ðŸ› ","Services"],["Inbox","ðŸ’¬","Inbox"],["Profile","ðŸ‘¤","Profile"]
   ];
 
@@ -1284,7 +1284,7 @@ function renderMerchantDashboard() {
 
   const checklistMarkup = completenessItems.map(item =>
     '<li style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;">' +
-    '<span style="display:flex;align-items:center;gap:8px;">' + (item.done ? '<span style="color:#34d399;font-weight:800;">✓</span>' : '<span style="color:#f59e0b;font-weight:800;">â—‹</span>') + '<span style="color:' + (item.done ? '#fff' : '#cbd5e1') + '">' + escapeDirectoryText(item.label) + '</span></span>' +
+    '<span style="display:flex;align-items:center;gap:8px;">' + (item.done ? '<span style="color:#34d399;font-weight:800;">✓</span>' : '<span style="color:#f59e0b;font-weight:800;">○</span>') + '<span style="color:' + (item.done ? '#fff' : '#cbd5e1') + '">' + escapeDirectoryText(item.label) + '</span></span>' +
     (!item.done ? '<button type="button" ' + item.attr + ' style="padding:4px 10px;border:0;background:linear-gradient(100deg,#078879,#0b9c8d);color:#fff;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Finish</button>' : '<small style="color:#34d399;font-weight:700;">Completed</small>') +
     '</li>'
   ).join("");
@@ -1717,7 +1717,7 @@ async function loadPrivateInbox() {
       const unread = Number(c.unread_count || 0);
       const isSelected = c.id === activePrivateConversation;
       const unreadText = unread ? ', ' + unread + ' unread message' + (unread > 1 ? 's' : '') : '';
-      return '<button type="button" class="private-conversation ' + (isSelected ? 'active' : '') + '" data-private-conversation="' + escapeDirectoryText(c.id) + '" aria-label="Conversation with ' + escapeDirectoryText(label) + unreadText + '" ' + (isSelected ? 'aria-selected="true"' : '') + '><span><strong>' + escapeDirectoryText(label) + '</strong><small>' + (c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation") + '</small><small>' + escapeDirectoryText(c.last_message?.body || "Start a conversation") + '</small></span><span class="private-conversation-arrow" aria-hidden="true">â€º</span>' + (unread ? '<b>' + unread + '</b>' : '') + '</button>';
+      return '<button type="button" class="private-conversation ' + (isSelected ? 'active' : '') + '" data-private-conversation="' + escapeDirectoryText(c.id) + '" aria-label="Conversation with ' + escapeDirectoryText(label) + unreadText + '" ' + (isSelected ? 'aria-selected="true"' : '') + '><span><strong>' + escapeDirectoryText(label) + '</strong><small>' + (c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation") + '</small><small>' + escapeDirectoryText(c.last_message?.body || "Start a conversation") + '</small></span><span class="private-conversation-arrow" aria-hidden="true">›</span>' + (unread ? '<b>' + unread + '</b>' : '') + '</button>';
     }).join("");
     root.innerHTML = '<div class="private-inbox-layout"><aside class="private-conversation-list">'+(list||'<div class="workspace-empty">ðŸ’¬<strong>No conversations yet</strong><span>Open a merchant profile and tap Message merchant to start a private conversation.</span></div>')+'</aside><section class="private-chat-panel" id="privateChatPanel"><div class="workspace-empty">Select a conversation to read messages.</div></section></div>';
     root.querySelectorAll("[data-private-conversation]").forEach(button=>button.addEventListener("click",()=>loadPrivateConversation(button.dataset.privateConversation)));
@@ -1802,11 +1802,11 @@ function renderWorkspace(page) {
   const profileProvince = localStorage.getItem("sb-profile-province") || savedAuthMetadata.province || "";
   const pages = {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div id="merchantBookings"><p>Loading your bookings...</p></div>'),
-    Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>ï¼‹ Add this services</button>'),
+    Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>+ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
     Inbox: workspaceCard("Inbox", "Private conversations with your customers or service providers.", '<div id="privateInbox" class="private-inbox"><p class="merchant-ai-gallery-status">Loading your conversations…</p></div>'),
     Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || savedAuthMetadata.avatar_url || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><label>City<input name="city" type="text" maxlength="80" value="' + escapeDirectoryText(profileCity) + '" placeholder="Your business city"></label><label>Province<input name="province" type="text" maxlength="80" value="' + escapeDirectoryText(profileProvince) + '" placeholder="Province"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
-    Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">â­<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
+    Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">⭐<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
     "Contact Admin": workspaceCard("Contact admin", "There is no support email or live admin inbox configured in this project yet. You can copy a support request and send it through your usual channel.", '<textarea id="supportMessage" rows="4">Hello Service Buddy admin, I need help with my merchant account (Merchant ID: 1007).</textarea><button type="button" data-action="copy-support">Copy support request</button>'),
@@ -1816,7 +1816,7 @@ function renderWorkspace(page) {
   if (page === "Services") {
     let selected = [];
     try { selected = JSON.parse(localStorage.getItem("sb-merchant-services") || JSON.stringify(JSON.parse(localStorage.getItem("sb-auth-session") || "{}").user?.user_metadata?.merchant_services || [])); } catch {}
-    pages.Services = workspaceCard("My services", "Manage the categories customers can find your business under.", '<div class="merchant-services-summary">' + (selected.length ? selected.map(name => '<span>' + escapeDirectoryText(name) + '</span>').join("") : '<p class="workspace-empty">No services selected yet. Add the services you offer.</p>') + '</div><button type="button" class="merchant-add-services" data-open-services>ï¼‹ Add this services</button>');
+    pages.Services = workspaceCard("My services", "Manage the categories customers can find your business under.", '<div class="merchant-services-summary">' + (selected.length ? selected.map(name => '<span>' + escapeDirectoryText(name) + '</span>').join("") : '<p class="workspace-empty">No services selected yet. Add the services you offer.</p>') + '</div><button type="button" class="merchant-add-services" data-open-services>+ Add this services</button>');
   }
   if (page === "Gallery") {
     pages.Gallery = workspaceCard("Public Gallery", "These are the AI posters you have chosen to show customers on your public merchant profile. Manage your public work here.", '<div id="merchantDashboardGallery"><p class="merchant-ai-gallery-status">Loading your public and private posters…</p></div>');
@@ -2569,8 +2569,8 @@ if ("MutationObserver" in window) {
  const input=overlay.querySelector('#aiSearchInput'), box=overlay.querySelector('#aiSearchSuggestions');
  const data=[
   ['Plumber','Plumbing','Popular service','ðŸ”§',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
-  ['Electrician','Electrician','Popular service','âš¡',['electrician','kuryente','wire','outlet','breaker','suga']],
-  ['Aircon Technician','Aircon Cleaning','Service · From ₱500','â„ï¸',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
+  ['Electrician','Electrician','Popular service','⚡',['electrician','kuryente','wire','outlet','breaker','suga']],
+  ['Aircon Technician','Aircon Cleaning','Service · From ₱500','❄️',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
   ['Carpenter','Carpenter','Popular service','ðŸ”¨',['carpenter','panday','kahoy','cabinet','door']],
   ['House Cleaning','House Cleaning','Service','ðŸ§¹',['cleaning','limpyo','house clean']],
   ['Barber','Barber','Popular service','✂️',['barber','haircut','tupi','alot']],

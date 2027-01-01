@@ -80,6 +80,17 @@ export default async function handler(req, res) {
         const result = await rest(cfg, "bookings?select=*&order=created_at.desc&limit=200");
         return send(res, 200, { admin, items: result.data || [] });
       }
+      if (section === "audit") {
+        const result = await rest(cfg, "platform_admin_audit_logs?select=id,actor_user_id,action,target_type,target_id,details,created_at&order=created_at.desc&limit=200");
+        return send(res, 200, { admin, items: result.data || [] });
+      }
+      if (section === "admins") {
+        if (String(admin.role || "").toLowerCase() !== "super_admin") {
+          return send(res, 403, { error: "Only a Super Admin can view administrator memberships." });
+        }
+        const result = await rest(cfg, "platform_admins?select=auth_user_id,role,is_active,display_name,permissions&order=role.asc&limit=200");
+        return send(res, 200, { admin, items: result.data || [] });
+      }
       if (section === "customers") {
         const response = await fetch(cfg.url + "/auth/v1/admin/users?page=1&per_page=200", { headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key }, signal: AbortSignal.timeout(12000) });
         if (!response.ok) throw new Error("Could not load customer accounts from Supabase Auth.");

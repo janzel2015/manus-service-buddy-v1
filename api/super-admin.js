@@ -31,16 +31,27 @@ async function requireAdmin(req, cfg) {
   if (!membership.data?.length) throw Object.assign(new Error("This account is not authorized to access the Super Admin dashboard."), { status: 403 });
   return { user, admin: membership.data[0] };
 }
-function canManage(admin, area) {
+function hasAreaPermission(admin, area) {
   const role = String(admin?.role || "").toLowerCase();
   if (role === "super_admin") return true;
-  if (!["admin", "moderator"].includes(role)) return false;
+  if (!["admin", "moderator", "support"].includes(role)) return false;
   const permissions = admin?.permissions && typeof admin.permissions === "object" ? admin.permissions : {};
   if (permissions.all === true) return true;
-  const keys = area === "merchants"
-    ? ["merchants", "merchant_management", "merchant_status", "manage_merchants"]
-    : ["bookings", "booking_management", "booking_status", "manage_bookings"];
-  return keys.some((key) => permissions[key] === true);
+  const aliases = {
+    merchants: ["merchants", "merchant_management", "merchant_status", "manage_merchants"],
+    bookings: ["bookings", "booking_management", "booking_status", "manage_bookings"],
+    customers: ["customers", "customer_management", "manage_customers"],
+    categories: ["categories", "service_categories", "view_categories"]
+  };
+  const keys = aliases[area] || [area];
+  return keys.some((key) => permissions[key] === true ||
+    permissions["view_" + key] === true ||
+    permissions["read_" + key] === true ||
+    permissions[key + "_view"] === true ||
+    permissions[key + "_read"] === true);
+}
+function canManage(admin, area) {
+  return hasAreaPermission(admin, area);
 }
 async function audit(cfg, actor, action, targetType, targetId, details = {}) {
   try {
@@ -74,6 +85,7 @@ export default async function handler(req, res) {
         return send(res, 200, { admin, overview: { merchants, bookings, services, gallery, pendingMerchants } });
       }
       if (section === "categories") {
+        if (!hasAreaPermission(admin, "categories")) return send(res, 403, { error: "Your administrator role does not have permission to view service categories." });
         const result = await rest(cfg, "service_categories?select=id,name,slug,description,created_at&order=name.asc&limit=500");
         return send(res, 200, { admin, items: result.data || [] });
       }
@@ -83,10 +95,12 @@ export default async function handler(req, res) {
         return send(res, 200, { admin, items: result.data || [] });
       }
       if (section === "merchants") {
+        if (!hasAreaPermission(admin, "merchants")) return send(res, 403, { error: "Your administrator role does not have permission to view merchant records." });
         const result = await rest(cfg, "merchants?select=id,name,email,phone,city,province,is_active,is_verified,created_at&order=created_at.desc&limit=200");
         return send(res, 200, { admin, items: result.data || [] });
       }
       if (section === "bookings") {
+        if (!hasAreaPermission(admin, "bookings")) return send(res, 403, { error: "Your administrator role does not have permission to view booking records." });
         const result = await rest(cfg, "bookings?select=*&order=created_at.desc&limit=200");
         return send(res, 200, { admin, items: result.data || [] });
       }
@@ -103,6 +117,7 @@ export default async function handler(req, res) {
         return send(res, 200, { admin, items: result.data || [] });
       }
       if (section === "customers") {
+        if (!hasAreaPermission(admin, "customers")) return send(res, 403, { error: "Your administrator role does not have permission to view customer accounts." });
         const response = await fetch(cfg.url + "/auth/v1/admin/users?page=1&per_page=200", { headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key }, signal: AbortSignal.timeout(12000) });
         if (!response.ok) throw new Error("Could not load customer accounts from Supabase Auth.");
         const data = await response.json();

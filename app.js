@@ -498,7 +498,7 @@ function displayCustomerBookings(bookings, filter) {
       '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;font-size:12px;color:#94a3b8;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);">' +
       '<div>📅 <strong>' + escapeDirectoryText(dateFormatted) + ' ' + escapeDirectoryText(timeFormatted) + '</strong></div>' +
-      (merchantPhone ? '<div>ðŸ“ž <strong>' + escapeDirectoryText(merchantPhone) + '</strong></div>' : '') +
+      (merchantPhone ? '<div>📞 <strong>' + escapeDirectoryText(merchantPhone) + '</strong></div>' : '') +
       '</div>' +
       (b.notes ? '<p style="margin:0;font-size:12px;color:#cbd5e1;background:#0d1231;padding:8px;border-radius:8px;"><em>Notes: ' + escapeDirectoryText(b.notes) + '</em></p>' : '') +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">' +
@@ -632,7 +632,7 @@ function showCustomerLogin(action) {
   overlay.className = "customer-login-overlay";
   overlay.innerHTML = '<section class="customer-login-card" role="dialog" aria-modal="true" aria-labelledby="customerLoginTitle">' +
     '<button type="button" class="customer-login-close" aria-label="Close">×</button>' +
-    '<div class="customer-login-mark">ðŸ”</div><h2 id="customerLoginTitle">Login to continue</h2>' +
+    '<div class="customer-login-mark">🔐</div><h2 id="customerLoginTitle">Login to continue</h2>' +
     '<p>Sign in securely with Google to book this service or contact the provider.</p>' +
     '<button type="button" class="customer-google-btn"><span aria-hidden="true">G</span> Continue with Google</button>' +
     '<p class="customer-login-note" role="status">Your account is protected by Supabase authentication.</p><p class="auth-legal-links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></p></section>';
@@ -1109,7 +1109,7 @@ function isCustomerAccountSession() {
 function getMerchantRecruitCardHtml() {
   return `<div class="merchant-recruit-card">
     <div class="merchant-recruit-badge">
-      <span class="merchant-badge-icon" aria-hidden="true">ðŸ’¼</span>
+      <span class="merchant-badge-icon" aria-hidden="true">💼</span>
       <span>FOR MERCHANTS</span>
     </div>
     <h3 class="merchant-recruit-title">Earn with Service Buddy</h3>
@@ -1117,7 +1117,7 @@ function getMerchantRecruitCardHtml() {
     <div class="merchant-recruit-avatars" aria-hidden="true">
       <div class="recruit-avatar-circle">
         <img src="/icons/01_plumbing_256.webp" alt="" onerror="this.src='/assets/logo.png'">
-        <span class="circle-badge plumbing">ðŸ”§</span>
+        <span class="circle-badge plumbing">🔧</span>
       </div>
       <div class="recruit-avatar-circle center">
         <img src="/icons/02_electrician_256.webp" alt="" onerror="this.src='/assets/logo.png'">
@@ -1125,7 +1125,7 @@ function getMerchantRecruitCardHtml() {
       </div>
       <div class="recruit-avatar-circle">
         <img src="/icons/22_handyman_256.webp" alt="" onerror="this.src='/assets/logo.png'">
-        <span class="circle-badge handyman">ðŸ”¨</span>
+        <span class="circle-badge handyman">🔨</span>
       </div>
     </div>
     <button type="button" class="merchant-recruit-btn" data-action="go-merchant-signup">
@@ -1159,15 +1159,15 @@ function updateCustomerDrawer() {
 
   const links = isCustomerAccountSession() ? [
     ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
-    ["Services","ðŸ› ","Services"],["Inbox","ðŸ’¬","Inbox"],["Profile","ðŸ‘¤","My Profile"]
+    ["Services","🛠️","Services"],["Inbox","💬","Inbox"],["Profile","👤","My Profile"]
   ] : [
     ["Home","🏠","Home"],["Bookings","📅","Bookings"],["Favorites","♥","Favorites"],
-    ["Services","ðŸ› ","Services"],["Inbox","ðŸ’¬","Inbox"],["Profile","ðŸ‘¤","Profile"]
+    ["Services","🛠️","Services"],["Inbox","💬","Inbox"],["Profile","👤","Profile"]
   ];
 
   const authSection = isCustomerAccountSession()
     ? '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">↪</span>Sign out</button>'
-    : '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-action="customer-login"><span aria-hidden="true">ðŸ”</span>Login / Sign Up</button>';
+    : '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-action="customer-login"><span aria-hidden="true">🔐</span>Login / Sign Up</button>';
 
   nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") +
     getMerchantRecruitCardHtml() +
@@ -1280,7 +1280,7 @@ function renderMerchantDashboard() {
   const completedCount = completenessItems.filter(i => i.done).length;
   const growthScore = Math.round((completedCount / completenessItems.length) * 100);
   const shareableUrl = window.location.origin + "/?merchant=" + encodeURIComponent(profileId);
-  const shareButtonMarkup = '<button type="button" data-share-link="' + escapeDirectoryText(shareableUrl) + '" style="width:100%;margin-top:12px;padding:12px;border:1px dashed #343653;border-radius:14px;background:rgba(255,255,255,.05);color:#ffb24c;font-size:13px;font-weight:700;cursor:pointer;">ðŸ”— Share Public Portfolio Link</button>';
+  const shareButtonMarkup = '<button type="button" data-share-link="' + escapeDirectoryText(shareableUrl) + '" style="width:100%;margin-top:12px;padding:12px;border:1px dashed #343653;border-radius:14px;background:rgba(255,255,255,.05);color:#ffb24c;font-size:13px;font-weight:700;cursor:pointer;">🔗 Share Public Portfolio Link</button>';
 
   const checklistMarkup = completenessItems.map(item =>
     '<li style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;">' +
@@ -1719,7 +1719,7 @@ async function loadPrivateInbox() {
       const unreadText = unread ? ', ' + unread + ' unread message' + (unread > 1 ? 's' : '') : '';
       return '<button type="button" class="private-conversation ' + (isSelected ? 'active' : '') + '" data-private-conversation="' + escapeDirectoryText(c.id) + '" aria-label="Conversation with ' + escapeDirectoryText(label) + unreadText + '" ' + (isSelected ? 'aria-selected="true"' : '') + '><span><strong>' + escapeDirectoryText(label) + '</strong><small>' + (c.merchant?.public_id ? escapeDirectoryText(c.merchant.public_id) : "Private conversation") + '</small><small>' + escapeDirectoryText(c.last_message?.body || "Start a conversation") + '</small></span><span class="private-conversation-arrow" aria-hidden="true">›</span>' + (unread ? '<b>' + unread + '</b>' : '') + '</button>';
     }).join("");
-    root.innerHTML = '<div class="private-inbox-layout"><aside class="private-conversation-list">'+(list||'<div class="workspace-empty">ðŸ’¬<strong>No conversations yet</strong><span>Open a merchant profile and tap Message merchant to start a private conversation.</span></div>')+'</aside><section class="private-chat-panel" id="privateChatPanel"><div class="workspace-empty">Select a conversation to read messages.</div></section></div>';
+    root.innerHTML = '<div class="private-inbox-layout"><aside class="private-conversation-list">'+(list||'<div class="workspace-empty">💬<strong>No conversations yet</strong><span>Open a merchant profile and tap Message merchant to start a private conversation.</span></div>')+'</aside><section class="private-chat-panel" id="privateChatPanel"><div class="workspace-empty">Select a conversation to read messages.</div></section></div>';
     root.querySelectorAll("[data-private-conversation]").forEach(button=>button.addEventListener("click",()=>loadPrivateConversation(button.dataset.privateConversation)));
     if(pendingPrivateInboxTarget && data.accountType==="customer"){
       const target=pendingPrivateInboxTarget; pendingPrivateInboxTarget=null;
@@ -2568,16 +2568,16 @@ if ("MutationObserver" in window) {
  const overlay=document.querySelector('#aiSearchOverlay'); if(!overlay||overlay.dataset.ready)return; overlay.dataset.ready='1';
  const input=overlay.querySelector('#aiSearchInput'), box=overlay.querySelector('#aiSearchSuggestions');
  const data=[
-  ['Plumber','Plumbing','Popular service','ðŸ”§',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
+  ['Plumber','Plumbing','Popular service','🔧',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
   ['Electrician','Electrician','Popular service','⚡',['electrician','kuryente','wire','outlet','breaker','suga']],
   ['Aircon Technician','Aircon Cleaning','Service · From ₱500','❄️',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
-  ['Carpenter','Carpenter','Popular service','ðŸ”¨',['carpenter','panday','kahoy','cabinet','door']],
-  ['House Cleaning','House Cleaning','Service','ðŸ§¹',['cleaning','limpyo','house clean']],
+  ['Carpenter','Carpenter','Popular service','🔨',['carpenter','panday','kahoy','cabinet','door']],
+  ['House Cleaning','House Cleaning','Service','🧹',['cleaning','limpyo','house clean']],
   ['Barber','Barber','Popular service','✂️',['barber','haircut','tupi','alot']],
-  ['Painter','Painter','Service','ðŸŽ¨',['painter','pintal','paint']],
-  ['Appliance Repair','Appliance Repair','Service','ðŸ§°',['appliance','ref','washing','tv repair']],
-  ['Handyman','Handyman','Service','ðŸ§°',['handyman','repair','ayo']],
-  ['Massage Therapist','Massage','Service','ðŸ’†',['massage','hilot']]
+  ['Painter','Painter','Service','🎨',['painter','pintal','paint']],
+  ['Appliance Repair','Appliance Repair','Service','🧰',['appliance','ref','washing','tv repair']],
+  ['Handyman','Handyman','Service','🧰',['handyman','repair','ayo']],
+  ['Massage Therapist','Massage','Service','💆',['massage','hilot']]
  ];
  let selected=data[0];
  function render(q=''){
@@ -2658,7 +2658,7 @@ function openMerchantOnboardingWizard() {
         '</div>';
     } else {
       stepContent = '<div style="text-align:center;padding:12px 0;">' +
-        '<div style="font-size:48px;margin-bottom:10px;">ðŸŽ‰</div>' +
+        '<div style="font-size:48px;margin-bottom:10px;">🎉</div>' +
         '<h2 style="margin:0 0 6px;font-size:22px;color:#10204a;">Welcome to Service Buddy!</h2>' +
         '<p style="margin:0 0 20px;color:#64748b;font-size:14px;">Your merchant profile has been saved. Directory activation and verification may require review.</p>' +
         '<button type="button" id="obFinishBtn" style="width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#ff7a00,#ff4d00);color:#fff;font-size:16px;font-weight:800;cursor:pointer;">Open Merchant Dashboard</button>' +

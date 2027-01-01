@@ -78,6 +78,7 @@ export default async function handler(req, res) {
         return send(res, 200, { admin, items: result.data || [] });
       }
       if (section === "gallery") {
+        if (String(admin.role || "").toLowerCase() !== "super_admin") return send(res, 403, { error: "Only a Super Admin can review gallery images." });
         const result = await rest(cfg, "merchant_gallery?select=id,merchant_id,image_url,caption,sort_order,is_approved,moderation_note,reviewed_at,created_at,merchant:merchants(name,city,province)&order=created_at.desc&limit=300");
         return send(res, 200, { admin, items: result.data || [] });
       }

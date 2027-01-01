@@ -92,6 +92,7 @@ export default async function handler(req, res) {
         const galleryQuery = new URLSearchParams({
           select: "id,merchant_id,image_url,caption,sort_order",
           merchant_id: "in.(" + merchantIds.join(",") + ")",
+          is_approved: "eq.true",
           order: "sort_order.asc,created_at.asc"
         });
         const galleryResponse = await fetch(`${config.url}/rest/v1/merchant_gallery?${galleryQuery}`, {

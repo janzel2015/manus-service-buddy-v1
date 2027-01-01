@@ -27,9 +27,20 @@ async function requireAdmin(req, cfg) {
   const auth = await fetch(cfg.url + "/auth/v1/user", { headers: { apikey: cfg.anon, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000) });
   if (!auth.ok) throw Object.assign(new Error("Your session is invalid or expired. Sign in again."), { status: 401 });
   const user = await auth.json();
-  const membership = await rest(cfg, "platform_admins?select=auth_user_id,role,is_active,display_name&auth_user_id=eq." + encodeURIComponent(user.id) + "&is_active=eq.true&limit=1");
+  const membership = await rest(cfg, "platform_admins?select=auth_user_id,role,is_active,display_name,permissions&auth_user_id=eq." + encodeURIComponent(user.id) + "&is_active=eq.true&limit=1");
   if (!membership.data?.length) throw Object.assign(new Error("This account is not authorized to access the Super Admin dashboard."), { status: 403 });
   return { user, admin: membership.data[0] };
+}
+function canManage(admin, area) {
+  const role = String(admin?.role || "").toLowerCase();
+  if (role === "super_admin") return true;
+  if (!["admin", "moderator"].includes(role)) return false;
+  const permissions = admin?.permissions && typeof admin.permissions === "object" ? admin.permissions : {};
+  if (permissions.all === true) return true;
+  const keys = area === "merchants"
+    ? ["merchants", "merchant_management", "merchant_status", "manage_merchants"]
+    : ["bookings", "booking_management", "booking_status", "manage_bookings"];
+  return keys.some((key) => permissions[key] === true);
 }
 async function audit(cfg, actor, action, targetType, targetId, details = {}) {
   try {

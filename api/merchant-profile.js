@@ -76,11 +76,19 @@ export default async function handler(req, res) {
       if (!merchant?.id) return sendJson(res, 409, { error: "Save your merchant profile before saving services." });
       if (!Array.isArray(body.services) || body.services.length > 40) return sendJson(res, 400, { error: "Invalid service selection." });
       const services = [...new Set(body.services.map(value => typeof value === "string" ? value.trim().slice(0, 80) : "").filter(Boolean))];
-      await rest(config, "merchant_services?merchant_id=eq." + merchant.id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
-      if (services.length) await rest(config, "merchant_services", {
-        method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-        body: JSON.stringify(services.map(name => ({ merchant_id: merchant.id, name, is_active: true })))
-      });
+      if (services.length) {
+        await rest(config, "merchant_services?on_conflict=merchant_id,name", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(services.map(name => ({ merchant_id: merchant.id, name, is_active: true })))
+        });
+        const keep = services.map(name => '"' + name.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",");
+        await rest(config, "merchant_services?merchant_id=eq." + merchant.id + "&name=not.in.(" + encodeURIComponent(keep) + ")", {
+          method: "DELETE", headers: { Prefer: "return=minimal" }
+        });
+      } else {
+        await rest(config, "merchant_services?merchant_id=eq." + merchant.id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      }
       return sendJson(res, 200, { merchantId: merchant.id, saved: services.length });
     }
     return sendJson(res, 400, { error: "Unknown merchant profile action." });

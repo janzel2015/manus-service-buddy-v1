@@ -1,12 +1,12 @@
 -- Gallery moderation for merchant portfolio images.
 -- Existing public portfolio items remain visible; all newly added images require approval.
 alter table public.merchant_gallery
-  add column if not exists is_approved boolean not null default false,
+  add column if not exists is_approved boolean not null default true,
   add column if not exists moderation_note text,
   add column if not exists reviewed_by uuid references auth.users(id) on delete set null,
   add column if not exists reviewed_at timestamptz;
 
-update public.merchant_gallery set is_approved = true where reviewed_at is null and is_approved = false;
+alter table public.merchant_gallery alter column is_approved set default false;
 
 drop policy if exists "Public can read active merchant galleries" on public.merchant_gallery;
 create policy "Public can read approved active merchant galleries"

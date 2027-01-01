@@ -205,7 +205,7 @@ function renderMerchantCards(merchants) {
   const services=Array.isArray(merchant.services)?merchant.services:[];
   const demoGallery=getMerchantDemoGallery(merchant);
   const gallery=Array.isArray(merchant.gallery)&&merchant.gallery.length?merchant.gallery:demoGallery;
-  const serviceNames=services.slice(0,3).map((service)=>escapeDirectoryText(service.name)).join(" Â· ");
+  const serviceNames=services.slice(0,3).map((service)=>escapeDirectoryText(service.name)).join(" · ");
   const location=[merchant.city,merchant.province].filter(Boolean).map(escapeDirectoryText).join(", ");
   const phone=String(merchant.phone||"").replace(/[^+0-9]/g,"");
   const email=String(merchant.email||"");
@@ -220,14 +220,14 @@ function renderMerchantCards(merchants) {
   const nameParts=fullName.split(" ").filter(Boolean);
   const shortName=nameParts.length>1?nameParts[0]+" "+nameParts[nameParts.length-1].charAt(0)+".":fullName;
   const priceService=services.find((service)=>service.price!==null&&service.price!==undefined&&service.price!=="");
-  const price=priceService?'<span class="pro-price">â‚±'+Number(priceService.price).toLocaleString("en-PH")+(priceService.price_unit?'/'+escapeDirectoryText(priceService.price_unit):"")+'</span>':"";
+  const price=priceService?'<span class="pro-price">₱'+Number(priceService.price).toLocaleString("en-PH")+(priceService.price_unit?'/'+escapeDirectoryText(priceService.price_unit):"")+'</span>':"";
   const profile=photo?'<img class="pro-avatar" loading="lazy" src="'+escapeDirectoryText(photo)+'" alt="'+escapeDirectoryText(merchant.name)+' profile photo" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':"";
-  const avatar='<div class="pro-avatar-wrap">'+profile+'<span class="pro-avatar-fallback" '+(photo?'hidden':"")+'>'+escapeDirectoryText(initials||"P")+'</span>'+(merchant.is_verified?'<span class="pro-verified" aria-label="Verified provider">âœ“</span>':"")+'</div>';
+  const avatar='<div class="pro-avatar-wrap">'+profile+'<span class="pro-avatar-fallback" '+(photo?'hidden':"")+'>'+escapeDirectoryText(initials||"P")+'</span>'+(merchant.is_verified?'<span class="pro-verified" aria-label="Verified provider">✓</span>':"")+'</div>';
   const profileData={id:merchant.id,publicId:merchant.public_id||"",name:fullName,category:merchant.category?.name||"Service provider",description:merchant.description||serviceNames||"Professional local service",city:merchant.city||"",province:merchant.province||"",phone,verified:!!merchant.is_verified,services:services.map((item)=>({name:item.name||"Service",price:item.price??null,price_unit:item.price_unit||""})),gallery};
   const profileJson=escapeDirectoryText(JSON.stringify(profileData));
   const profileButton='<button type="button" class="pro-profile-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'">'+avatar+'<span class="pro-profile-hint">View profile</span></button>';
-  const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery" data-merchant-profile="'+profileJson+'"><span aria-hidden="true">â–§</span><small>GALLERY</small></button>';
-  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> Â· '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">â€¢ '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
+  const galleryButton='<button type="button" class="pro-gallery-btn" aria-label="View '+escapeDirectoryText(merchant.name)+' gallery" data-merchant-profile="'+profileJson+'"><span aria-hidden="true">▫</span><small>GALLERY</small></button>';
+  return '<article class="directory-card pro-card">'+profileButton+'<div class="pro-details"><h3 title="'+escapeDirectoryText(fullName)+'"><button type="button" class="pro-name-trigger" aria-label="View '+escapeDirectoryText(fullName)+' profile" data-merchant-profile="'+profileJson+'"><span class="pro-short-name">'+escapeDirectoryText(shortName)+'</span><span class="pro-category"> · '+escapeDirectoryText(merchant.category?.name||"Service provider")+'</span></button></h3><p class="pro-subtitle">'+escapeDirectoryText(merchant.description||serviceNames||"Professional local service")+'</p>'+(location?'<p class="pro-location">â€¢ '+location+'</p>':"")+'<div class="pro-actions"><button type="button" class="book-merchant-btn" data-book-merchant="'+escapeDirectoryText(merchant.id)+'" data-merchant-name="'+escapeDirectoryText(merchant.name)+'" data-services="'+escapeDirectoryText(JSON.stringify(services.map((item)=>item.name)))+'" data-gallery="'+escapeDirectoryText(JSON.stringify(gallery))+'">Book Now</button>'+(phone?'<button type="button" class="pro-call-btn" data-call-phone="'+escapeDirectoryText(phone)+'">Call provider</button>':"")+(price||"")+'</div></div>'+galleryButton+'</article>';
  }).join("");
 }
 
@@ -340,7 +340,7 @@ function renderCustomerProfile() {
   const email = user.email || "";
   const avatar = metadata.avatar_url || metadata.picture || metadata.photo_url || "";
   const initials = String(name).trim().split(/\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase() || "C";
-  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">â† Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">â˜°</button></div>' +
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
     '<section class="workspace-card customer-profile-card"><div class="customer-profile-heading"><span class="customer-profile-eyebrow">CUSTOMER ACCOUNT</span><h2>My Profile</h2><p>Your Google account details.</p></div><div class="customer-profile-identity">' +
     (avatar ? '<img class="customer-profile-avatar" src="' + escapeDirectoryText(avatar) + '" alt="Your Google profile photo">' : '<div class="customer-profile-avatar customer-profile-initials" aria-hidden="true">' + escapeDirectoryText(initials) + '</div>') +
     '<div class="customer-profile-details"><strong>' + escapeDirectoryText(name) + '</strong><span>' + escapeDirectoryText(email) + '</span><small><span class="customer-profile-google-mark">G</span> Signed in with Google</small></div></div>' +
@@ -349,9 +349,9 @@ function renderCustomerProfile() {
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 }
 async function renderCustomerFavorites() {
-  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">â† Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">â˜°</button></div>' +
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
     '<section class="workspace-card"><h2>My Favorites</h2><p>Your saved service providers synced across your account and devices.</p>' +
-    '<div id="customerFavoritesList"><div class="workspace-empty"><strong>Loading favoritesâ€¦</strong><span>Please wait while we retrieve your saved providers.</span></div></div>' +
+    '<div id="customerFavoritesList"><div class="workspace-empty"><strong>Loading favorites…</strong><span>Please wait while we retrieve your saved providers.</span></div></div>' +
     '</section>';
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 
@@ -364,13 +364,13 @@ async function renderCustomerFavorites() {
     return;
   }
 
-  container.innerHTML = '<div class="customer-favorites-list">' + favorites.map((item) => '<article class="customer-favorite-row"><div><strong>' + escapeDirectoryText(item.name) + '</strong><small>' + escapeDirectoryText(item.category) + (item.city ? ' Â· ' + escapeDirectoryText(item.city) : '') + '</small></div><button type="button" data-remove-favorite="' + escapeDirectoryText(item.id) + '">Remove</button></article>').join("") + '</div>';
+  container.innerHTML = '<div class="customer-favorites-list">' + favorites.map((item) => '<article class="customer-favorite-row"><div><strong>' + escapeDirectoryText(item.name) + '</strong><small>' + escapeDirectoryText(item.category) + (item.city ? ' · ' + escapeDirectoryText(item.city) : '') + '</small></div><button type="button" data-remove-favorite="' + escapeDirectoryText(item.id) + '">Remove</button></article>').join("") + '</div>';
 }
 
 async function renderCustomerBookings() {
   const allowed = await customerHasSession();
   if (!allowed) {
-    workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">â† Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">â˜°</button></div>' +
+    workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
       '<section class="workspace-card"><h2>My Bookings</h2><p>Sign in with Google to view your booking history, track job statuses, and manage your requests.</p>' +
       '<div style="display:flex;justify-content:center;padding:20px 0;"><button type="button" class="booking-submit customer-google-signin-btn" style="width:auto;padding:14px 24px;">Sign in with Google to View Bookings</button></div>' +
       '</section>';
@@ -379,7 +379,7 @@ async function renderCustomerBookings() {
     return;
   }
 
-  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">â† Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">â˜°</button></div>' +
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Home</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' +
     '<section class="workspace-card customer-bookings-card"><h2>My Bookings</h2><p>Track your pending, confirmed, completed, and cancelled service appointments.</p>' +
     '<div class="bookings-filter-tabs" style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px">' +
     '<button type="button" class="booking-filter-tab active" data-filter="all">All</button>' +
@@ -388,7 +388,7 @@ async function renderCustomerBookings() {
     '<button type="button" class="booking-filter-tab" data-filter="completed">Completed</button>' +
     '<button type="button" class="booking-filter-tab" data-filter="cancelled">Cancelled</button>' +
     '</div>' +
-    '<div id="customerBookingsList" class="customer-bookings-list"><div class="workspace-empty"><strong>Loading your bookingsâ€¦</strong><span>Please wait while we retrieve your job history.</span></div></div>' +
+    '<div id="customerBookingsList" class="customer-bookings-list"><div class="workspace-empty"><strong>Loading your bookings…</strong><span>Please wait while we retrieve your job history.</span></div></div>' +
     '</section>';
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 
@@ -426,7 +426,7 @@ async function renderCustomerBookings() {
       const bookingId = cancelBtn.dataset.cancelBooking;
       if (!confirm("Are you sure you want to cancel this booking?")) return;
       cancelBtn.disabled = true;
-      cancelBtn.textContent = "Cancellingâ€¦";
+      cancelBtn.textContent = "Cancelling…";
       try {
         const accessToken = await getCustomerAccessToken();
         if (!accessToken) throw new Error("Please sign in again.");
@@ -493,7 +493,7 @@ function displayCustomerBookings(bookings, filter) {
       '<div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-size:11px;color:#94a3b8;font-weight:700;">Ref: ' + escapeDirectoryText(ref) + '</span><span class="' + statusBadgeClass + '" style="font-size:11px;padding:2px 8px;border-radius:6px;font-weight:700;text-transform:uppercase;">' + escapeDirectoryText(status) + '</span></div>' +
       '<h3 style="margin:0;font-size:16px;color:#fff;font-weight:700;">' + escapeDirectoryText(b.service_name || "Service Appointment") + '</h3>' +
-      '<p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;"><strong>' + escapeDirectoryText(merchantName) + '</strong> <small style="color:#94a3b8;">(' + escapeDirectoryText(merchantCategory) + (merchantCity ? ' Â· ' + escapeDirectoryText(merchantCity) : '') + ')</small></p>' +
+      '<p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;"><strong>' + escapeDirectoryText(merchantName) + '</strong> <small style="color:#94a3b8;">(' + escapeDirectoryText(merchantCategory) + (merchantCity ? ' · ' + escapeDirectoryText(merchantCity) : '') + ')</small></p>' +
       '</div>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;font-size:12px;color:#94a3b8;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);">' +
@@ -602,7 +602,7 @@ async function startMerchantGoogleLogin(button) {
   if (button) {
     button.disabled = true;
     button.dataset.originalText = button.textContent;
-    button.textContent = "Connecting to Googleâ€¦";
+    button.textContent = "Connecting to Google…";
   }
   try {
     localStorage.setItem("sb-merchant-google-login", "pending");
@@ -631,7 +631,7 @@ function showCustomerLogin(action) {
   overlay.id = "customerLoginDialog";
   overlay.className = "customer-login-overlay";
   overlay.innerHTML = '<section class="customer-login-card" role="dialog" aria-modal="true" aria-labelledby="customerLoginTitle">' +
-    '<button type="button" class="customer-login-close" aria-label="Close">Ã—</button>' +
+    '<button type="button" class="customer-login-close" aria-label="Close">×</button>' +
     '<div class="customer-login-mark">ðŸ”</div><h2 id="customerLoginTitle">Login to continue</h2>' +
     '<p>Sign in securely with Google to book this service or contact the provider.</p>' +
     '<button type="button" class="customer-google-btn"><span aria-hidden="true">G</span> Continue with Google</button>' +
@@ -661,8 +661,8 @@ async function startCustomerGoogleLogin() {
     return;
   }
   button.disabled = true;
-  button.textContent = "Connecting to Googleâ€¦";
-  note.textContent = "Waiting for Google authenticationâ€¦";
+  button.textContent = "Connecting to Google…";
+  note.textContent = "Waiting for Google authentication…";
   try {
     const { data, error } = await customerSupabase.auth.signInWithOAuth({
       provider: "google",
@@ -785,8 +785,8 @@ function openMerchantImageViewer(images, startIndex) {
   viewer.setAttribute("aria-modal", "true");
   viewer.setAttribute("aria-label", "Merchant gallery image viewer");
   viewer.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(3,6,15,.98);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color:#fff;touch-action:none;transition:opacity .2s ease;";
-  viewer.innerHTML = '<button type="button" data-viewer-close aria-label="Close image" style="position:absolute;top:16px;right:16px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:32px;cursor:pointer;z-index:3;display:grid;place-items:center;">Ã—</button>' +
-    '<button type="button" data-viewer-prev aria-label="Previous image" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:48px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;cursor:pointer;z-index:3">â€¹</button>' +
+  viewer.innerHTML = '<button type="button" data-viewer-close aria-label="Close image" style="position:absolute;top:16px;right:16px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:32px;cursor:pointer;z-index:3;display:grid;place-items:center;">×</button>' +
+    '<button type="button" data-viewer-prev aria-label="Previous image" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:48px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;cursor:pointer;z-index:3">‹</button>' +
     '<figure style="margin:0;width:min(100%,1100px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;transition:transform .2s ease, opacity .2s ease;">' +
     '<img data-viewer-image alt="" style="display:block;max-width:100%;max-height:calc(100% - 90px);width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 16px 60px rgba(0,0,0,.6);transition:transform .2s ease;">' +
     '<figcaption data-viewer-caption style="max-width:90%;text-align:center;font-size:14px;color:#fff;font-weight:600;"></figcaption>' +
@@ -872,7 +872,7 @@ function openMerchantGallery(button) {
   dialog.id = "merchantGalleryDialog";
   dialog.className = "booking-overlay";
   dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantGalleryTitle">' +
-    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC PORTFOLIO</span><h2 id="merchantGalleryTitle">' + escapeDirectoryText(merchantName) + ' Gallery</h2></div><button type="button" class="booking-close" aria-label="Close gallery">Ã—</button></div>' +
+    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC PORTFOLIO</span><h2 id="merchantGalleryTitle">' + escapeDirectoryText(merchantName) + ' Gallery</h2></div><button type="button" class="booking-close" aria-label="Close gallery">×</button></div>' +
     '<p class="booking-intro">You can browse this providerâ€™s work without signing in. Sign in is only needed to book or contact the provider.</p>' +
     '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Service gallery</strong><span>Recent work & examples</span></div><div class="booking-gallery-grid">' +
     gallery.slice(0, 12).map((item) => '<figure><img loading="lazy" src="' + escapeDirectoryText(item.image_url || item.url || "") + '" alt="' + escapeDirectoryText(item.caption || "Service work") + '"><figcaption>' + escapeDirectoryText(item.caption || "Service work") + '</figcaption></figure>').join("") +
@@ -906,12 +906,12 @@ function openMerchantProfile(trigger) {
   const services=Array.isArray(profile.services)?profile.services:[];
   const gallery=Array.isArray(profile.gallery)&&profile.gallery.length?profile.gallery:getMerchantDemoGallery({name:profile.category});
   const location=[profile.city,profile.province].filter(Boolean).join(", ");
-  const serviceMarkup=services.length?services.map((service)=>'<li><span>'+escapeDirectoryText(service.name)+'</span>'+(service.price!==null&&service.price!==undefined&&service.price!==""?'<strong>â‚±'+Number(service.price).toLocaleString("en-PH")+(service.price_unit?'/'+escapeDirectoryText(service.price_unit):"")+'</strong>':'<small>Ask for a quote</small>')+'</li>').join(""):'<li><span>Contact provider for available services</span></li>';
+  const serviceMarkup=services.length?services.map((service)=>'<li><span>'+escapeDirectoryText(service.name)+'</span>'+(service.price!==null&&service.price!==undefined&&service.price!==""?'<strong>₱'+Number(service.price).toLocaleString("en-PH")+(service.price_unit?'/'+escapeDirectoryText(service.price_unit):"")+'</strong>':'<small>Ask for a quote</small>')+'</li>').join(""):'<li><span>Contact provider for available services</span></li>';
   const dialog=document.createElement("div");
   dialog.id="merchantProfileDialog";
   dialog.className="booking-overlay merchant-profile-overlay";
   dialog.innerHTML='<section class="booking-dialog merchant-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantProfileTitle">'+
-    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC MERCHANT PROFILE</span><h2 id="merchantProfileTitle">'+escapeDirectoryText(profile.name||"Service provider")+(profile.verified?' <span class="profile-verified-mark" aria-label="Verified">âœ“</span>':'')+'</h2><p class="profile-category">'+escapeDirectoryText(profile.category||"Local service")+(location?' Â· '+escapeDirectoryText(location):"")+'</p></div><button type="button" class="booking-close" aria-label="Close profile">Ã—</button></div>'+
+    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">PUBLIC MERCHANT PROFILE</span><h2 id="merchantProfileTitle">'+escapeDirectoryText(profile.name||"Service provider")+(profile.verified?' <span class="profile-verified-mark" aria-label="Verified">✓</span>':'')+'</h2><p class="profile-category">'+escapeDirectoryText(profile.category||"Local service")+(location?' · '+escapeDirectoryText(location):"")+'</p></div><button type="button" class="booking-close" aria-label="Close profile">×</button></div>'+
     '<p class="booking-intro">'+escapeDirectoryText(profile.description||"Professional local service provider.")+'</p>'+
     '<section class="profile-services"><h3>Services & pricing</h3><ul>'+serviceMarkup+'</ul></section>'+
     '<div class="booking-gallery"><div class="booking-gallery-title"><strong>Public portfolio</strong><span>Browse without signing in</span></div><div class="booking-gallery-grid">'+gallery.slice(0,12).map((item)=>'<figure><img loading="lazy" src="'+escapeDirectoryText(item.image_url||item.url||"")+'" alt="'+escapeDirectoryText(item.caption||"Service portfolio")+'"><figcaption>'+escapeDirectoryText(item.caption||"Service work")+'</figcaption></figure>').join("")+'</div></div>'+
@@ -977,7 +977,7 @@ function openBookingDialog(button) {
   const today = new Date();
   const minDate = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
   dialog.innerHTML = '<section class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">' +
-    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">SERVICE REQUEST</span><h2 id="bookingTitle">Book ' + escapeDirectoryText(merchantName) + '</h2></div><button type="button" class="booking-close" aria-label="Close booking">Ã—</button></div>' +
+    '<div class="booking-dialog-head"><div><span class="booking-eyebrow">SERVICE REQUEST</span><h2 id="bookingTitle">Book ' + escapeDirectoryText(merchantName) + '</h2></div><button type="button" class="booking-close" aria-label="Close booking">×</button></div>' +
     '<p class="booking-intro">Browse this providerâ€™s work, choose a service, and send a booking request.</p>' + galleryMarkup + '' +
     '<form id="merchantBookingForm" class="booking-form">' +
     '<input type="hidden" name="merchantId" value="' + escapeDirectoryText(merchantId) + '">' +
@@ -986,7 +986,7 @@ function openBookingDialog(button) {
     '<label>Mobile number<input name="customerPhone" required maxlength="30" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX"></label>' +
     '<label>Email (optional)<input name="customerEmail" maxlength="160" type="email" autocomplete="email" placeholder="you@example.com"></label>' +
     '<div class="booking-date-row"><label>Preferred date<input name="preferredDate" type="date" min="' + minDate + '" required></label><label>Preferred time<input name="preferredTime" type="time" required></label></div>' +
-    '<label>Notes (optional)<textarea name="notes" maxlength="1000" rows="3" placeholder="Describe what you needâ€¦"></textarea></label>' +
+    '<label>Notes (optional)<textarea name="notes" maxlength="1000" rows="3" placeholder="Describe what you need…"></textarea></label>' +
     '<p class="booking-feedback" id="bookingFeedback" role="status" hidden></p>' +
     '<button class="booking-submit" type="submit">Send booking request</button>' +
     '</form></section>';
@@ -999,10 +999,10 @@ function openBookingDialog(button) {
     const feedback = form.querySelector("#bookingFeedback");
     const payload = Object.fromEntries(new FormData(form).entries());
     submit.disabled = true;
-    submit.textContent = "Sending requestâ€¦";
+    submit.textContent = "Sending request…";
     feedback.hidden = false;
     feedback.className = "booking-feedback";
-    feedback.textContent = "Saving your booking requestâ€¦";
+    feedback.textContent = "Saving your booking request…";
     try {
       const { data: authData } = await customerSupabase.auth.getSession();
       const accessToken = authData?.session?.access_token;
@@ -1068,7 +1068,7 @@ async function loadMerchantsForCategory(categoryName) {
   if (!directory || !directoryStatus || !directoryList) return;
   directory.hidden = false;
   directoryTitle.textContent = "Top AI Recommended Pros";
-  directoryStatus.textContent = "Loading providers from Supabaseâ€¦";
+  directoryStatus.textContent = "Loading providers from Supabase…";
   directoryList.innerHTML = "";
   directory.scrollIntoView({ behavior: "smooth", block: "start" });
   const query = new URLSearchParams({ limit: "50" });
@@ -1130,11 +1130,11 @@ function getMerchantRecruitCardHtml() {
     </div>
     <button type="button" class="merchant-recruit-btn" data-action="go-merchant-signup">
       <span>Join as Merchant</span>
-      <span class="btn-arrow" aria-hidden="true">â†’</span>
+      <span class="btn-arrow" aria-hidden="true">→</span>
     </button>
     <div class="merchant-recruit-signin">
       <span>Already a merchant?</span>
-      <button type="button" class="merchant-signin-link" data-action="go-merchant-login">Sign in â†’</button>
+      <button type="button" class="merchant-signin-link" data-action="go-merchant-login">Sign in →</button>
     </div>
   </div>`;
 }
@@ -1166,7 +1166,7 @@ function updateCustomerDrawer() {
   ];
 
   const authSection = isCustomerAccountSession()
-    ? '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">â†ª</span>Sign out</button>'
+    ? '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">↪</span>Sign out</button>'
     : '<div class="drawer-auth-divider" role="separator"><span>CUSTOMER ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-action="customer-login"><span aria-hidden="true">ðŸ”</span>Login / Sign Up</button>';
 
   nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") +
@@ -1243,10 +1243,10 @@ function isMerchantDashboard() {
 function updateMerchantDrawer() {
   if (!menu) return;
   renderHomeRecruitCard();
-  const links = [["Home","âŒ‚","Dashboard"],["Bookings","â–£","Bookings"],["Services","âš’","Services"],["Gallery","â–§","Public Gallery"],["AI Marketing","âœ¦","AI Marketing"],["Inbox","â–¤","Inbox"],["Reviews","â˜…","Reviews"],["Profile","â—Ž","Profile"],["Subscription","â—‡","Subscription"],["Settings","âš™","Settings"],["Contact Admin","âœ‰","Contact Admin"]];
+  const links = [["Home","âŒ‚","Dashboard"],["Bookings","â–£","Bookings"],["Services","âš’","Services"],["Gallery","▫","Public Gallery"],["AI Marketing","âœ¦","AI Marketing"],["Inbox","â–¤","Inbox"],["Reviews","★","Reviews"],["Profile","â—Ž","Profile"],["Subscription","â—‡","Subscription"],["Settings","âš™","Settings"],["Contact Admin","âœ‰","Contact Admin"]];
   const nav = menu.querySelector(".drawer-links");
   if (!nav) return;
-  nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") + '<div class="drawer-auth-divider" role="separator"><span>MERCHANT ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">â†ª</span>Sign out</button><div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>';
+  nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") + '<div class="drawer-auth-divider" role="separator"><span>MERCHANT ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">↪</span>Sign out</button><div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>';
 }
 function renderMerchantDashboard() {
   const profileName = localStorage.getItem("sb-profile-name") || "Merchant Name";
@@ -1284,7 +1284,7 @@ function renderMerchantDashboard() {
 
   const checklistMarkup = completenessItems.map(item =>
     '<li style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;">' +
-    '<span style="display:flex;align-items:center;gap:8px;">' + (item.done ? '<span style="color:#34d399;font-weight:800;">âœ“</span>' : '<span style="color:#f59e0b;font-weight:800;">â—‹</span>') + '<span style="color:' + (item.done ? '#fff' : '#cbd5e1') + '">' + escapeDirectoryText(item.label) + '</span></span>' +
+    '<span style="display:flex;align-items:center;gap:8px;">' + (item.done ? '<span style="color:#34d399;font-weight:800;">✓</span>' : '<span style="color:#f59e0b;font-weight:800;">â—‹</span>') + '<span style="color:' + (item.done ? '#fff' : '#cbd5e1') + '">' + escapeDirectoryText(item.label) + '</span></span>' +
     (!item.done ? '<button type="button" ' + item.attr + ' style="padding:4px 10px;border:0;background:linear-gradient(100deg,#078879,#0b9c8d);color:#fff;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Finish</button>' : '<small style="color:#34d399;font-weight:700;">Completed</small>') +
     '</li>'
   ).join("");
@@ -1300,7 +1300,7 @@ function renderMerchantDashboard() {
     shareButtonMarkup +
     '</section>';
 
-  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">â˜°</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>â†’</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>â–¦</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>â‚±</span><strong>â‚±0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>â˜…â˜…â˜…</span><strong>â€”</strong><b>Avg Rating</b><small>No reviews yet</small></article></section>' + growthPanel + '<section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Public Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">â–§</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">â–§</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">â–§</span><strong>Video</strong></button></section></section>';
+  workspaceView.innerHTML = '<section class="merchant-dashboard"><header class="merchant-dash-header"><img src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI"><button type="button" class="merchant-dash-menu" aria-label="Open merchant menu">☰</button></header><section class="merchant-welcome-card"><div class="merchant-welcome-profile"><img class="merchant-dashboard-avatar" src="' + escapeDirectoryText(profilePhoto || "/assets/service-buddy-ai-logo.svg") + '" alt="Merchant profile"><div><h1>MERCHANT DASHBOARD</h1><p class="merchant-name">' + escapeDirectoryText(profileName) + '</p><p class="merchant-id">' + escapeDirectoryText(profileId) + '</p></div><button type="button" class="merchant-edit-profile" data-merchant-profile>Edit Profile</button></div><button type="button" class="merchant-start-ai" data-action="go-marketing">Start AI Search <span>→</span></button></section><section class="merchant-stats"><article class="merchant-stat bookings"><span>▪</span><strong>0</strong><b>Total Bookings</b><small>All-time bookings</small></article><article class="merchant-stat revenue"><span>₱</span><strong>₱0</strong><b>Revenue (PHP)</b><small>Completed bookings</small></article><article class="merchant-stat rating"><span>★★★</span><strong>—</strong><b>Avg Rating</b><small>No reviews yet</small></article></section>' + growthPanel + '<section class="merchant-categories"><h2>Categories</h2><div class="merchant-category-grid">' + categoryCards + '</div><div class="merchant-category-dots"><i></i><span></span><span></span><span></span><span></span><span></span><span></span></div></section><button type="button" class="merchant-gallery-cta" data-merchant-gallery>Public Gallery</button><section class="merchant-creation-links"><button type="button" data-merchant-gallery><span class="merchant-picture-icon">▫</span><strong>Public</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="poster"><span class="merchant-picture-icon">▫</span><strong>Poster</strong></button><button type="button" data-action="go-marketing" data-marketing-tab="video"><span class="merchant-picture-icon">▫</span><strong>Video</strong></button></section></section>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
@@ -1343,7 +1343,7 @@ async function publishAiGalleryItem(itemId) {
   const { data: galleryRow, error: insertError } = await customerSupabase.from("merchant_gallery").insert({
     merchant_id: merchant.id,
     image_url: publicUrlData.publicUrl,
-    caption: (item.service_name || "AI poster") + " Â· " + (item.business_name || merchant.name),
+    caption: (item.service_name || "AI poster") + " · " + (item.business_name || merchant.name),
     sort_order: 0
   }).select("id").single();
   if (insertError) {
@@ -1455,7 +1455,7 @@ async function refreshPosterPublishControls() {
       return;
     }
     container.innerHTML = '<div class="merchant-publish-toolbar"><strong>Publish AI posters</strong><button type="button" data-publish-selected>Move selected to Public Gallery</button></div><div class="merchant-publish-list">' +
-      rows.map((row) => '<label class="merchant-publish-choice"><input type="checkbox" data-publish-ai-id="' + escapeDirectoryText(row.id) + '"' + (row.public_gallery_id ? ' disabled' : '') + '><span>' + escapeDirectoryText(row.service_name || "AI poster") + ' Â· Design ' + Number(row.design_number || 1) + '</span><button type="button" data-publish-one="' + escapeDirectoryText(row.id) + '"' + (row.public_gallery_id ? ' disabled' : '') + '>' + (row.public_gallery_id ? 'Published' : 'Move to public') + '</button></label>').join("") +
+      rows.map((row) => '<label class="merchant-publish-choice"><input type="checkbox" data-publish-ai-id="' + escapeDirectoryText(row.id) + '"' + (row.public_gallery_id ? ' disabled' : '') + '><span>' + escapeDirectoryText(row.service_name || "AI poster") + ' · Design ' + Number(row.design_number || 1) + '</span><button type="button" data-publish-one="' + escapeDirectoryText(row.id) + '"' + (row.public_gallery_id ? ' disabled' : '') + '>' + (row.public_gallery_id ? 'Published' : 'Move to public') + '</button></label>').join("") +
       '</div>';
   } catch (error) {
     console.error("Could not load AI poster publishing controls:", error);
@@ -1504,7 +1504,7 @@ async function saveAiPosterToMerchantGallery(detail) {
 async function loadMerchantAiGallery() {
   const container = workspaceView.querySelector("#merchantDashboardGallery");
   if (!container) return;
-  container.innerHTML = '<p class="merchant-ai-gallery-status">Loading your public and private galleriesâ€¦</p>';
+  container.innerHTML = '<p class="merchant-ai-gallery-status">Loading your public and private galleries…</p>';
   try {
     await ensureMerchantSupabaseSession();
     const { data: authData, error: authError } = await customerSupabase.auth.getUser();
@@ -1543,7 +1543,7 @@ async function loadMerchantAiGallery() {
     privateRows = privateResult.data || [];
     privateError = privateResult.error || null;
 
-    const publicCards = (publicRows || []).map((item, index) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>' + (item.is_approved ? "Approved · visible to customers" : "Pending moderation · not visible to customers") + '</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button type="button" data-edit-caption="' + escapeDirectoryText(item.id) + '" data-current-caption="' + escapeDirectoryText(item.caption || "") + '">Edit caption</button>' + (index > 0 ? '<button type="button" data-move-up="' + escapeDirectoryText(item.id) + '">â†‘ Up</button>' : '') + (index < publicRows.length - 1 ? '<button type="button" data-move-down="' + escapeDirectoryText(item.id) + '">â†“ Down</button>' : '') + '<button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove</button></div></div></article>').join("");
+    const publicCards = (publicRows || []).map((item, index) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>' + (item.is_approved ? "Approved · visible to customers" : "Pending moderation · not visible to customers") + '</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button type="button" data-edit-caption="' + escapeDirectoryText(item.id) + '" data-current-caption="' + escapeDirectoryText(item.caption || "") + '">Edit caption</button>' + (index > 0 ? '<button type="button" data-move-up="' + escapeDirectoryText(item.id) + '">↑ Up</button>' : '') + (index < publicRows.length - 1 ? '<button type="button" data-move-down="' + escapeDirectoryText(item.id) + '">↓ Down</button>' : '') + '<button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove</button></div></div></article>').join("");
 
     let privateMarkup = "";
     if (privateError) {
@@ -1556,7 +1556,7 @@ async function loadMerchantAiGallery() {
         const title = item.service_name || "AI poster";
         const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : "";
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' Â· Design ' + Number(item.design_number || 1) + (item.public_gallery_id ? ' Â· Public' : ' Â· Private') + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button>' + (item.public_gallery_id ? '<button type="button" disabled>Already public</button>' : '<button type="button" data-publish-one="' + escapeDirectoryText(item.id) + '">Move to public gallery</button>') + '</div></article>';
+        return '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(signed.signedUrl) + '" alt="' + escapeDirectoryText(title) + ' poster" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(title) + '</strong><small>' + escapeDirectoryText(date) + ' · Design ' + Number(item.design_number || 1) + (item.public_gallery_id ? ' · Public' : ' · Private') + '</small><button type="button" data-gallery-download="' + escapeDirectoryText(signed.signedUrl) + '" data-gallery-filename="' + escapeDirectoryText(slug + '-poster-' + Number(item.design_number || 1) + '.png') + '">Download image</button>' + (item.public_gallery_id ? '<button type="button" disabled>Already public</button>' : '<button type="button" data-publish-one="' + escapeDirectoryText(item.id) + '">Move to public gallery</button>') + '</div></article>';
       }));
       privateMarkup = (privateRows.length ? '<div class="merchant-publish-toolbar"><label><input type="checkbox" data-select-all-private> Select all private posters</label><button type="button" data-publish-selected>Bulk move to Public Gallery</button></div><div class="merchant-ai-gallery-grid">' + privateCards.map((card,index) => {
         const row = privateRows[index];
@@ -1602,7 +1602,7 @@ function openMerchantServicesPicker() {
   const cards = categories.map(([name,iconUrl,color]) => '<button type="button" class="category-card merchant-service-option ' + (selected.includes(name) ? "selected" : "") + '" aria-label="Toggle ' + escapeDirectoryText(name) + ' service" data-service-toggle="' + escapeDirectoryText(name) + '" aria-pressed="' + (selected.includes(name) ? "true" : "false") + '" style="background:' + color + '"><img class="category-icon" src="' + escapeDirectoryText(iconUrl) + '" alt="" aria-hidden="true" loading="lazy"></button>').join("");
   const dialog = document.createElement("div");
   dialog.id = "merchantServicesDialog"; dialog.className = "booking-overlay merchant-services-overlay";
-  dialog.innerHTML = '<section class="booking-dialog merchant-services-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantServicesTitle"><div class="booking-dialog-head"><div><span class="booking-eyebrow">YOUR BUSINESS</span><h2 id="merchantServicesTitle">Add this services</h2></div><button type="button" class="booking-close" data-close-services aria-label="Close">Ã—</button></div><p class="booking-intro">Choose all services your business offers. Category cards match the customer home page.</p><div class="merchant-services-grid">' + cards + '</div><button type="button" class="booking-submit" data-save-services>Save selected services</button></section>';
+  dialog.innerHTML = '<section class="booking-dialog merchant-services-dialog" role="dialog" aria-modal="true" aria-labelledby="merchantServicesTitle"><div class="booking-dialog-head"><div><span class="booking-eyebrow">YOUR BUSINESS</span><h2 id="merchantServicesTitle">Add this services</h2></div><button type="button" class="booking-close" data-close-services aria-label="Close">×</button></div><p class="booking-intro">Choose all services your business offers. Category cards match the customer home page.</p><div class="merchant-services-grid">' + cards + '</div><button type="button" class="booking-submit" data-save-services>Save selected services</button></section>';
   // The dialog is appended to document.body, outside workspaceView.
   // Handle its controls here so category selection and Save/Close clicks work.
   dialog.addEventListener("click", async event => {
@@ -1631,7 +1631,7 @@ async function saveMerchantServices() {
   const dialog = document.querySelector("#merchantServicesDialog"); if (!dialog) return;
   const selected = [...dialog.querySelectorAll("[data-service-toggle].selected")].map(card => card.dataset.serviceToggle);
   if (!selected.length) { showToast("Select at least one service"); return; }
-  const button = dialog.querySelector("[data-save-services]"); button.disabled = true; button.textContent = "Savingâ€¦";
+  const button = dialog.querySelector("[data-save-services]"); button.disabled = true; button.textContent = "Saving…";
   try {
     await ensureMerchantSupabaseSession();
     const { data: currentSession } = await customerSupabase.auth.getSession();
@@ -1707,7 +1707,7 @@ async function loadPrivateInbox() {
   clearPrivateInboxPoll();
   const root = workspaceView.querySelector("#privateInbox");
   if (!root) return;
-  root.innerHTML = '<p class="merchant-ai-gallery-status">Loading your conversationsâ€¦</p>';
+  root.innerHTML = '<p class="merchant-ai-gallery-status">Loading your conversations…</p>';
   try {
     const data = await privateMessageRequest("/api/messages");
     const conversations = data.conversations || [];
@@ -1742,7 +1742,7 @@ async function loadPrivateInbox() {
 async function startPrivateConversation(target) {
   const root=workspaceView.querySelector("#privateInbox");
   if(!root)return;
-  root.querySelector("#privateChatPanel").innerHTML='<div class="workspace-empty">Opening private conversationâ€¦</div>';
+  root.querySelector("#privateChatPanel").innerHTML='<div class="workspace-empty">Opening private conversation…</div>';
   try {
     const result=await privateMessageRequest("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({merchantId:target.merchantId,action:"start"})});
     activePrivateConversation=result.conversationId;
@@ -1757,14 +1757,14 @@ async function loadPrivateConversation(id) {
   const root=workspaceView.querySelector("#privateInbox");
   const panel=root?.querySelector("#privateChatPanel");
   if(!panel)return;
-  panel.innerHTML='<p class="merchant-ai-gallery-status">Loading messagesâ€¦</p>';
+  panel.innerHTML='<p class="merchant-ai-gallery-status">Loading messages…</p>';
   try {
     const data=await privateMessageRequest("/api/messages?conversationId="+encodeURIComponent(id));
     const { data: sessionData } = customerSupabase ? await customerSupabase.auth.getSession().catch(()=>({})) : {};
     const session=JSON.parse(localStorage.getItem("sb-auth-session")||"{}");
     const ownId=sessionData?.session?.user?.id||session.user?.id||"";
     const messages=(data.messages||[]).map(m=>'<div class="private-message '+(m.sender_id===ownId?'mine':'theirs')+'"><p>'+escapeDirectoryText(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
-    panel.innerHTML='<div class="private-chat-heading"><button type="button" class="private-chat-back" aria-label="Back to conversations">â€¹</button><strong>Private conversation</strong></div><div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private messageâ€¦ (Press Enter to send)"></textarea><button type="submit">Send</button></form>';
+    panel.innerHTML='<div class="private-chat-heading"><button type="button" class="private-chat-back" aria-label="Back to conversations">‹</button><strong>Private conversation</strong></div><div class="private-message-thread">'+(messages||'<div class="workspace-empty">No messages yet. Say hello!</div>')+'</div><form class="private-message-form" id="privateMessageForm"><textarea name="message" rows="2" maxlength="4000" required placeholder="Write a private message… (Press Enter to send)"></textarea><button type="submit">Send</button></form>';
     panel.querySelector(".private-chat-back")?.addEventListener("click",()=>{activePrivateConversation="";loadPrivateInbox();});
 
     const textarea = panel.querySelector("textarea[name='message']");
@@ -1804,7 +1804,7 @@ function renderWorkspace(page) {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div id="merchantBookings"><p>Loading your bookings...</p></div>'),
     Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>ï¼‹ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
-    Inbox: workspaceCard("Inbox", "Private conversations with your customers or service providers.", '<div id="privateInbox" class="private-inbox"><p class="merchant-ai-gallery-status">Loading your conversationsâ€¦</p></div>'),
+    Inbox: workspaceCard("Inbox", "Private conversations with your customers or service providers.", '<div id="privateInbox" class="private-inbox"><p class="merchant-ai-gallery-status">Loading your conversations…</p></div>'),
     Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || savedAuthMetadata.avatar_url || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><label>City<input name="city" type="text" maxlength="80" value="' + escapeDirectoryText(profileCity) + '" placeholder="Your business city"></label><label>Province<input name="province" type="text" maxlength="80" value="' + escapeDirectoryText(profileProvince) + '" placeholder="Province"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">â­<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
@@ -1819,9 +1819,9 @@ function renderWorkspace(page) {
     pages.Services = workspaceCard("My services", "Manage the categories customers can find your business under.", '<div class="merchant-services-summary">' + (selected.length ? selected.map(name => '<span>' + escapeDirectoryText(name) + '</span>').join("") : '<p class="workspace-empty">No services selected yet. Add the services you offer.</p>') + '</div><button type="button" class="merchant-add-services" data-open-services>ï¼‹ Add this services</button>');
   }
   if (page === "Gallery") {
-    pages.Gallery = workspaceCard("Public Gallery", "These are the AI posters you have chosen to show customers on your public merchant profile. Manage your public work here.", '<div id="merchantDashboardGallery"><p class="merchant-ai-gallery-status">Loading your public and private postersâ€¦</p></div>');
+    pages.Gallery = workspaceCard("Public Gallery", "These are the AI posters you have chosen to show customers on your public merchant profile. Manage your public work here.", '<div id="merchantDashboardGallery"><p class="merchant-ai-gallery-status">Loading your public and private posters…</p></div>');
   }
-  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">â† Dashboard</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">â˜°</button></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Some dashboard sections are awaiting their Supabase data connection.</p>';
+  workspaceView.innerHTML = '<div class="workspace-top"><button type="button" class="workspace-back" data-action="go-home">← Dashboard</button><span>Service Buddy</span><button type="button" class="workspace-menu-button" aria-label="Open menu">☰</button></div>' + (pages[page] || workspaceCard(page, "This section is ready for setup.")) + '<p class="workspace-note">Some dashboard sections are awaiting their Supabase data connection.</p>';
   workspaceView.hidden = false;
   homeView.hidden = true;
   marketingView.hidden = true;
@@ -1993,7 +1993,7 @@ async function executeAiSearch(searchTerm) {
     card?.classList.add("selected");
   }
 
-  showToast("AI Searching for " + targetCategory + " providersâ€¦");
+  showToast("AI Searching for " + targetCategory + " providers…");
   await loadMerchantsForCategory(targetCategory);
 }
 window.executeAiSearch = executeAiSearch;
@@ -2145,8 +2145,8 @@ workspaceView.addEventListener("submit", async (event) => {
     const email = String(data.get("email") || "").trim();
     const password = String(data.get("password") || "");
     const name = String(data.get("name") || "").trim();
-    if (submit) { submit.disabled = true; submit.textContent = isSignup ? "Creating accountâ€¦" : "Signing inâ€¦"; }
-    if (feedback) feedback.textContent = isSignup ? "Creating your account securelyâ€¦" : "Checking your accountâ€¦";
+    if (submit) { submit.disabled = true; submit.textContent = isSignup ? "Creating account…" : "Signing in…"; }
+    if (feedback) feedback.textContent = isSignup ? "Creating your account securely…" : "Checking your account…";
     try {
       const endpoint = isSignup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
       const response = await fetch(supabaseUrl + endpoint, {
@@ -2200,8 +2200,8 @@ workspaceView.addEventListener("submit", async (event) => {
     if (!name) return showToast("Business name is required");
     const feedback = form.querySelector("#merchantProfileFeedback");
     const submit = form.querySelector('button[type="submit"]');
-    if (submit) { submit.disabled = true; submit.textContent = "Savingâ€¦"; }
-    if (feedback) feedback.textContent = "Saving your profile to Supabaseâ€¦";
+    if (submit) { submit.disabled = true; submit.textContent = "Saving…"; }
+    if (feedback) feedback.textContent = "Saving your profile to Supabase…";
     try {
       await ensureMerchantSupabaseSession();
       const { data: userResult, error: userError } = await customerSupabase.auth.getUser();
@@ -2360,10 +2360,10 @@ promptField?.addEventListener("input", updatePromptCount);
 updatePromptCount();
 
 captionButton?.addEventListener("click", async () => {
-  setBusy(captionButton, true, "Writing captionâ€¦");
+  setBusy(captionButton, true, "Writing caption…");
   if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
-  setMarketingStatus("Generating your caption and hashtagsâ€¦");
+  setMarketingStatus("Generating your caption and hashtags…");
   try {
     const result = await requestJson("/api/marketing/caption", getCampaignPayload());
     if(captionOutput) captionOutput.textContent = result.caption;
@@ -2372,12 +2372,12 @@ captionButton?.addEventListener("click", async () => {
   } catch (error) {
     setMarketingStatus(error.message || "Caption generation failed. Please try again.", "error");
   } finally {
-    setBusy(captionButton, false, "Writing captionâ€¦");
+    setBusy(captionButton, false, "Writing caption…");
   }
 });
 
 posterButton?.addEventListener("click", async () => {
-  setBusy(posterButton, true, "Creating posterâ€¦");
+  setBusy(posterButton, true, "Creating poster…");
   const posterLoading = document.querySelector("#posterLoading");
   if (posterLoading) posterLoading.hidden = false;
   const promoPreview = document.querySelector("#promoPreview");
@@ -2385,7 +2385,7 @@ posterButton?.addEventListener("click", async () => {
   videoButton.disabled = true;
   if(captionOutput) captionOutput.hidden = true;
   if (posterDownload) posterDownload.hidden = true;
-  setMarketingStatus("Creating your 9:16 poster with Grok Imagineâ€¦");
+  setMarketingStatus("Creating your 9:16 poster with Grok Imagine…");
   try {
     const result = await requestJson("/api/marketing/poster", { ...getCampaignPayload(), format: "portrait", bakeText: true });
     if (!result.imageDataUrl || !result.imageDataUrl.startsWith("data:image/")) throw new Error("Grok returned an unsupported poster image format.");
@@ -2418,7 +2418,7 @@ posterButton?.addEventListener("click", async () => {
     if (posterLoading) posterLoading.hidden = true;
     setMarketingStatus(error.message || "Poster generation failed. Please try again.", "error");
   } finally {
-    setBusy(posterButton, false, "Creating posterâ€¦");
+    setBusy(posterButton, false, "Creating poster…");
   }
 });
 
@@ -2427,8 +2427,8 @@ videoButton?.addEventListener("click", async () => {
     setMarketingStatus("Create a poster before generating a video.", "error");
     return;
   }
-  setBusy(videoButton, true, "Creating videoâ€¦");
-  setMarketingStatus("Animating your 9:16 poster with Grok Imagine Video. This can take a little whileâ€¦");
+  setBusy(videoButton, true, "Creating video…");
+  setMarketingStatus("Animating your 9:16 poster with Grok Imagine Video. This can take a little while…");
   try {
     const response = await fetch("/api/marketing/video", {
       method: "POST",
@@ -2455,7 +2455,7 @@ videoButton?.addEventListener("click", async () => {
   } catch (error) {
     setMarketingStatus(error.message || "Video generation failed. Please try again.", "error");
   } finally {
-    setBusy(videoButton, false, "Creating videoâ€¦");
+    setBusy(videoButton, false, "Creating video…");
   }
 });
 
@@ -2570,7 +2570,7 @@ if ("MutationObserver" in window) {
  const data=[
   ['Plumber','Plumbing','Popular service','ðŸ”§',['tubero','plumbing','plumber','leak','leaking','sink','pipe','toilet','faucet','bara']],
   ['Electrician','Electrician','Popular service','âš¡',['electrician','kuryente','wire','outlet','breaker','suga']],
-  ['Aircon Technician','Aircon Cleaning','Service Â· From â‚±500','â„ï¸',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
+  ['Aircon Technician','Aircon Cleaning','Service · From ₱500','â„ï¸',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
   ['Carpenter','Carpenter','Popular service','ðŸ”¨',['carpenter','panday','kahoy','cabinet','door']],
   ['House Cleaning','House Cleaning','Service','ðŸ§¹',['cleaning','limpyo','house clean']],
   ['Barber','Barber','Popular service','âœ‚ï¸',['barber','haircut','tupi','alot']],
@@ -2585,7 +2585,7 @@ if ("MutationObserver" in window) {
   let list=data.filter(d=>!q||d[0].toLowerCase().includes(q)||d[1].toLowerCase().includes(q)||d[4].some(k=>k.includes(q)||q.includes(k)));
   if(!list.length)list=data.slice(0,3);
   selected=list[0];
-  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?'Near Dauis, Bohol':d[2])+'</small></span><span style="margin-left:auto">â†—</span></button>').join('');
+  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?'Near Dauis, Bohol':d[2])+'</small></span><span style="margin-left:auto">↗</span></button>').join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     selected=data[+b.dataset.i];
     input.value=selected[1]||selected[0];
@@ -2653,7 +2653,7 @@ function openMerchantOnboardingWizard() {
     } else if (currentStep === 3) {
       stepContent = '<h2 style="margin:0 0 6px;font-size:20px;color:#10204a;">Step 3: Verification & Safety</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px;">Review the merchant guidelines before submitting your business profile for directory setup.</p>' +
         '<div style="background:#f1f5f9;padding:14px;border-radius:12px;font-size:13px;color:#334155;display:grid;gap:8px;">' +
-        '<strong>âœ“ Merchant Guidelines</strong>' +
+        '<strong>✓ Merchant Guidelines</strong>' +
         '<span>By completing onboarding, you agree to Service Buddy merchant guidelines and safe local service standards. Business verification is handled separately and is not automatic.</span>' +
         '</div>';
     } else {
@@ -2676,7 +2676,7 @@ function openMerchantOnboardingWizard() {
   };
 
   overlay.innerHTML = '<section role="dialog" aria-modal="true" style="width:min(100%,460px);background:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative;">' +
-    '<button type="button" id="obClose" style="position:absolute;top:16px;right:16px;border:0;background:#f1f5f9;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;">Ã—</button>' +
+    '<button type="button" id="obClose" style="position:absolute;top:16px;right:16px;border:0;background:#f1f5f9;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;">×</button>' +
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span id="obStepIndicator" style="font-size:12px;font-weight:700;color:#078879;">Step 1 of 4</span><button type="button" id="obPrev" style="border:0;background:transparent;font-size:13px;font-weight:700;color:#64748b;cursor:pointer;visibility:hidden;">Back</button></div>' +
     '<div style="height:6px;background:#e2e8f3;border-radius:999px;overflow:hidden;margin-bottom:18px;"><div id="obProgress" style="height:100%;width:25%;background:linear-gradient(90deg,#078879,#0b9c8d);transition:width .2s ease;"></div></div>' +
     '<div id="obBody"></div>' +

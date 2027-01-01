@@ -2611,16 +2611,16 @@ function openMerchantOnboardingWizard() {
         '<label style="display:grid;gap:4px;font-size:12px;font-weight:700;color:#334155;">Starting Price (PHP)<input type="number" id="obPrice" value="' + escapeDirectoryText(data.price) + '" placeholder="e.g. 1500" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;"></label>' +
         '</div>';
     } else if (currentStep === 3) {
-      stepContent = '<h2 style="margin:0 0 6px;font-size:20px;color:#10204a;">Step 3: Verification & Safety</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px;">Verify your business identity to unlock the Verified Pro badge and customer trust.</p>' +
+      stepContent = '<h2 style="margin:0 0 6px;font-size:20px;color:#10204a;">Step 3: Verification & Safety</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px;">Review the merchant guidelines before submitting your business profile for directory setup.</p>' +
         '<div style="background:#f1f5f9;padding:14px;border-radius:12px;font-size:13px;color:#334155;display:grid;gap:8px;">' +
-        '<strong>âœ“ Instant Digital Verification</strong>' +
-        '<span>By completing onboarding, you agree to Service Buddy merchant guidelines and safe local service standards. Verified merchants receive priority placement in AI search results.</span>' +
+        '<strong>âœ“ Merchant Guidelines</strong>' +
+        '<span>By completing onboarding, you agree to Service Buddy merchant guidelines and safe local service standards. Business verification is handled separately and is not automatic.</span>' +
         '</div>';
     } else {
       stepContent = '<div style="text-align:center;padding:12px 0;">' +
         '<div style="font-size:48px;margin-bottom:10px;">ðŸŽ‰</div>' +
         '<h2 style="margin:0 0 6px;font-size:22px;color:#10204a;">Welcome to Service Buddy!</h2>' +
-        '<p style="margin:0 0 20px;color:#64748b;font-size:14px;">Your merchant profile has been successfully set up and verified.</p>' +
+        '<p style="margin:0 0 20px;color:#64748b;font-size:14px;">Your merchant profile has been saved. Directory activation and verification may require review.</p>' +
         '<button type="button" id="obFinishBtn" style="width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#ff7a00,#ff4d00);color:#fff;font-size:16px;font-weight:800;cursor:pointer;">Open Merchant Dashboard</button>' +
         '</div>';
     }
@@ -2648,7 +2648,8 @@ function openMerchantOnboardingWizard() {
 
   overlay.querySelector("#obClose").onclick = () => overlay.remove();
   overlay.querySelector("#obPrev").onclick = () => { if (currentStep > 1) { currentStep--; renderStep(); } };
-  overlay.querySelector("#obNext").onclick = () => {
+  overlay.querySelector("#obNext").onclick = async () => {
+    const nextButton = overlay.querySelector("#obNext");
     if (currentStep === 1) {
       const name = overlay.querySelector("#obName")?.value.trim();
       const city = overlay.querySelector("#obCity")?.value.trim();
@@ -2662,16 +2663,44 @@ function openMerchantOnboardingWizard() {
       data.service = overlay.querySelector("#obService")?.value.trim() || "General Service";
       data.price = overlay.querySelector("#obPrice")?.value.trim() || "";
     }
-    currentStep++;
-    if (currentStep === 4) {
-      localStorage.setItem("sb-profile-name", data.name);
-      localStorage.setItem("sb-profile-phone", data.phone);
-      localStorage.setItem("sb-profile-email", data.email);
-      localStorage.setItem("sb-merchant-verified", "true");
-      if (data.service) {
-        localStorage.setItem("sb-merchant-services", JSON.stringify([{ name: data.service, price: data.price ? Number(data.price) : null }]));
+    if (currentStep === 3) {
+      if (!customerSupabase) { showToast("Merchant login is not ready. Please sign in again."); return; }
+      nextButton.disabled = true;
+      nextButton.textContent = "Saving...";
+      try {
+        const { data: sessionData } = await customerSupabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (!token) throw new Error("Your merchant session expired. Please sign in again.");
+        const profileResponse = await fetch("/api/merchants?resource=profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+          body: JSON.stringify({ action: "profile", name: data.name, phone: data.phone, email: data.email, city: data.city, province: data.province })
+        });
+        const profileResult = await profileResponse.json().catch(() => ({}));
+        if (!profileResponse.ok) throw new Error(profileResult.error || "Could not save your merchant profile.");
+        if (data.service) {
+          const servicesResponse = await fetch("/api/merchants?resource=profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({ action: "services", services: [data.service] })
+          });
+          const servicesResult = await servicesResponse.json().catch(() => ({}));
+          if (!servicesResponse.ok) throw new Error(servicesResult.error || "Profile saved, but services could not be saved.");
+        }
+        localStorage.setItem("sb-profile-name", data.name);
+        localStorage.setItem("sb-profile-phone", data.phone);
+        localStorage.setItem("sb-profile-email", data.email);
+        localStorage.setItem("sb-merchant-services", JSON.stringify(data.service ? [{ name: data.service, price: data.price ? Number(data.price) : null }] : []));
+      } catch (error) {
+        showToast(error.message || "Could not save merchant onboarding.");
+        nextButton.disabled = false;
+        nextButton.textContent = "Complete Signup";
+        return;
+      } finally {
+        nextButton.disabled = false;
       }
     }
+    currentStep++;
     renderStep();
     const finishBtn = overlay.querySelector("#obFinishBtn");
     if (finishBtn) {

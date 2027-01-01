@@ -270,7 +270,7 @@ async function handleMerchantProfile(req, res) {
         const slugBase = name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "merchant";
         const inserted = await rest(config, "merchants", {
           method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-          body: JSON.stringify({ ...values, slug: slugBase + "-" + user.id.slice(0, 8), city: "Not set", province: "Philippines", is_active: false })
+          body: JSON.stringify({ ...values, slug: slugBase + "-" + user.id.slice(0, 8), city, province: province || "Philippines", is_active: false })
         });
         merchant = inserted[0] || null;
       }
@@ -280,13 +280,22 @@ async function handleMerchantProfile(req, res) {
     if (body.action === "services") {
       if (!merchant?.id) return sendJson(res, 409, { error: "Save your merchant profile before saving services." });
       if (!Array.isArray(body.services) || body.services.length > 40) return sendJson(res, 400, { error: "Invalid service selection." });
-      const services = [...new Set(body.services.map(value => typeof value === "string" ? value.trim().slice(0, 80) : "").filter(Boolean))];
+      const normalizedServices = body.services.map(value => {
+        if (typeof value === "string") return { name: value.trim().slice(0, 80), price: null };
+        if (!value || typeof value !== "object") return null;
+        const name = typeof value.name === "string" ? value.name.trim().slice(0, 80) : "";
+        const numericPrice = value.price === "" || value.price == null ? null : Number(value.price);
+        return name && (numericPrice === null || (Number.isFinite(numericPrice) && numericPrice >= 0))
+          ? { name, price: numericPrice }
+          : null;
+      }).filter(Boolean);
+      const services = [...new Map(normalizedServices.map(item => [item.name.toLowerCase(), item])).values()];
       if (services.length) {
         await rest(config, "merchant_services?on_conflict=merchant_id,name", {
           method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(services.map(name => ({ merchant_id: merchant.id, name, is_active: true })))
+          body: JSON.stringify(services.map(item => ({ merchant_id: merchant.id, name: item.name, price: item.price, price_unit: item.price === null ? null : "starting price", is_active: true })))
         });
-        const keep = services.map(name => '"' + name.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",");
+        const keep = services.map(item => '"' + item.name.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",");
         await rest(config, "merchant_services?merchant_id=eq." + merchant.id + "&name=not.in.(" + encodeURIComponent(keep) + ")", {
           method: "DELETE", headers: { Prefer: "return=minimal" }
         });

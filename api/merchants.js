@@ -295,7 +295,7 @@ async function handleMerchantProfile(req, res) {
       if (services.length) {
         await rest(config, "merchant_services?on_conflict=merchant_id,name", {
           method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(services.map(item => ({ merchant_id: merchant.id, name: item.name, price: item.price, price_unit: item.price === null ? null : "starting price", is_active: true })))
+          body: JSON.stringify(services.map(item => ({ merchant_id: merchant.id, name: item.name, price: item.price, price_unit: null, is_active: true })))
         });
         const keep = services.map(item => '"' + item.name.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",");
         await rest(config, "merchant_services?merchant_id=eq." + merchant.id + "&name=not.in.(" + encodeURIComponent(keep) + ")", {

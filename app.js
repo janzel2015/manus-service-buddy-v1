@@ -704,6 +704,15 @@ function continueCustomerAction(action) {
   if (action.type === "bookings") { updateCustomerDrawer(); navigateTo("Bookings"); return; }
   if (action.type === "message" && action.merchantId) { openPrivateInbox({ merchantId:String(action.merchantId) }); return; }
   if (action.type === "book") {
+    if (action.merchantId && Array.isArray(action.serviceNames)) {
+      const button = document.createElement("button");
+      button.dataset.bookMerchant = String(action.merchantId);
+      button.dataset.merchantName = String(action.merchantName || "Service provider");
+      button.dataset.services = JSON.stringify(action.serviceNames);
+      button.dataset.gallery = JSON.stringify(Array.isArray(action.gallery) ? action.gallery : []);
+      openBookingDialog(button);
+      return;
+    }
     const button = directoryList?.querySelector('[data-book-merchant="' + CSS.escape(action.merchantId) + '"].book-merchant-btn');
     if (button) openBookingDialog(button);
     else showToast("Provider listing refreshed. Please tap Book Now again.");
@@ -906,7 +915,17 @@ function openMerchantProfile(trigger) {
   });
   dialog.querySelector(".profile-book-action")?.addEventListener("click",async()=>{
     const allowed=await customerHasSession();
-    if(!allowed){dialog.remove();showCustomerLogin({type:"book",merchantId:String(profile.id||"")});return;}
+    if(!allowed){
+      dialog.remove();
+      showCustomerLogin({
+        type:"book",
+        merchantId:String(profile.id||""),
+        merchantName:String(profile.name||"Service provider"),
+        serviceNames:services.map((service)=>typeof service==="string"?service:service.name).filter(Boolean),
+        gallery
+      });
+      return;
+    }
     const button=document.createElement("button");
     button.dataset.bookMerchant=String(profile.id||"");
     button.dataset.merchantName=String(profile.name||"Service provider");

@@ -234,14 +234,29 @@ function renderMerchantCards(merchants) {
 
 async function getCustomerAccessToken() {
   try {
-    const session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
-    if (session.access_token) return session.access_token;
     if (customerSupabase) {
       const { data } = await customerSupabase.auth.getSession();
-      return data?.session?.access_token || null;
+      const live = data?.session;
+      if (live?.access_token) {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem("sb-auth-session") || "{}"); } catch {}
+        localStorage.setItem("sb-auth-session", JSON.stringify({
+          ...saved,
+          access_token: live.access_token,
+          refresh_token: live.refresh_token || saved.refresh_token || null,
+          token_type: live.token_type || "bearer",
+          expires_at: live.expires_at || null,
+          user: live.user || saved.user,
+          account_type: saved.account_type || "customer"
+        }));
+        return live.access_token;
+      }
     }
-  } catch {}
-  return null;
+    const saved = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+    return saved.access_token || null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchServerFavorites() {
@@ -378,8 +393,7 @@ async function renderCustomerBookings() {
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
 
   try {
-    const session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
-    const accessToken = session.access_token;
+    const accessToken = await getCustomerAccessToken();
     if (!accessToken) throw new Error("Please sign in again.");
     const response = await fetch("/api/bookings", {
       headers: { "Authorization": "Bearer " + accessToken, "Accept": "application/json" },
@@ -414,10 +428,11 @@ async function renderCustomerBookings() {
       cancelBtn.disabled = true;
       cancelBtn.textContent = "Cancellingâ€¦";
       try {
-        const session = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
+        const accessToken = await getCustomerAccessToken();
+        if (!accessToken) throw new Error("Please sign in again.");
         const res = await fetch("/api/bookings", {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token },
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
           body: JSON.stringify({ bookingId, action: "cancel" })
         });
         const resData = await res.json().catch(() => ({}));

@@ -1582,7 +1582,7 @@ async function saveMerchantServices() {
     const { data: currentSession } = await customerSupabase.auth.getSession();
     const token = currentSession?.session?.access_token;
     if (!token) throw new Error("Your merchant session expired. Please sign in again.");
-    const response = await fetch("/api/merchant-profile", {
+    const response = await fetch("/api/merchants?resource=profile", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
       body: JSON.stringify({ action: "services", services: selected })
@@ -2174,7 +2174,7 @@ workspaceView.addEventListener("submit", async (event) => {
       const { data: currentSession } = await customerSupabase.auth.getSession();
       const token = currentSession?.session?.access_token;
       if (!token) throw new Error("Your merchant session expired. Please sign in again.");
-      const directoryResponse = await fetch("/api/merchant-profile", {
+      const directoryResponse = await fetch("/api/merchants?resource=profile", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ action: "profile", name, phone, email, avatarUrl })

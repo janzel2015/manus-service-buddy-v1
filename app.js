@@ -1764,12 +1764,14 @@ function renderWorkspace(page) {
   const profileName = localStorage.getItem("sb-profile-name") || savedAuthMetadata.full_name || savedAuthUser.email || "Kap Carpentry";
   const profilePhone = localStorage.getItem("sb-profile-phone") || savedAuthMetadata.phone || "";
   const profileEmail = localStorage.getItem("sb-profile-email") || savedAuthMetadata.contact_email || savedAuthUser.email || "";
+  const profileCity = localStorage.getItem("sb-profile-city") || savedAuthMetadata.city || "";
+  const profileProvince = localStorage.getItem("sb-profile-province") || savedAuthMetadata.province || "";
   const pages = {
     Bookings: workspaceCard("Bookings", "Manage incoming and completed customer bookings.", '<div id="merchantBookings"><p>Loading your bookings...</p></div>'),
     Services: workspaceCard("My services", "Tap a category to add or remove it from your public merchant profile.", '<div class="merchant-services-summary" id="merchantServicesSummary"></div><button type="button" class="merchant-add-services" data-open-services>ï¼‹ Add this services</button>'),
     Gallery: workspaceCard("Public gallery", "Preview the portfolio images customers can browse when they view your services.", '<div id="merchantDashboardGallery"></div>'),
     Inbox: workspaceCard("Inbox", "Private conversations with your customers or service providers.", '<div id="privateInbox" class="private-inbox"><p class="merchant-ai-gallery-status">Loading your conversationsâ€¦</p></div>'),
-    Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || savedAuthMetadata.avatar_url || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
+    Profile: workspaceCard("Edit merchant profile", "Update your business information and public profile photo.", '<form id="profileForm" class="workspace-form"><div class="merchant-profile-photo-editor"><img id="merchantProfilePreview" src="' + escapeDirectoryText(localStorage.getItem("sb-profile-avatar") || savedAuthMetadata.avatar_url || "/assets/service-buddy-ai-logo.svg") + '" alt="Profile preview"><label class="merchant-photo-pick">Change profile image<input name="avatar" id="merchantAvatarFile" type="file" accept="image/*"></label></div><label>Business name<input name="name" maxlength="80" required value="' + escapeDirectoryText(profileName) + '"></label><label>Phone number<input name="phone" type="tel" maxlength="30" value="' + escapeDirectoryText(profilePhone) + '"></label><label>Email address<input name="email" type="email" maxlength="120" value="' + escapeDirectoryText(profileEmail) + '"></label><label>City<input name="city" type="text" maxlength="80" required value="' + escapeDirectoryText(profileCity) + '" placeholder="Your business city"></label><label>Province<input name="province" type="text" maxlength="80" value="' + escapeDirectoryText(profileProvince) + '" placeholder="Province"></label><button type="submit">Save profile</button><p class="merchant-profile-feedback" id="merchantProfileFeedback" role="status"></p></form>'),
     Reviews: workspaceCard("Customer reviews", "Reviews will appear here after customers complete a booking.", '<div class="workspace-empty">â­<strong>No reviews yet</strong><span>There are no customer reviews to display.</span></div>'),
     Subscription: workspaceCard("Subscription & credits", "The current screen displays demo credit balances. Billing and plan purchases are not connected yet.", '<div class="workspace-stats"><div><strong>8</strong><span>Poster credits</span></div><div><strong>4</strong><span>Video credits</span></div></div><button type="button" data-action="go-marketing">Create a marketing ad</button>'),
     Settings: workspaceCard("Settings", "Choose how this dashboard behaves on this device.", '<form id="settingsForm" class="workspace-form"><label class="workspace-check"><input type="checkbox" name="reduceMotion"> Reduce animations</label><label class="workspace-check"><input type="checkbox" name="compactCards"> Compact merchant cards</label><button type="submit">Save settings</button></form>'),
@@ -2159,7 +2161,10 @@ workspaceView.addEventListener("submit", async (event) => {
     const name = String(data.get("name") || "").trim();
     const phone = String(data.get("phone") || "").trim();
     const email = String(data.get("email") || "").trim();
+    const city = String(data.get("city") || "").trim();
+    const province = String(data.get("province") || "").trim();
     if (!name) return showToast("Business name is required");
+    if (!city) return showToast("Business city is required");
     const feedback = form.querySelector("#merchantProfileFeedback");
     const submit = form.querySelector('button[type="submit"]');
     if (submit) { submit.disabled = true; submit.textContent = "Savingâ€¦"; }
@@ -2198,7 +2203,7 @@ workspaceView.addEventListener("submit", async (event) => {
       const directoryResponse = await fetch("/api/merchants?resource=profile", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-        body: JSON.stringify({ action: "profile", name, phone, email, avatarUrl })
+        body: JSON.stringify({ action: "profile", name, phone, email, city, province, avatarUrl })
       });
       const directoryResult = await directoryResponse.json().catch(() => ({}));
       if (!directoryResponse.ok) throw new Error(directoryResult.error || "Could not save the public merchant profile.");
@@ -2206,6 +2211,8 @@ workspaceView.addEventListener("submit", async (event) => {
       localStorage.setItem("sb-profile-name", name);
       localStorage.setItem("sb-profile-phone", phone);
       localStorage.setItem("sb-profile-email", email);
+      localStorage.setItem("sb-profile-city", city);
+      localStorage.setItem("sb-profile-province", province);
       if (avatarUrl) localStorage.setItem("sb-profile-avatar", avatarUrl);
       const savedSession = JSON.parse(localStorage.getItem("sb-auth-session") || "{}");
       if (updatedUser?.user) {
@@ -2690,6 +2697,8 @@ function openMerchantOnboardingWizard() {
         localStorage.setItem("sb-profile-name", data.name);
         localStorage.setItem("sb-profile-phone", data.phone);
         localStorage.setItem("sb-profile-email", data.email);
+        localStorage.setItem("sb-profile-city", data.city);
+        localStorage.setItem("sb-profile-province", data.province || "Philippines");
         localStorage.setItem("sb-merchant-services", JSON.stringify(data.service ? [{ name: data.service, price: data.price ? Number(data.price) : null }] : []));
       } catch (error) {
         showToast(error.message || "Could not save merchant onboarding.");

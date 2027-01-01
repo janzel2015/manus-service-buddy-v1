@@ -151,6 +151,7 @@ export default async function handler(req, res) {
       customer_name: customerName,
       customer_phone: customerPhone,
       customer_email: customerEmail || authenticatedUser.email || null,
+      customer_auth_user_id: authenticatedUser.id,
       preferred_date: preferredDate,
       preferred_time: preferredTime,
       notes: notes || null,
@@ -200,14 +201,16 @@ async function listMerchantBookings(req, res, config, merchantId) {
 async function listCustomerBookings(req, res, config, user) {
   try {
     const email = user.email || "";
-    if (!email) return sendJson(res, 400, { error: "Customer email is missing from your session." });
+    const ownerFilter = email
+      ? "or=(customer_auth_user_id.eq." + encodeURIComponent(user.id) + ",and(customer_auth_user_id.is.null,customer_email.eq." + encodeURIComponent(email) + "))"
+      : "customer_auth_user_id=eq." + encodeURIComponent(user.id);
 
-    const r = await fetch(config.url + "/rest/v1/bookings?select=id,reference,service_name,customer_name,customer_phone,customer_email,preferred_date,preferred_time,notes,status,created_at,merchant_id,merchant:merchants(id,name,category,phone,logo_url,city,public_id)&customer_email=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=100", {
+    const r = await fetch(config.url + "/rest/v1/bookings?select=id,reference,service_name,customer_name,customer_phone,customer_email,preferred_date,preferred_time,notes,status,created_at,merchant_id,merchant:merchants(id,name,category,phone,logo_url,city,public_id)&" + ownerFilter + "&order=created_at.desc&limit=100", {
       headers: { apikey: config.key, Authorization: "Bearer " + config.key, Accept: "application/json" },
       signal: AbortSignal.timeout(12000)
     });
     if (!r.ok) {
-      const r2 = await fetch(config.url + "/rest/v1/bookings?select=id,reference,service_name,customer_name,customer_phone,customer_email,preferred_date,preferred_time,notes,status,created_at,merchant_id&customer_email=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=100", {
+      const r2 = await fetch(config.url + "/rest/v1/bookings?select=id,reference,service_name,customer_name,customer_phone,customer_email,preferred_date,preferred_time,notes,status,created_at,merchant_id&" + ownerFilter + "&order=created_at.desc&limit=100", {
         headers: { apikey: config.key, Authorization: "Bearer " + config.key, Accept: "application/json" },
         signal: AbortSignal.timeout(12000)
       });
@@ -228,7 +231,7 @@ async function updateBookingStatus(req, res, config, user, isMerchant, linkedMer
     const bookingId = text(body.bookingId || body.id, 36);
     if (!validUuid(bookingId)) return sendJson(res, 400, { error: "Invalid booking ID." });
 
-    const r = await fetch(config.url + "/rest/v1/bookings?select=id,customer_email,status,merchant_id&id=eq." + bookingId + "&limit=1", {
+    const r = await fetch(config.url + "/rest/v1/bookings?select=id,customer_email,customer_auth_user_id,status,merchant_id&id=eq." + bookingId + "&limit=1", {
       headers: { apikey: config.key, Authorization: "Bearer " + config.key, Accept: "application/json" },
       signal: AbortSignal.timeout(10000)
     });
@@ -255,7 +258,10 @@ async function updateBookingStatus(req, res, config, user, isMerchant, linkedMer
       if (body.action !== "cancel" && text(body.status, 20).toLowerCase() !== "cancelled") {
         return sendJson(res, 403, { error: "Customers can only cancel their own bookings." });
       }
-      if (booking.customer_email?.toLowerCase() !== user.email?.toLowerCase()) {
+      const ownedByUser = booking.customer_auth_user_id
+        ? booking.customer_auth_user_id === user.id
+        : Boolean(user.email && booking.customer_email?.toLowerCase() === user.email.toLowerCase());
+      if (!ownedByUser) {
         return sendJson(res, 403, { error: "You are not authorized to cancel this booking." });
       }
       if (!["pending", "confirmed"].includes(current)) {

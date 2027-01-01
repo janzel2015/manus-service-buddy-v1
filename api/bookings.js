@@ -68,8 +68,12 @@ export default async function handler(req, res) {
       return listCustomerBookings(req, res, config, authenticatedUser);
     }
 
-    if (req.method === "PATCH" || (req.method === "POST" && (req.body?.action === "cancel" || JSON.parse(typeof req.body === "string" ? req.body : "{}").action === "cancel"))) {
-      return cancelBooking(req, res, config, authenticatedUser, isMerchant);
+    const body = req.body && typeof req.body === "object"
+      ? req.body
+      : JSON.parse(typeof req.body === "string" && req.body.trim() ? req.body : "{}");
+
+    if (req.method === "PATCH" || (req.method === "POST" && ["cancel", "update-status"].includes(body.action))) {
+      return updateBookingStatus(req, res, config, authenticatedUser, isMerchant, linkedMerchantRows[0]?.id || null, body);
     }
 
     if (req.method !== "POST") {
@@ -88,10 +92,6 @@ export default async function handler(req, res) {
     if (authProvider !== "google" && !authProviders.includes("google")) {
       return sendJson(res, 403, { error: "Only signed-in customer accounts using Google can submit bookings." });
     }
-
-    const body = req.body && typeof req.body === "object"
-      ? req.body
-      : JSON.parse(typeof req.body === "string" ? req.body : "{}");
 
     const merchantId = text(body.merchantId, 36);
     const serviceName = text(body.serviceName, 80);
@@ -223,11 +223,8 @@ async function listCustomerBookings(req, res, config, user) {
   }
 }
 
-async function cancelBooking(req, res, config, user, isMerchant) {
+async function updateBookingStatus(req, res, config, user, isMerchant, linkedMerchantId, body) {
   try {
-    const body = req.body && typeof req.body === "object"
-      ? req.body
-      : JSON.parse(typeof req.body === "string" ? req.body : "{}");
     const bookingId = text(body.bookingId || body.id, 36);
     if (!validUuid(bookingId)) return sendJson(res, 400, { error: "Invalid booking ID." });
 
@@ -240,36 +237,44 @@ async function cancelBooking(req, res, config, user, isMerchant) {
     const booking = rows[0];
     if (!booking) return sendJson(res, 404, { error: "Booking not found." });
 
+    const current = String(booking.status || "").toLowerCase();
+    let next = "";
     if (isMerchant) {
-      // Merchant can cancel their incoming booking if needed or update status
-      const merchantCheck = await fetch(config.url + "/rest/v1/merchants?select=id&auth_user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
-        headers: { apikey: config.key, Authorization: "Bearer " + config.key, Accept: "application/json" },
-        signal: AbortSignal.timeout(10000)
-      });
-      const merchants = merchantCheck.ok ? await merchantCheck.json() : [];
-      if (!merchants.length || merchants[0].id !== booking.merchant_id) {
-        return sendJson(res, 403, { error: "Unauthorized." });
+      if (!linkedMerchantId || linkedMerchantId !== booking.merchant_id) {
+        return sendJson(res, 403, { error: "You are not authorized to manage this booking." });
+      }
+      next = text(body.status, 20).toLowerCase();
+      const allowed = {
+        pending: ["confirmed", "declined", "cancelled"],
+        confirmed: ["completed", "cancelled"]
+      };
+      if (!allowed[current]?.includes(next)) {
+        return sendJson(res, 400, { error: "That booking status change is not allowed." });
       }
     } else {
+      if (body.action !== "cancel" && text(body.status, 20).toLowerCase() !== "cancelled") {
+        return sendJson(res, 403, { error: "Customers can only cancel their own bookings." });
+      }
       if (booking.customer_email?.toLowerCase() !== user.email?.toLowerCase()) {
         return sendJson(res, 403, { error: "You are not authorized to cancel this booking." });
       }
-      if (!["pending", "confirmed"].includes(booking.status)) {
+      if (!["pending", "confirmed"].includes(current)) {
         return sendJson(res, 400, { error: "Only pending or confirmed bookings can be cancelled." });
       }
+      next = "cancelled";
     }
 
     const updateRes = await fetch(config.url + "/rest/v1/bookings?id=eq." + bookingId, {
       method: "PATCH",
       headers: { apikey: config.key, Authorization: "Bearer " + config.key, "Content-Type": "application/json", Prefer: "return=representation" },
-      body: JSON.stringify({ status: "cancelled", updated_at: new Date().toISOString() }),
+      body: JSON.stringify({ status: next, updated_at: new Date().toISOString() }),
       signal: AbortSignal.timeout(10000)
     });
-    if (!updateRes.ok) return sendJson(res, 502, { error: "Could not cancel booking." });
+    if (!updateRes.ok) return sendJson(res, 502, { error: "Could not update booking status." });
     const updated = await updateRes.json();
-    return sendJson(res, 200, { booking: updated[0] || { id: bookingId, status: "cancelled" } });
+    return sendJson(res, 200, { booking: updated[0] || { id: bookingId, status: next } });
   } catch (error) {
-    console.error("Booking cancellation error:", error);
-    return sendJson(res, 500, { error: "Could not cancel booking." });
+    console.error("Booking status update error:", error);
+    return sendJson(res, 500, { error: "Could not update booking status." });
   }
 }

@@ -1,4 +1,4 @@
-// Copies only public files into dist/ and writes the browser config there.
+﻿// Copies only public files into dist/ and writes the browser config there.
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const publicItems = [
-  "index.html", "app.js", "merchant-secure.js", "styles.css", "logo-top.js", "manifest.json",
+  "index.html", "app.js", "merchant-secure.js", "styles.css","styles-vibrant.css", "logo-top.js", "manifest.json",
   "manus-routes.json", "sw.js", "assets", "icons", "chatbot", "data-deletion", "privacy-policy",
   "merchant-galler", "profile", "public", "subscription", "super-admin"
 ];
@@ -31,3 +31,4 @@ const config = "window.SB_CONFIG = " + JSON.stringify({ SUPABASE_URL: url, SUPAB
 await writeFile(path.join(dist, "config.js"), config);
 await writeFile(path.join(dist, "public", "config.js"), config);
 console.log("[build] dist/ ready");
+

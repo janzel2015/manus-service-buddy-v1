@@ -246,10 +246,10 @@ async function handleMerchantProfile(req, res) {
     const role = String(user.user_metadata?.account_type || user.user_metadata?.role || user.app_metadata?.role || "").toLowerCase();
     if (role !== "merchant") return sendJson(res, 403, { error: "A merchant account is required." });
     const body = await readJsonBody(req);
-    let rows = await rest(config, "merchants?select=id,name,auth_user_id,is_active&auth_user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+    let rows = await rest(config, "merchants?select=id,name,city,province,auth_user_id,is_active&auth_user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
     let merchant = rows[0] || null;
     if (!merchant && user.email) {
-      rows = await rest(config, "merchants?select=id,name,auth_user_id,is_active&email=ilike." + encodeURIComponent(user.email) + "&auth_user_id=is.null&limit=1");
+      rows = await rest(config, "merchants?select=id,name,city,province,auth_user_id,is_active&email=ilike." + encodeURIComponent(user.email) + "&auth_user_id=is.null&limit=1");
       merchant = rows[0] || null;
     }
     if (body.action === "profile") {
@@ -257,9 +257,11 @@ async function handleMerchantProfile(req, res) {
       const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 30) : "";
       const email = typeof body.email === "string" ? body.email.trim().slice(0, 120) : "";
       const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 2000) : "";
-      const city = typeof body.city === "string" ? body.city.trim().slice(0, 80) : "";
-      const province = typeof body.province === "string" ? body.province.trim().slice(0, 80) : "";
-      if (!name || !email || !city) return sendJson(res, 400, { error: "Business name, city, and email are required." });
+      const cityInput = typeof body.city === "string" ? body.city.trim().slice(0, 80) : "";
+      const provinceInput = typeof body.province === "string" ? body.province.trim().slice(0, 80) : "";
+      const city = cityInput || merchant?.city || "";
+      const province = provinceInput || merchant?.province || "Philippines";
+      if (!name || !email || !city) return sendJson(res, 400, { error: "Business name and city are required." });
       const values = { auth_user_id: user.id, name, phone, email, city, province, logo_url: avatarUrl || null };
       if (merchant) {
         const updated = await rest(config, "merchants?id=eq." + merchant.id, {

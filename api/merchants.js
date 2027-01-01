@@ -283,19 +283,25 @@ async function handleMerchantProfile(req, res) {
       if (!merchant?.id) return sendJson(res, 409, { error: "Save your merchant profile before saving services." });
       if (!Array.isArray(body.services) || body.services.length > 40) return sendJson(res, 400, { error: "Invalid service selection." });
       const normalizedServices = body.services.map(value => {
-        if (typeof value === "string") return { name: value.trim().slice(0, 80), price: null };
+        if (typeof value === "string") return { name: value.trim().slice(0, 80), hasPrice: false, price: null };
         if (!value || typeof value !== "object") return null;
         const name = typeof value.name === "string" ? value.name.trim().slice(0, 80) : "";
-        const numericPrice = value.price === "" || value.price == null ? null : Number(value.price);
+        const hasPrice = Object.prototype.hasOwnProperty.call(value, "price");
+        const numericPrice = !hasPrice || value.price === "" || value.price == null ? null : Number(value.price);
         return name && (numericPrice === null || (Number.isFinite(numericPrice) && numericPrice >= 0))
-          ? { name, price: numericPrice }
+          ? { name, hasPrice, price: numericPrice }
           : null;
       }).filter(Boolean);
       const services = [...new Map(normalizedServices.map(item => [item.name.toLowerCase(), item])).values()];
       if (services.length) {
         await rest(config, "merchant_services?on_conflict=merchant_id,name", {
           method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(services.map(item => ({ merchant_id: merchant.id, name: item.name, price: item.price, price_unit: null, is_active: true })))
+          body: JSON.stringify(services.map(item => ({
+            merchant_id: merchant.id,
+            name: item.name,
+            is_active: true,
+            ...(item.hasPrice ? { price: item.price, price_unit: null } : {})
+          })))
         });
         const keep = services.map(item => '"' + item.name.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",");
         await rest(config, "merchant_services?merchant_id=eq." + merchant.id + "&name=not.in.(" + encodeURIComponent(keep) + ")", {

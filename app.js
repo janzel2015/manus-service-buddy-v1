@@ -1243,7 +1243,7 @@ function isMerchantDashboard() {
 function updateMerchantDrawer() {
   if (!menu) return;
   renderHomeRecruitCard();
-  const links = [["Home","âŒ‚","Dashboard"],["Bookings","â–£","Bookings"],["Services","âš’","Services"],["Gallery","▫","Public Gallery"],["AI Marketing","âœ¦","AI Marketing"],["Inbox","â–¤","Inbox"],["Reviews","★","Reviews"],["Profile","â—Ž","Profile"],["Subscription","â—‡","Subscription"],["Settings","âš™","Settings"],["Contact Admin","âœ‰","Contact Admin"]];
+  const links = [["Home","⌂","Dashboard"],["Bookings","▣","Bookings"],["Services","⚒","Services"],["Gallery","▫","Public Gallery"],["AI Marketing","✦","AI Marketing"],["Inbox","▤","Inbox"],["Reviews","★","Reviews"],["Profile","◉","Profile"],["Subscription","◇","Subscription"],["Settings","⚙","Settings"],["Contact Admin","✉","Contact Admin"]];
   const nav = menu.querySelector(".drawer-links");
   if (!nav) return;
   nav.innerHTML = links.map(([key,icon,label]) => '<button type="button" class="drawer-link" data-drawer-item="' + key + '"><span aria-hidden="true">' + icon + '</span>' + label + '</button>').join("") + '<div class="drawer-auth-divider" role="separator"><span>MERCHANT ACCOUNT</span></div><button type="button" class="drawer-link drawer-auth-link" data-drawer-item="Logout"><span aria-hidden="true">↪</span>Sign out</button><div class="drawer-legal-links" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/data-deletion">Account &amp; Data Deletion</a></div>';
@@ -1843,7 +1843,7 @@ function showMerchantRegistrationPrompt() {
   overlay.id = 'merchantRegistrationPrompt';
   overlay.style.cssText = 'position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:20px;background:rgba(7,10,24,.72);backdrop-filter:blur(5px);';
   overlay.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="merchantRegistrationTitle" style="width:min(100%,360px);box-sizing:border-box;padding:25px 22px 22px;border:1px solid #343653;border-radius:22px;background:linear-gradient(145deg,#20213b,#111323);color:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45)">' +
-    '<div style="width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#7654ef,#bd55cf);font-size:28px">âœ¨</div>' +
+    '<div style="width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#7654ef,#bd55cf);font-size:28px">✨</div>' +
     '<h2 id="merchantRegistrationTitle" style="margin:0 0 9px;font-size:21px">Merchant access only</h2>' +
     '<p style="margin:0 0 20px;color:#c6c8dc;font-size:14px;line-height:1.55">AI Marketing is available to registered Service Buddy merchants. Create a merchant account or log in to promote your business with AI.</p>' +
     '<button type="button" data-merchant-prompt-signup style="width:100%;padding:13px 16px;border:0;border-radius:12px;background:linear-gradient(90deg,#704be8,#b34fc7);color:#fff;font-size:15px;font-weight:800">Register as a Merchant</button>' +
@@ -2573,7 +2573,7 @@ if ("MutationObserver" in window) {
   ['Aircon Technician','Aircon Cleaning','Service · From ₱500','â„ï¸',['aircon','air conditioning','dili mobugnaw','cleaning aircon']],
   ['Carpenter','Carpenter','Popular service','ðŸ”¨',['carpenter','panday','kahoy','cabinet','door']],
   ['House Cleaning','House Cleaning','Service','ðŸ§¹',['cleaning','limpyo','house clean']],
-  ['Barber','Barber','Popular service','âœ‚ï¸',['barber','haircut','tupi','alot']],
+  ['Barber','Barber','Popular service','✂️',['barber','haircut','tupi','alot']],
   ['Painter','Painter','Service','ðŸŽ¨',['painter','pintal','paint']],
   ['Appliance Repair','Appliance Repair','Service','ðŸ§°',['appliance','ref','washing','tv repair']],
   ['Handyman','Handyman','Service','ðŸ§°',['handyman','repair','ayo']],

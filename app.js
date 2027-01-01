@@ -1366,8 +1366,10 @@ async function updateMerchantGalleryCaption(galleryId, currentCaption) {
   if (newCaption === null) return;
   try {
     await ensureMerchantSupabaseSession();
+    const caption = newCaption.trim();
+    if (caption.length > 160) throw new Error("Caption must be 160 characters or fewer.");
     const { error } = await customerSupabase.from("merchant_gallery")
-      .update({ caption: newCaption.trim() })
+      .update({ caption })
       .eq("id", galleryId);
     if (error) throw error;
     showToast("Caption updated");
@@ -1388,8 +1390,12 @@ async function moveMerchantGalleryItem(galleryId, direction, publicRows) {
   const newOrderTarget = currentItem.sort_order ?? index;
   try {
     await ensureMerchantSupabaseSession();
-    await customerSupabase.from("merchant_gallery").update({ sort_order: newOrderCurrent }).eq("id", currentItem.id);
-    await customerSupabase.from("merchant_gallery").update({ sort_order: newOrderTarget }).eq("id", targetItem.id);
+    const { error: firstUpdateError } = await customerSupabase.from("merchant_gallery")
+      .update({ sort_order: newOrderCurrent }).eq("id", currentItem.id);
+    if (firstUpdateError) throw firstUpdateError;
+    const { error: secondUpdateError } = await customerSupabase.from("merchant_gallery")
+      .update({ sort_order: newOrderTarget }).eq("id", targetItem.id);
+    if (secondUpdateError) throw secondUpdateError;
     showToast("Gallery reordered");
     await loadMerchantAiGallery();
   } catch (error) {

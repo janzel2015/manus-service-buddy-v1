@@ -46,7 +46,8 @@ async function audit(cfg, actor, action, targetType, targetId, details = {}) {
   try {
     await rest(cfg, "platform_admin_audit_logs", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ actor_user_id: actor, action, target_type: targetType, target_id: targetId || null, details }) });
-  } catch (error) { console.error("Admin audit write failed:", error.message); }
+    return true;
+  } catch (error) { console.error("Admin audit write failed:", error.message); return false; }
 }
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") { res.setHeader("Allow", "GET, POST"); return send(res, 405, { error: "Method not allowed" }); }
@@ -111,20 +112,27 @@ export default async function handler(req, res) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: "Invalid merchant ID." });
       const patch = {};
       if (typeof body.is_active === "boolean") patch.is_active = body.is_active;
-      if (typeof body.is_verified === "boolean") patch.is_verified = body.is_verified;
+      if (typeof body.is_verified === "boolean") {
+        if (String(admin.role || "").toLowerCase() !== "super_admin") {
+          return send(res, 403, { error: "Only a Super Admin can change merchant verification." });
+        }
+        patch.is_verified = body.is_verified;
+      }
       if (!Object.keys(patch).length) return send(res, 400, { error: "No merchant changes supplied." });
-      await rest(cfg, "merchants?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(patch) });
-      await audit(cfg, user.id, "merchant.update", "merchant", id, patch);
-      return send(res, 200, { success: true });
+      const updated = await rest(cfg, "merchants?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(patch) });
+      if (!updated.data?.length) return send(res, 404, { error: "Merchant not found." });
+      const auditLogged = await audit(cfg, user.id, "merchant.update", "merchant", id, patch);
+      return send(res, 200, { success: true, auditLogged });
     }
     if (action === "booking-status") {
       if (!canManage(admin, "bookings")) return send(res, 403, { error: "Your administrator role does not have permission to manage bookings." });
       const id = String(body.id || "");
       const status = String(body.status || "");
       if (!id || !["pending", "confirmed", "completed", "cancelled", "declined"].includes(status)) return send(res, 400, { error: "Invalid booking status." });
-      await rest(cfg, "bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ status }) });
-      await audit(cfg, user.id, "booking.status", "booking", id, { status });
-      return send(res, 200, { success: true });
+      const updated = await rest(cfg, "bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ status }) });
+      if (!updated.data?.length) return send(res, 404, { error: "Booking not found." });
+      const auditLogged = await audit(cfg, user.id, "booking.status", "booking", id, { status });
+      return send(res, 200, { success: true, auditLogged });
     }
     return send(res, 400, { error: "Unknown admin action." });
   } catch (error) {

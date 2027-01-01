@@ -55,7 +55,7 @@ Already implemented in the customer flow:
 - Guest browsing of active merchants, service details, and public galleries.
 - Merchant profile dialog with service pricing, verification indicator, and public portfolio.
 - Full-screen gallery viewer with swipe, arrow, and keyboard navigation.
-- Facebook authentication gate before customer booking and calling.
+- Google OAuth authentication gate before customer booking and calling.
 - Server-side booking endpoint that validates the Supabase session and verifies that the selected merchant service is active.
 - Category-based provider discovery.
 

@@ -73,7 +73,7 @@ export default async function handler(req, res) {
         }
         return send(res, 200, { admin, overview: { merchants, bookings, services, gallery, pendingMerchants } });
       }
-      if (section === "merchants") {
+      if (section === "categories") {\n        const result = await rest(cfg, "service_categories?select=id,name,slug,description,created_at&order=name.asc&limit=500");\n        return send(res, 200, { admin, items: result.data || [] });\n      }\n      if (section === "merchants") {
         const result = await rest(cfg, "merchants?select=id,name,email,phone,city,province,is_active,is_verified,created_at&order=created_at.desc&limit=200");
         return send(res, 200, { admin, items: result.data || [] });
       }

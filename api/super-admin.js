@@ -51,7 +51,15 @@ function hasAreaPermission(admin, area) {
     permissions[key + "_read"] === true);
 }
 function canManage(admin, area) {
-  return hasAreaPermission(admin, area);
+  const role = String(admin?.role || "").toLowerCase();
+  if (role === "super_admin") return true;
+  if (!["admin", "moderator"].includes(role)) return false;
+  const permissions = admin?.permissions && typeof admin.permissions === "object" ? admin.permissions : {};
+  if (permissions.all === true) return true;
+  const keys = area === "merchants"
+    ? ["merchants", "merchant_management", "merchant_status", "manage_merchants"]
+    : ["bookings", "booking_management", "booking_status", "manage_bookings"];
+  return keys.some((key) => permissions[key] === true);
 }
 async function audit(cfg, actor, action, targetType, targetId, details = {}) {
   try {

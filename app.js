@@ -2680,7 +2680,7 @@ function openMerchantOnboardingWizard() {
         const profileResponse = await fetch("/api/merchants?resource=profile", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-          body: JSON.stringify({ action: "profile", name: data.name, phone: data.phone, email: data.email, city: data.city, province: data.province })
+          body: JSON.stringify({ action: "profile", name: data.name, category: data.category, phone: data.phone, email: data.email, city: data.city, province: data.province })
         });
         const profileResult = await profileResponse.json().catch(() => ({}));
         if (!profileResponse.ok) throw new Error(profileResult.error || "Could not save your merchant profile.");

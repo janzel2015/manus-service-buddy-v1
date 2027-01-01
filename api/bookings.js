@@ -270,7 +270,18 @@ async function updateBookingStatus(req, res, config, user, isMerchant, linkedMer
       next = "cancelled";
     }
 
-    const updateRes = await fetch(config.url + "/rest/v1/bookings?id=eq." + bookingId, {
+    const updateParams = new URLSearchParams({
+      id: "eq." + bookingId,
+      status: "eq." + current
+    });
+    if (isMerchant) {
+      updateParams.set("merchant_id", "eq." + linkedMerchantId);
+    } else if (booking.customer_auth_user_id) {
+      updateParams.set("customer_auth_user_id", "eq." + user.id);
+    } else {
+      updateParams.set("customer_email", "eq." + (user.email || ""));
+    }
+    const updateRes = await fetch(config.url + "/rest/v1/bookings?" + updateParams, {
       method: "PATCH",
       headers: { apikey: config.key, Authorization: "Bearer " + config.key, "Content-Type": "application/json", Prefer: "return=representation" },
       body: JSON.stringify({ status: next, updated_at: new Date().toISOString() }),
@@ -278,7 +289,8 @@ async function updateBookingStatus(req, res, config, user, isMerchant, linkedMer
     });
     if (!updateRes.ok) return sendJson(res, 502, { error: "Could not update booking status." });
     const updated = await updateRes.json();
-    return sendJson(res, 200, { booking: updated[0] || { id: bookingId, status: next } });
+    if (!updated.length) return sendJson(res, 409, { error: "This booking was already updated. Refresh the booking list and try again." });
+    return sendJson(res, 200, { booking: updated[0] });
   } catch (error) {
     console.error("Booking status update error:", error);
     return sendJson(res, 500, { error: "Could not update booking status." });

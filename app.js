@@ -2682,7 +2682,7 @@ function openMerchantOnboardingWizard() {
           const servicesResponse = await fetch("/api/merchants?resource=profile", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-            body: JSON.stringify({ action: "services", services: [data.service] })
+            body: JSON.stringify({ action: "services", services: [{ name: data.service, price: data.price ? Number(data.price) : null }] })
           });
           const servicesResult = await servicesResponse.json().catch(() => ({}));
           if (!servicesResponse.ok) throw new Error(servicesResult.error || "Profile saved, but services could not be saved.");

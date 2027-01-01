@@ -1579,7 +1579,17 @@ async function saveMerchantServices() {
   const button = dialog.querySelector("[data-save-services]"); button.disabled = true; button.textContent = "Savingâ€¦";
   try {
     await ensureMerchantSupabaseSession();
-    { const { error } = await customerSupabase.auth.updateUser({ data: { merchant_services: selected } }); if (error) throw error; }
+    const token = await getCustomerAccessToken();
+    if (!token) throw new Error("Your merchant session expired. Please sign in again.");
+    const response = await fetch("/api/merchant-profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ action: "services", services: selected })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Could not save merchant services.");
+    const { error } = await customerSupabase.auth.updateUser({ data: { merchant_services: selected } });
+    if (error) throw error;
     localStorage.setItem("sb-merchant-services", JSON.stringify(selected)); dialog.remove(); renderWorkspace("Services"); showToast(selected.length + " services saved");
   } catch (error) { button.disabled = false; button.textContent = "Save selected services"; showToast(error.message || "Could not save services"); }
 }
@@ -2155,34 +2165,21 @@ workspaceView.addEventListener("submit", async (event) => {
         if (!avatarUrl) throw new Error("Supabase did not return a public profile image URL.");
       }
 
-      // Keep the merchant's profile in Supabase Auth metadata as the durable
-      // account profile, and sync the public directory row when one is linked.
+      // Save account metadata, then create or link the directory row through the authenticated server endpoint.
       const { data: updatedUser, error: metadataError } = await customerSupabase.auth.updateUser({
         data: { full_name: name, phone, contact_email: email, avatar_url: avatarUrl }
       });
       if (metadataError) throw new Error("Image uploaded, but Supabase profile save failed: " + metadataError.message);
-
-      let merchantRow = null;
-      const { data: linkedRows, error: linkedError } = await customerSupabase
-        .from("merchants").select("id").eq("auth_user_id", user.id).limit(1);
-      if (linkedError) throw new Error("Supabase profile saved, but merchant directory lookup failed: " + linkedError.message);
-      merchantRow = linkedRows?.[0] || null;
-
-      if (!merchantRow && user.email) {
-        const { data: emailRows, error: emailLookupError } = await customerSupabase
-          .from("merchants").select("id").eq("email", user.email).is("auth_user_id", null).limit(1);
-        if (emailLookupError) throw new Error("Supabase profile saved, but merchant account linking failed: " + emailLookupError.message);
-        merchantRow = emailRows?.[0] || null;
-      }
-
-      if (merchantRow) {
-        const { error: merchantUpdateError } = await customerSupabase
-          .from("merchants")
-          .update({ auth_user_id: user.id, name, phone, email, logo_url: avatarUrl || null })
-          .eq("id", merchantRow.id);
-        if (merchantUpdateError) throw new Error("Supabase account profile saved, but public merchant profile update failed: " + merchantUpdateError.message);
-      }
-
+      const token = await getCustomerAccessToken();
+      if (!token) throw new Error("Your merchant session expired. Please sign in again.");
+      const directoryResponse = await fetch("/api/merchant-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ action: "profile", name, phone, email, avatarUrl })
+      });
+      const directoryResult = await directoryResponse.json().catch(() => ({}));
+      if (!directoryResponse.ok) throw new Error(directoryResult.error || "Could not save the public merchant profile.");
+      const merchantRow = directoryResult.merchant;
       localStorage.setItem("sb-profile-name", name);
       localStorage.setItem("sb-profile-phone", phone);
       localStorage.setItem("sb-profile-email", email);
@@ -2193,9 +2190,7 @@ workspaceView.addEventListener("submit", async (event) => {
         localStorage.setItem("sb-auth-session", JSON.stringify(savedSession));
       }
       document.querySelectorAll(".mk-merchant-name").forEach(el => el.textContent = name);
-      if (feedback) feedback.textContent = merchantRow
-        ? "Profile and profile image saved to Supabase."
-        : "Profile and image saved to your Supabase merchant account. Your public directory listing will sync when it is linked to this login.";
+      if (feedback) feedback.textContent = "Profile and profile image saved to your merchant account.";
       showToast("Merchant profile saved to Supabase");
       renderMerchantDashboard();
     } catch (error) {

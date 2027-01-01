@@ -246,10 +246,10 @@ async function handleMerchantProfile(req, res) {
     const role = String(user.user_metadata?.account_type || user.user_metadata?.role || user.app_metadata?.role || "").toLowerCase();
     if (role !== "merchant") return sendJson(res, 403, { error: "A merchant account is required." });
     const body = await readJsonBody(req);
-    let rows = await rest(config, "merchants?select=id,name,city,province,auth_user_id,is_active&auth_user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+    let rows = await rest(config, "merchants?select=id,name,category_id,city,province,auth_user_id,is_active&auth_user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
     let merchant = rows[0] || null;
     if (!merchant && user.email) {
-      rows = await rest(config, "merchants?select=id,name,city,province,auth_user_id,is_active&email=ilike." + encodeURIComponent(user.email) + "&auth_user_id=is.null&limit=1");
+      rows = await rest(config, "merchants?select=id,name,category_id,city,province,auth_user_id,is_active&email=ilike." + encodeURIComponent(user.email) + "&auth_user_id=is.null&limit=1");
       merchant = rows[0] || null;
     }
     if (body.action === "profile") {
@@ -259,10 +259,28 @@ async function handleMerchantProfile(req, res) {
       const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 2000) : "";
       const cityInput = typeof body.city === "string" ? body.city.trim().slice(0, 80) : "";
       const provinceInput = typeof body.province === "string" ? body.province.trim().slice(0, 80) : "";
+      const categoryName = text(body.category, 80).toLowerCase();
+      let categorySlug = "";
+      if (/plumb/.test(categoryName)) categorySlug = "plumbing";
+      else if (/electric/.test(categoryName)) categorySlug = "electrical";
+      else if (/air.?con|air conditioning/.test(categoryName)) categorySlug = "air-conditioning";
+      else if (/appliance/.test(categoryName)) categorySlug = "appliance-repair";
+      else if (/clean|laundry/.test(categoryName)) categorySlug = "cleaning";
+      else if (/barber|beauty|massage|nail|makeup|hair|facial|eyelash|eyebrow/.test(categoryName)) categorySlug = "beauty-wellness";
+      else if (/motorcycle|mechanic|automotive/.test(categoryName)) categorySlug = "automotive";
+      else if (/pest/.test(categoryName)) categorySlug = "pest-control";
+      else if (/computer|technology|it support/.test(categoryName)) categorySlug = "it-computer";
+      else if (/cater/.test(categoryName)) categorySlug = "catering";
+      else if (/event/.test(categoryName)) categorySlug = "events";
+      else if (categoryName) categorySlug = "home-repair";
+      const categoryRows = categorySlug
+        ? await rest(config, "service_categories?select=id&slug=eq." + encodeURIComponent(categorySlug) + "&limit=1")
+        : [];
+      const categoryId = categoryRows[0]?.id || merchant?.category_id || null;
       const city = cityInput || merchant?.city || "";
       const province = provinceInput || merchant?.province || "Philippines";
       if (!name || !email || !city) return sendJson(res, 400, { error: "Business name and city are required." });
-      const values = { auth_user_id: user.id, name, phone, email, city, province, logo_url: avatarUrl || null };
+      const values = { auth_user_id: user.id, name, phone, email, city, province, category_id: categoryId, logo_url: avatarUrl || null };
       if (merchant) {
         const updated = await rest(config, "merchants?id=eq." + merchant.id, {
           method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(values)

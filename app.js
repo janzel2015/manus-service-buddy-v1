@@ -1579,7 +1579,8 @@ async function saveMerchantServices() {
   const button = dialog.querySelector("[data-save-services]"); button.disabled = true; button.textContent = "Savingâ€¦";
   try {
     await ensureMerchantSupabaseSession();
-    const token = await getCustomerAccessToken();
+    const { data: currentSession } = await customerSupabase.auth.getSession();
+    const token = currentSession?.session?.access_token;
     if (!token) throw new Error("Your merchant session expired. Please sign in again.");
     const response = await fetch("/api/merchant-profile", {
       method: "POST",
@@ -2170,7 +2171,8 @@ workspaceView.addEventListener("submit", async (event) => {
         data: { full_name: name, phone, contact_email: email, avatar_url: avatarUrl }
       });
       if (metadataError) throw new Error("Image uploaded, but Supabase profile save failed: " + metadataError.message);
-      const token = await getCustomerAccessToken();
+      const { data: currentSession } = await customerSupabase.auth.getSession();
+      const token = currentSession?.session?.access_token;
       if (!token) throw new Error("Your merchant session expired. Please sign in again.");
       const directoryResponse = await fetch("/api/merchant-profile", {
         method: "POST",

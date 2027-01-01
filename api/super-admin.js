@@ -73,7 +73,15 @@ export default async function handler(req, res) {
         }
         return send(res, 200, { admin, overview: { merchants, bookings, services, gallery, pendingMerchants } });
       }
-      if (section === "categories") {\n        const result = await rest(cfg, "service_categories?select=id,name,slug,description,created_at&order=name.asc&limit=500");\n        return send(res, 200, { admin, items: result.data || [] });\n      }\n      if (section === "merchants") {
+      if (section === "categories") {
+        const result = await rest(cfg, "service_categories?select=id,name,slug,description,created_at&order=name.asc&limit=500");
+        return send(res, 200, { admin, items: result.data || [] });
+      }
+      if (section === "gallery") {
+        const result = await rest(cfg, "merchant_gallery?select=id,merchant_id,image_url,caption,sort_order,is_approved,moderation_note,reviewed_at,created_at,merchant:merchants(name,city,province)&order=created_at.desc&limit=300");
+        return send(res, 200, { admin, items: result.data || [] });
+      }
+      if (section === "merchants") {
         const result = await rest(cfg, "merchants?select=id,name,email,phone,city,province,is_active,is_verified,created_at&order=created_at.desc&limit=200");
         return send(res, 200, { admin, items: result.data || [] });
       }
@@ -107,6 +115,18 @@ export default async function handler(req, res) {
     }
     const body = typeof req.body === "object" && req.body ? req.body : JSON.parse(typeof req.body === "string" ? req.body : "{}");
     const action = String(body.action || "");
+    if (action === "gallery-moderation") {
+      if (String(admin.role || "").toLowerCase() !== "super_admin") return send(res, 403, { error: "Only a Super Admin can moderate gallery images." });
+      const id = String(body.id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: "Invalid gallery image ID." });
+      if (typeof body.is_approved !== "boolean") return send(res, 400, { error: "Choose approve or reject." });
+      const note = typeof body.moderation_note === "string" ? body.moderation_note.trim().slice(0, 300) : "";
+      const patch = { is_approved: body.is_approved, moderation_note: note || null, reviewed_by: user.id, reviewed_at: new Date().toISOString() };
+      const updated = await rest(cfg, "merchant_gallery?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(patch) });
+      if (!updated.data?.length) return send(res, 404, { error: "Gallery image not found." });
+      const auditLogged = await audit(cfg, user.id, body.is_approved ? "gallery.approve" : "gallery.reject", "merchant_gallery", id, { moderation_note: note });
+      return send(res, 200, { success: true, auditLogged });
+    }
     if (action === "merchant-status") {
       if (!canManage(admin, "merchants")) return send(res, 403, { error: "Your administrator role does not have permission to manage merchants." });
       const id = String(body.id || "");

@@ -235,7 +235,7 @@ async function handleMerchantProfile(req, res) {
   const config = getConfig();
   if (!config || !config.anonKey) return sendJson(res, 503, { error: "Merchant profile service is not configured." });
   try {
-    const token = String(req.headers.authorization || "").match(/^Bearer\\s+(.+)$/i)?.[1] || "";
+    const token = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i)?.[1] || "";
     if (!token) return sendJson(res, 401, { error: "Sign in to manage your merchant profile." });
     const authResponse = await fetch(config.url + "/auth/v1/user", {
       headers: { apikey: config.anonKey, Authorization: "Bearer " + token, Accept: "application/json" },
@@ -265,7 +265,7 @@ async function handleMerchantProfile(req, res) {
         });
         merchant = updated[0] || { ...merchant, ...values };
       } else {
-        const slugBase = name.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "merchant";
+        const slugBase = name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "merchant";
         const inserted = await rest(config, "merchants", {
           method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=representation" },
           body: JSON.stringify({ ...values, slug: slugBase + "-" + user.id.slice(0, 8), city: "Not set", province: "Philippines", is_active: false })
@@ -284,7 +284,7 @@ async function handleMerchantProfile(req, res) {
           method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
           body: JSON.stringify(services.map(name => ({ merchant_id: merchant.id, name, is_active: true })))
         });
-        const keep = services.map(name => '"' + name.replace(/\\\\/g, "\\\\\\\\").replace(/"/g, '\\"') + '"').join(",");
+        const keep = services.map(name => '"' + name.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",");
         await rest(config, "merchant_services?merchant_id=eq." + merchant.id + "&name=not.in.(" + encodeURIComponent(keep) + ")", {
           method: "DELETE", headers: { Prefer: "return=minimal" }
         });

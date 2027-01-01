@@ -71,3 +71,56 @@ Not yet implemented as a complete customer feature:
 - Server-synchronized favorites.
 
 Do not represent these pending items as complete until their database schema, authorization, UI, and end-to-end tests are implemented.
+
+
+## Platform development checkpoint — 2027-01-01
+
+### Merchant-side improvements
+
+- Merchant profile onboarding and editing save business details through the authenticated merchant API.
+- New merchant directory records remain inactive until an administrator activates them; merchants are not automatically published.
+- Merchant gallery captions and ordering can be updated by the owning merchant under the gallery RLS policy.
+- Merchant booking management supports the permitted booking status transitions and checks merchant ownership.
+- Customer booking records are associated with the authenticated customer account. Customer history and cancellation requests are scoped to that account, with legacy email fallback only for older records that have no auth-user ID.
+- The public merchant directory does not expose merchant email addresses.
+
+### Super Admin dashboard
+
+- Separate Super Admin sign-in and dashboard; no Super Admin sign-in link is exposed in the normal customer app.
+- Dashboard sections include merchant accounts, customer accounts, bookings, service categories, merchant gallery moderation, audit activity, and administrator memberships.
+- Server-side role and permission checks protect administrative actions.
+- Merchant verification is restricted to Super Admin.
+- Audit log and administrator membership records are restricted to Super Admin.
+- Gallery moderation is restricted to Super Admin.
+
+### Merchant gallery moderation
+
+Migration: `supabase/migrations/20270101000300_add_gallery_moderation.sql`
+
+**Database migration status:** Applied in Supabase by the project owner on 2027-01-01.
+
+- Adds `is_approved`, `moderation_note`, `reviewed_by`, and `reviewed_at` to `public.merchant_gallery`.
+- Existing gallery records are preserved as approved during rollout; new gallery records default to pending approval.
+- Public gallery reads are limited to approved images belonging to active merchants.
+- Merchants can read their own gallery records, including items awaiting moderation.
+- Super Admin can review the gallery queue and approve or reject images. Rejection supports an optional moderation note.
+- Moderation decisions are written to `platform_admin_audit_logs`; the dashboard reports if an audit write fails.
+- Merchant gallery UI shows whether each image is approved, pending, or rejected.
+
+**End-to-end verification still required:** Test a new merchant upload, confirm it is hidden from public/customer gallery results while pending, approve it as Super Admin, confirm it becomes public, then reject it and confirm it is hidden again. Also verify that a non-Super Admin cannot load the moderation queue or submit moderation actions.
+
+### Authentication and customer flow notes
+
+- Customer sign-in preference: Google OAuth.
+- Guests may browse the public merchant directory and approved galleries.
+- Protected actions such as booking and calling require customer authentication.
+- Do not treat a successful deployment or syntax check as proof that Google OAuth and booking have passed an end-to-end account test.
+
+### Deployment and release discipline
+
+- GitHub repository: https://github.com/janzel2015/manus-service-buddy-v1
+- Production URL: https://manus-service-buddy-v1-sandy.vercel.app/
+- Main branch: `main`
+- Push completed code to `main`, then verify the matching Vercel production deployment reaches `READY`.
+- Apply each new Supabase migration in the Supabase SQL Editor before relying on database-dependent features.
+- Preserve the approved customer UI. Do not redesign existing pages or alter merchant card styling unless explicitly requested.

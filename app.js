@@ -2610,18 +2610,17 @@ if ("MutationObserver" in window) {
   ['Handyman','Handyman','Service','🧰',['handyman','repair','ayo']],
   ['Massage Therapist','Massage','Service','💆',['massage','hilot']]
  ];
- let selected=data[0];
+ let selected=null;
  let currentSearchCity='';
  function render(q=''){
   q=q.trim().toLowerCase();
   let list=data.filter(d=>!q||d[0].toLowerCase().includes(q)||d[1].toLowerCase().includes(q)||d[4].some(k=>k.includes(q)||q.includes(k)));
   if(!list.length)list=data.slice(0,3);
-  selected=list[0];
   box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?(currentSearchCity?'Near '+currentSearchCity:'Use current location'):d[2])+'</small></span><span style="margin-left:auto">↗</span></button>').join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     selected=data[+b.dataset.i];
     input.value=selected[1]||selected[0];
-    go();
+    input.focus();
   });
  }
  function open(){overlay.hidden=false;render(input.value);setTimeout(()=>input.focus(),80);}
@@ -2634,8 +2633,8 @@ if ("MutationObserver" in window) {
  overlay.querySelector('#aiSearchClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!overlay.hidden)go();});
- overlay.querySelector('#aiSearchClear').onclick=()=>{input.value='';render('');input.focus();};
- input.addEventListener('input',()=>render(input.value));
+ overlay.querySelector('#aiSearchClear').onclick=()=>{input.value='';selected=null;render('');input.focus();};
+ input.addEventListener('input',()=>{selected=null;render(input.value);});
  overlay.querySelectorAll('.ai-search-prices button').forEach(b=>b.onclick=()=>{overlay.querySelectorAll('.ai-search-prices button').forEach(x=>x.classList.remove('active'));b.classList.add('active');});
  overlay.querySelector('#aiSearchLocation').onclick=()=>{
   const el=overlay.querySelector('#aiSearchLocationText');
@@ -2657,10 +2656,10 @@ if ("MutationObserver" in window) {
   },()=>{el.textContent='Location unavailable';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
  };
  async function go(){
-  render(input.value);
   const query = (input.value.trim() || (selected && (selected[1] || selected[0])) || '').trim();
+  if (!query) { input.focus(); return; }
   close();
-  if (query && typeof executeAiSearch === 'function') {
+  if (typeof executeAiSearch === 'function') {
     await executeAiSearch(query,currentSearchCity);
   }
  }

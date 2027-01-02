@@ -113,6 +113,8 @@ Migrations:
 
 **Verification completed:** The matching Vercel production deployment reached `READY`; the public merchant directory endpoint returned HTTP 200; the Super Admin gallery endpoint returned HTTP 401 without a session; and no production warning/error logs were returned for the inspected 30-minute window.
 
+**Database trigger regression test:** Run `supabase/tests/gallery_moderation_guard_test.sql` in the Supabase SQL Editor. It runs inside a transaction and rolls back its temporary row. It checks anonymous insert, authenticated approval attempts, and trusted service-role moderation.
+
 **End-to-end database verification still required:** Test a real merchant upload, confirm it is hidden from customer gallery results while pending, approve it as Super Admin, confirm it becomes public, then reject it and confirm it is hidden again. Also verify with a signed-in non-Super Admin account that the moderation queue and action remain forbidden. These account-level tests require real Supabase sessions and have not been claimed as passed.
 
 ### Authentication and customer flow notes

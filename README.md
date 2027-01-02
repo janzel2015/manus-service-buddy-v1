@@ -147,3 +147,8 @@ Migrations:
 
 ### Customer favorites privacy hardening (2027-01-02)
 - The authenticated favorites endpoint now returns only public merchant profile fields and no longer includes merchant email addresses. Customer ownership remains scoped to the authenticated Supabase user ID.
+### Merchant gallery storage privacy hardening (2027-01-02)
+- The `merchant-public-gallery` storage bucket is changed to private by migration `supabase/migrations/20270102000200_private_merchant_gallery_storage.sql`.
+- Customer directory and Super Admin moderation APIs now generate short-lived signed image URLs; merchant dashboard previews use owner-scoped signed URLs.
+- Run the new migration in the Supabase SQL Editor before relying on private-bucket image delivery. Existing gallery database rows and object paths are preserved.
+- After applying the migration, verify approved images load for customers, pending/rejected images remain hidden from customers, merchants can preview their own pending items, and Super Admin can preview and moderate all gallery items.

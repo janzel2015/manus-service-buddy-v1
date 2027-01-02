@@ -1064,7 +1064,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeBookingDialog();
 });
 
-async function loadMerchantsForCategory(categoryName) {
+async function loadMerchantsForCategory(categoryName, cityName = "") {
   if (!directory || !directoryStatus || !directoryList) return;
   directory.hidden = false;
   directoryTitle.textContent = "Top AI Recommended Pros";
@@ -1073,6 +1073,7 @@ async function loadMerchantsForCategory(categoryName) {
   directory.scrollIntoView({ behavior: "smooth", block: "start" });
   const query = new URLSearchParams({ limit: "50" });
   if (categoryName) query.set("service", categoryName);
+  if (cityName) query.set("city", cityName);
   try {
     const response = await fetch("/api/merchants?" + query.toString(), {
       headers: { "Accept": "application/json" },
@@ -1992,7 +1993,7 @@ document.addEventListener("click", (event) => {
 renderHomeRecruitCard();
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => navigateTo(item.dataset.tab)));
 document.querySelector(".see-all")?.addEventListener("click", () => navigateTo("Bookings"));
-async function executeAiSearch(searchTerm) {
+async function executeAiSearch(searchTerm, cityName = "") {
   const service = String(searchTerm || "").trim();
   if (!service) return;
 
@@ -2024,7 +2025,7 @@ async function executeAiSearch(searchTerm) {
   }
 
   showToast("AI Searching for " + targetCategory + " providers…");
-  await loadMerchantsForCategory(targetCategory);
+  await loadMerchantsForCategory(targetCategory, cityName);
 }
 window.executeAiSearch = executeAiSearch;
 
@@ -2610,12 +2611,13 @@ if ("MutationObserver" in window) {
   ['Massage Therapist','Massage','Service','💆',['massage','hilot']]
  ];
  let selected=data[0];
+ let currentSearchCity='';
  function render(q=''){
   q=q.trim().toLowerCase();
   let list=data.filter(d=>!q||d[0].toLowerCase().includes(q)||d[1].toLowerCase().includes(q)||d[4].some(k=>k.includes(q)||q.includes(k)));
   if(!list.length)list=data.slice(0,3);
   selected=list[0];
-  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?'Near Dauis, Bohol':d[2])+'</small></span><span style="margin-left:auto">↗</span></button>').join('');
+  box.innerHTML=list.slice(0,3).map((d,i)=>'<button type="button" data-i="'+data.indexOf(d)+'"><span class="ai-sug-icon">'+d[3]+'</span><span><b>'+(i===1?d[0]+' near me':d[1])+'</b><small>'+(i===1?(currentSearchCity?'Near '+currentSearchCity:'Use current location'):d[2])+'</small></span><span style="margin-left:auto">↗</span></button>').join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     selected=data[+b.dataset.i];
     input.value=selected[1]||selected[0];
@@ -2636,15 +2638,30 @@ if ("MutationObserver" in window) {
  input.addEventListener('input',()=>render(input.value));
  overlay.querySelectorAll('.ai-search-prices button').forEach(b=>b.onclick=()=>{overlay.querySelectorAll('.ai-search-prices button').forEach(x=>x.classList.remove('active'));b.classList.add('active');});
  overlay.querySelector('#aiSearchLocation').onclick=()=>{
-  const el=overlay.querySelector('#aiSearchLocationText'); el.textContent='Finding location...';
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>el.textContent='Near your location',()=>el.textContent='Near Dauis, Bohol',{timeout:5000});
+  const el=overlay.querySelector('#aiSearchLocationText');
+  el.textContent='Finding location...';
+  currentSearchCity='';
+  if(!navigator.geolocation){el.textContent='Location unavailable';return;}
+  navigator.geolocation.getCurrentPosition(async position=>{
+    try{
+      const {latitude,longitude}=position.coords;
+      const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude));
+      if(!response.ok)throw new Error('Reverse geocoding failed');
+      const place=await response.json();
+      const address=place.address||{};
+      currentSearchCity=address.city||address.town||address.village||address.municipality||address.county||'';
+      if(!currentSearchCity)throw new Error('No city found');
+      el.textContent='Near '+currentSearchCity;
+      render(input.value);
+    }catch(error){el.textContent='Location unavailable';}
+  },()=>{el.textContent='Location unavailable';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
  };
  async function go(){
   render(input.value);
   const query = (input.value.trim() || (selected && (selected[1] || selected[0])) || '').trim();
   close();
   if (query && typeof executeAiSearch === 'function') {
-    await executeAiSearch(query);
+    await executeAiSearch(query,currentSearchCity);
   }
  }
  overlay.querySelector('#aiSearchGo').onclick=go;

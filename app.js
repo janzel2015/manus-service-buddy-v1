@@ -735,6 +735,29 @@ function continueCustomerAction(action) {
     window.location.href = action.href;
   }
 }
+function updateCustomerHomeHeader() {
+  const avatarNode = document.getElementById("customerHomeAvatar");
+  const nameNode = document.getElementById("customerHomeName");
+  if (!avatarNode || !nameNode) return;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("sb-auth-session") || "{}"); } catch {}
+  const user = saved.user || {};
+  const metadata = user.user_metadata || {};
+  const name = localStorage.getItem("sb-profile-name") || metadata.full_name || metadata.name || user.email?.split("@")[0] || "Guest";
+  const avatar = localStorage.getItem("sb-profile-avatar") || metadata.avatar_url || metadata.picture || metadata.photo_url || "";
+  nameNode.textContent = name === "Guest" ? "Welcome, Guest" : name;
+  if (avatar && avatarNode.src !== avatar) avatarNode.src = avatar;
+  else if (!avatar) avatarNode.src = "/assets/logo.png";
+}
+document.addEventListener("click", (event) => {
+  const shortcut = event.target.closest("[data-home-shortcut]");
+  if (!shortcut) return;
+  const target = document.querySelector('.bottom-nav .nav-item[data-tab="' + shortcut.dataset.homeShortcut + '"]');
+  target?.click();
+});
+document.addEventListener("DOMContentLoaded", updateCustomerHomeHeader);
+updateCustomerHomeHeader();
+
 function saveCustomerGoogleSession(session) {
   if (!session?.access_token || !session?.user) return;
   localStorage.setItem("sb-auth-session", JSON.stringify({
@@ -746,6 +769,7 @@ function saveCustomerGoogleSession(session) {
     account_type: "customer"
   }));
   updateCustomerDrawer();
+  updateCustomerHomeHeader();
 }
 function isGoogleCustomerSession(session) {
   const user = session?.user;

@@ -1,7 +1,7 @@
 {
-  "name": "Service Buddy — Kap Carpentry",
+  "name": "Service Buddy AI",
   "short_name": "Service Buddy",
-  "description": "Kap Carpentry service-provider dashboard and AI marketing tools.",
+  "description": "Find and connect with trusted local service providers using Service Buddy AI.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

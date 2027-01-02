@@ -138,3 +138,9 @@ Migrations:
 - Email-based fallback lookup for a merchant directory record is limited to unclaimed rows (auth_user_id IS NULL), matching the server-side profile-linking rule and preventing the client helper from selecting another account's already-linked record.
 - These client-side ownership filters are defense in depth; Supabase RLS remains required for direct Data API protection.
 - Production deployment and public/unauthenticated API checks are recorded separately; authenticated merchant gallery actions still require a real merchant session for end-to-end verification.
+
+### Merchant booking authorization hardening (2027-01-02)
+- The booking API now fails closed if the merchant-directory ownership lookup fails, instead of treating a database lookup error as a customer account.
+- Accounts marked as merchants in user/app metadata but without a linked merchant directory row are denied booking access until their merchant profile is linked. This prevents them from falling through to customer booking listing or cancellation paths.
+- Linked merchants continue to access only bookings filtered to their own merchant ID; customer booking ownership and status-transition rules are unchanged.
+- Static source review completed; authenticated merchant/customer booking flows still require real account sessions for end-to-end verification.

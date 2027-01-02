@@ -144,3 +144,6 @@ Migrations:
 - Accounts marked as merchants in user/app metadata but without a linked merchant directory row are denied booking access until their merchant profile is linked. This prevents them from falling through to customer booking listing or cancellation paths.
 - Linked merchants continue to access only bookings filtered to their own merchant ID; customer booking ownership and status-transition rules are unchanged.
 - Static source review completed; authenticated merchant/customer booking flows still require real account sessions for end-to-end verification.
+
+### Customer favorites privacy hardening (2027-01-02)
+- The authenticated favorites endpoint now returns only public merchant profile fields and no longer includes merchant email addresses. Customer ownership remains scoped to the authenticated Supabase user ID.

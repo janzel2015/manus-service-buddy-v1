@@ -2,6 +2,7 @@ import { handleFavorites } from "../lib/favorites.js";
 import { signMerchantGalleryRows } from "../lib/merchant-gallery-storage.js";
 const MAX_LIMIT = 100;
 const MAX_MESSAGE_LENGTH = 4000;
+const MAX_JSON_BODY_BYTES = 16 * 1024;
 
 function sendJson(res, status, payload) {
   res.writeHead(status, {
@@ -134,17 +135,47 @@ export default async function handler(req, res) {
 function validUuid(value){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||""));}
 function text(value,max){return typeof value==="string"?value.trim().slice(0,max):"";}
 async function readJsonBody(req) {
-  if (req.body && typeof req.body === "object") return req.body;
-  if (typeof req.body === "string" && req.body.trim()) {
-    try { return JSON.parse(req.body); } catch { return {}; }
+  const tooLarge = () => {
+    const error = new Error("Request body is too large.");
+    error.statusCode = 413;
+    return error;
+  };
+  const invalidJson = () => {
+    const error = new Error("Request body must contain valid JSON.");
+    error.statusCode = 400;
+    return error;
+  };
+  if (req.body && typeof req.body === "object") {
+    if (Buffer.byteLength(JSON.stringify(req.body), "utf8") > MAX_JSON_BODY_BYTES) throw tooLarge();
+    return req.body;
   }
-  return new Promise((resolve) => {
-    let raw = "";
-    req.on("data", (chunk) => { raw += chunk; });
-    req.on("end", () => {
-      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+  if (typeof req.body === "string" && req.body.trim()) {
+    if (Buffer.byteLength(req.body, "utf8") > MAX_JSON_BODY_BYTES) throw tooLarge();
+    try { return JSON.parse(req.body); } catch { throw invalidJson(); }
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    let rejected = false;
+    req.on("data", (chunk) => {
+      if (rejected) return;
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      size += buffer.length;
+      if (size > MAX_JSON_BODY_BYTES) {
+        rejected = true;
+        chunks.length = 0;
+        reject(tooLarge());
+        return;
+      }
+      chunks.push(buffer);
     });
-    req.on("error", () => resolve({}));
+    req.on("end", () => {
+      if (rejected) return;
+      if (!size) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
+      catch { reject(invalidJson()); }
+    });
+    req.on("error", (error) => { if (!rejected) reject(error); });
   });
 }
 async function rest(config,path,options={}) {
@@ -228,7 +259,7 @@ async function handleMessages(req,res){
     const inserted=await rest(config,"private_messages",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({conversation_id:conversationId,sender_id:user.id,body:message})});
     await rest(config,"message_conversations?id=eq."+conversationId,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({last_message_at:new Date().toISOString()})});
     return sendJson(res,201,{message:inserted[0],conversationId});
-  }catch(error){console.error("Private messaging error:",error);return sendJson(res,500,{error:"Could not complete this messaging request. Please try again."});}
+  }catch(error){if(error.statusCode===413||error.statusCode===400)return sendJson(res,error.statusCode,{error:error.message});console.error("Private messaging error:",error);return sendJson(res,500,{error:"Could not complete this messaging request. Please try again."});}
 }
 
 
@@ -336,6 +367,6 @@ async function handleMerchantProfile(req, res) {
     return sendJson(res, 400, { error: "Unknown merchant profile action." });
   } catch (error) {
     console.error("Merchant profile API error:", error);
-    return sendJson(res, 500, { error: error.message || "Could not update merchant profile." });
+    return sendJson(res, error.statusCode || 500, { error: error.message || "Could not update merchant profile." });
   }
 }

@@ -344,9 +344,9 @@ function renderCustomerProfile() {
     '<section class="workspace-card customer-profile-card"><div class="customer-profile-heading"><span class="customer-profile-eyebrow">CUSTOMER ACCOUNT</span><h2>My Profile</h2><p>Your Google account details.</p></div><div class="customer-profile-identity">' +
     (avatar ? '<img class="customer-profile-avatar" src="' + escapeDirectoryText(avatar) + '" alt="Your Google profile photo">' : '<div class="customer-profile-avatar customer-profile-initials" aria-hidden="true">' + escapeDirectoryText(initials) + '</div>') +
     '<div class="customer-profile-details"><strong>' + escapeDirectoryText(name) + '</strong><span>' + escapeDirectoryText(email) + '</span><small><span class="customer-profile-google-mark">G</span> Signed in with Google</small></div></div>' +
-    '<section class="customer-theme-settings" aria-labelledby="customerThemeTitle"><h3 id="customerThemeTitle">Dashboard Theme</h3><p>Choose a color style. Your selection stays saved on this device.</p><div class="customer-theme-list" role="radiogroup" aria-label="Customer dashboard theme">' +
-    [['original','Original (Default)','original'],['navy-gold','Premium Navy & Gold','navy-gold'],['royal-purple-gold','Royal Purple & Gold','royal-purple-gold'],['emerald-luxury','Emerald Luxury','emerald-luxury'],['midnight-gold','Midnight Black & Gold','midnight-gold'],['burgundy-rose-gold','Burgundy & Rose Gold','burgundy-rose-gold'],['sapphire-silver','Sapphire & Silver','sapphire-silver'],['teal-premium','Teal Premium','teal-premium']].map(([value,label,dot]) => '<label class="customer-theme-option"><input type="radio" name="customerTheme" value="' + value + '"' + (getCustomerTheme() === value ? ' checked' : '') + '><span class="customer-theme-dot ' + dot + '" aria-hidden="true"></span><span>' + label + '</span><span class="customer-theme-check" aria-hidden="true">✓</span></label>').join('') +
-    '</div></section>' +
+    '<section class="customer-theme-settings" aria-labelledby="customerThemeTitle"><h3 id="customerThemeTitle">Dashboard Theme</h3><p>Choose a color style. Your selection stays saved on this device.</p><div class="customer-theme-dropdown-wrap"><span class="customer-theme-dot ' + getCustomerTheme() + '" aria-hidden="true"></span><select class="customer-theme-dropdown" name="customerTheme" aria-label="Customer dashboard theme">' +
+    [['original','Original (Default)'],['navy-gold','Premium Navy & Gold'],['royal-purple-gold','Royal Purple & Gold'],['emerald-luxury','Emerald Luxury'],['midnight-gold','Midnight Black & Gold'],['burgundy-rose-gold','Burgundy & Rose Gold'],['sapphire-silver','Sapphire & Silver'],['teal-premium','Teal Premium']].map(([value,label]) => '<option value="' + value + '"' + (getCustomerTheme() === value ? ' selected' : '') + '>' + label + '</option>').join('') +
+    '</select></div></section>' +
     '<div class="customer-profile-actions"><button type="button" data-action="go-home">Browse services</button><button type="button" class="customer-profile-signout" data-action="customer-signout">Sign out</button></div></section>' +
     (!isMerchantDashboard() ? getMerchantRecruitCardHtml() : "");
   workspaceView.hidden = false; homeView.hidden = true; marketingView.hidden = true;
@@ -2208,9 +2208,10 @@ window.addEventListener("sb:ai-poster-rendered", (event) => {
 });
 
 workspaceView.addEventListener("change", (event) => {
-  if (event.target.matches('input[name="customerTheme"]')) {
+  if (event.target.matches('select[name="customerTheme"]')) {
     applyCustomerTheme(event.target.value);
-    workspaceView.querySelectorAll('input[name="customerTheme"]').forEach((radio) => { radio.checked = radio.value === event.target.value; });
+    const dot = workspaceView.querySelector(".customer-theme-dropdown-wrap .customer-theme-dot");
+    if (dot) dot.className = "customer-theme-dot " + event.target.value;
     return;
   }
   if (event.target.id === "merchantAvatarFile") {

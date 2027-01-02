@@ -1943,6 +1943,7 @@ function navigateTo(destination) {
   if (destination === "Logout") {
     localStorage.removeItem("sb-auth-session");
     localStorage.removeItem("sb-merchant-google-login");
+    updateCustomerHomeHeader();
     customerSupabase?.auth?.signOut?.();
     workspaceView.hidden = true; marketingView.hidden = true; homeView.hidden = false;
     updateCustomerDrawer();

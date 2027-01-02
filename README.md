@@ -95,9 +95,11 @@ Do not represent these pending items as complete until their database schema, au
 
 ### Merchant gallery moderation
 
-Migration: `supabase/migrations/20270101000300_add_gallery_moderation.sql`
+Migrations:
+- `supabase/migrations/20270101000300_add_gallery_moderation.sql`
+- `supabase/migrations/20270102000100_guard_merchant_gallery_moderation.sql`
 
-**Database migration status:** Applied in Supabase by the project owner on 2027-01-01.
+**Database migration status:** Both gallery moderation migrations were applied in Supabase by the project owner on 2027-01-02.
 
 - Adds `is_approved`, `moderation_note`, `reviewed_by`, and `reviewed_at` to `public.merchant_gallery`.
 - Existing gallery records are preserved as approved during rollout; new gallery records default to pending approval.
@@ -106,8 +108,12 @@ Migration: `supabase/migrations/20270101000300_add_gallery_moderation.sql`
 - Super Admin can review the gallery queue and approve or reject images. Rejection supports an optional moderation note.
 - Moderation decisions are written to `platform_admin_audit_logs`; the dashboard reports if an audit write fails.
 - Merchant gallery UI shows whether each image is approved, pending, or rejected.
+- A database trigger forces direct client uploads to pending and prevents authenticated or anonymous clients from changing `is_approved`, `moderation_note`, `reviewed_by`, or `reviewed_at`. Trusted service-role moderation remains available to the Super Admin API.
+- The merchant upload flow does not send an approval flag; the database default and trigger keep new items pending.
 
-**End-to-end verification still required:** Test a new merchant upload, confirm it is hidden from public/customer gallery results while pending, approve it as Super Admin, confirm it becomes public, then reject it and confirm it is hidden again. Also verify that a non-Super Admin cannot load the moderation queue or submit moderation actions.
+**Verification completed:** The matching Vercel production deployment reached `READY`; the public merchant directory endpoint returned HTTP 200; the Super Admin gallery endpoint returned HTTP 401 without a session; and no production warning/error logs were returned for the inspected 30-minute window.
+
+**End-to-end database verification still required:** Test a real merchant upload, confirm it is hidden from customer gallery results while pending, approve it as Super Admin, confirm it becomes public, then reject it and confirm it is hidden again. Also verify with a signed-in non-Super Admin account that the moderation queue and action remain forbidden. These account-level tests require real Supabase sessions and have not been claimed as passed.
 
 ### Authentication and customer flow notes
 

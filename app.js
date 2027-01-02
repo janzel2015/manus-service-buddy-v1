@@ -743,8 +743,8 @@ function updateCustomerHomeHeader() {
   try { saved = JSON.parse(localStorage.getItem("sb-auth-session") || "{}"); } catch {}
   const user = saved.user || {};
   const metadata = user.user_metadata || {};
-  const name = localStorage.getItem("sb-profile-name") || metadata.full_name || metadata.name || user.email?.split("@")[0] || "Guest";
-  const avatar = localStorage.getItem("sb-profile-avatar") || metadata.avatar_url || metadata.picture || metadata.photo_url || "";
+  const name = metadata.full_name || metadata.name || localStorage.getItem("sb-customer-name") || user.email?.split("@")[0] || "Guest";
+  const avatar = metadata.avatar_url || metadata.picture || metadata.photo_url || localStorage.getItem("sb-customer-avatar") || "";
   nameNode.textContent = name === "Guest" ? "Welcome, Guest" : name;
   if (avatar && avatarNode.src !== avatar) avatarNode.src = avatar;
   else if (!avatar) avatarNode.src = "/assets/logo.png";

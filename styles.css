@@ -2249,3 +2249,29 @@ html, body { background:#080e29; }
 }
 
 
+
+
+/* Customer dashboard profile header — screenshot reference */
+.customer-home-header{
+  min-height:0!important;
+  margin:0 -14px 0!important;
+  padding:7px 18px 17px!important;
+  border-radius:0 0 28px 0!important;
+  background:linear-gradient(115deg,#f1e5e0 0%,#f1e5e0 68%,#11183b 68%,#11183b 100%)!important;
+  box-shadow:none!important;
+}
+.customer-home-header .welcome-top{min-height:0!important;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.customer-home-actions{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-end;gap:15px}
+.customer-home-shortcut{position:relative;width:42px;height:42px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;background:transparent;color:#15234f;font-size:29px;line-height:1;cursor:pointer}
+.customer-home-shortcut:active{transform:scale(.94)}
+.customer-home-header .menu-button{width:52px;height:52px;min-width:52px;margin:0 0 0 2px;border-radius:17px;background:#ffbd00;box-shadow:0 3px 7px #0002}
+.customer-home-identity{display:flex;align-items:center;gap:14px;min-width:0;align-self:flex-start;margin-top:3px}
+.customer-home-avatar{width:68px;height:68px;flex:0 0 68px;border:2px solid #d4d0d0;border-radius:50%;object-fit:cover;background:#fff}
+.customer-home-header .welcome-copy{min-width:0;margin:0;padding:0}
+.customer-home-header .welcome-copy h1{margin:0;color:#17204f;font-size:clamp(19px,5vw,25px);line-height:1.15;font-weight:800;letter-spacing:-.5px;overflow-wrap:anywhere}
+@media(max-width:380px){
+ .customer-home-header{padding-left:14px!important;padding-right:14px!important}
+ .customer-home-actions{gap:9px}
+ .customer-home-shortcut{width:37px;height:40px;font-size:26px}
+ .customer-home-avatar{width:62px;height:62px;flex-basis:62px}
+}

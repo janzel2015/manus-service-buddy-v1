@@ -158,3 +158,12 @@ Migrations:
 - Merchant profile and private messaging JSON request bodies are limited to 16 KiB, including requests already parsed by the hosting runtime.
 - Oversized requests receive HTTP 413; malformed JSON receives HTTP 400 instead of being silently treated as an empty request.
 - This is an API input limit only; image uploads continue through Supabase Storage with the bucket-specific MIME and file-size restrictions documented above.
+
+### Production reliability and discovery fixes (2027-01-02)
+
+- The Vercel static build allowlist now copies the existing empty-states, ai-chat-card, ai-search-narrow, notifications, analytics, and merchant onboarding JavaScript/CSS files that are referenced by the homepage. These files existed in the repository but were omitted from the generated dist/ output.
+- The web app manifest now uses the neutral Service Buddy AI name and description instead of the sample Kap Carpentry branding.
+- AI Search no longer displays a hard-coded Dauis, Bohol location. When a visitor explicitly taps the location control and grants browser permission, the app resolves the current city and passes it to the existing merchant directory city filter. If location permission or lookup is unavailable, the UI reports that location is unavailable and search remains usable without a location filter.
+- No active frontend reference to /api/categories was found. Service categories are currently supplied by the app's existing category data, so a duplicate endpoint was not added.
+- A lightweight /api/health check is routed through the existing merchant API function using a Vercel rewrite. This avoids adding another serverless function and exceeding the Vercel Hobby plan's 12-function deployment limit. The endpoint reports only whether required server-side Supabase configuration is present; it does not expose credentials.
+- RLS policy source review: public access is limited to active merchant/category/service directory reads and approved gallery rows; bookings and favorites revoke direct anon/authenticated table access; AI poster records and objects are owner-scoped; private messages are participant-scoped; merchant gallery moderation fields are guarded by the database trigger. This is a source-level review, not a live Supabase policy test. Run the SQL regression tests and verify with real anon, customer, merchant, and admin sessions before treating RLS as fully validated.

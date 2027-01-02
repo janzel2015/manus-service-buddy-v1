@@ -1512,6 +1512,22 @@ async function saveAiPosterToMerchantGallery(detail) {
   }
 }
 
+function merchantPublicGalleryObjectPath(imageUrl) {
+  try {
+    const parsed = new URL(imageUrl);
+    const marker = "/storage/v1/object/public/merchant-public-gallery/";
+    const index = parsed.pathname.indexOf(marker);
+    if (index < 0) return "";
+    return parsed.pathname.slice(index + marker.length).split("/").map(part => decodeURIComponent(part)).join("/");
+  } catch { return ""; }
+}
+
+async function signMerchantPublicGalleryImage(imageUrl) {
+  const objectPath = merchantPublicGalleryObjectPath(imageUrl);
+  if (!objectPath) return "";
+  const { data, error } = await customerSupabase.storage.from("merchant-public-gallery").createSignedUrl(objectPath, 3600);
+  return error ? "" : (data?.signedUrl || "");
+}
 async function loadMerchantAiGallery() {
   const container = workspaceView.querySelector("#merchantDashboardGallery");
   if (!container) return;
@@ -1541,7 +1557,10 @@ async function loadMerchantAiGallery() {
         .eq("merchant_id", merchant.id)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
-      publicRows = publicResult.data || [];
+      publicRows = await Promise.all((publicResult.data || []).map(async item => ({
+        ...item,
+        signed_image_url: await signMerchantPublicGalleryImage(item.image_url)
+      })));
       publicError = publicResult.error || null;
     }
 
@@ -1554,7 +1573,7 @@ async function loadMerchantAiGallery() {
     privateRows = privateResult.data || [];
     privateError = privateResult.error || null;
 
-    const publicCards = (publicRows || []).map((item, index) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>' + (item.is_approved ? "Approved · visible to customers" : "Pending moderation · not visible to customers") + '</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button type="button" data-edit-caption="' + escapeDirectoryText(item.id) + '" data-current-caption="' + escapeDirectoryText(item.caption || "") + '">Edit caption</button>' + (index > 0 ? '<button type="button" data-move-up="' + escapeDirectoryText(item.id) + '">↑ Up</button>' : '') + (index < publicRows.length - 1 ? '<button type="button" data-move-down="' + escapeDirectoryText(item.id) + '">↓ Down</button>' : '') + '<button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove</button></div></div></article>').join("");
+    const publicCards = (publicRows || []).map((item, index) => '<article class="merchant-ai-gallery-card"><img loading="lazy" data-open-poster src="' + escapeDirectoryText(item.signed_image_url) + '" alt="' + escapeDirectoryText(item.caption || "Public merchant image") + '" title="Click to view full poster" style="cursor:zoom-in"><div class="merchant-ai-gallery-meta"><strong>' + escapeDirectoryText(item.caption || "Public portfolio image") + '</strong><small>' + (item.is_approved ? "Approved · visible to customers" : "Pending moderation · not visible to customers") + '</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button type="button" data-edit-caption="' + escapeDirectoryText(item.id) + '" data-current-caption="' + escapeDirectoryText(item.caption || "") + '">Edit caption</button>' + (index > 0 ? '<button type="button" data-move-up="' + escapeDirectoryText(item.id) + '">↑ Up</button>' : '') + (index < publicRows.length - 1 ? '<button type="button" data-move-down="' + escapeDirectoryText(item.id) + '">↓ Down</button>' : '') + '<button type="button" data-unpublish-gallery="' + escapeDirectoryText(item.id) + '">Remove</button></div></div></article>').join("");
 
     let privateMarkup = "";
     if (privateError) {

@@ -2252,26 +2252,26 @@ html, body { background:#080e29; }
 
 
 /* Customer dashboard only: isolated header styles. No shared welcome selectors. */
-.customer-dashboard::before{display:none!important}
-.customer-dashboard .customer-home-header{
+.customer-dashboard.is-signed-in::before{display:none!important}
+.customer-dashboard.is-signed-in .customer-home-header{
   position:relative;z-index:1;min-height:0;margin:0 -14px;padding:7px 18px 17px;
   border:0;border-radius:0 0 28px 0;overflow:visible;
   background:linear-gradient(115deg,#f1e5e0 0%,#f1e5e0 68%,#11183b 68%,#11183b 100%);
   box-shadow:none;
 }
-.customer-dashboard .customer-home-top{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
-.customer-dashboard .customer-home-actions{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-end;gap:15px}
-.customer-dashboard .customer-home-shortcut{position:relative;width:42px;height:42px;flex:0 0 42px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;background:transparent;color:#15234f;font-size:29px;line-height:1;cursor:pointer}
-.customer-dashboard .customer-home-shortcut:active{transform:scale(.94)}
-.customer-dashboard .customer-home-menu{all:unset;box-sizing:border-box;width:52px;height:52px;min-width:52px;flex:0 0 52px;margin:0 0 0 2px;padding:0;border:0;border-radius:17px;background:#ffbd00;box-shadow:0 3px 7px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-.customer-dashboard .customer-home-menu span{display:block;width:22px;height:3px;border-radius:2px;background:#11152d}
-.customer-dashboard .customer-home-identity{display:flex;align-items:center;gap:14px;min-width:0;align-self:flex-start;margin-top:3px}
-.customer-dashboard .customer-home-avatar{width:68px;height:68px;flex:0 0 68px;border:2px solid #d4d0d0;border-radius:50%;object-fit:cover;background:#fff}
-.customer-dashboard .customer-home-copy{min-width:0;margin:0;padding:0;flex:1 1 auto}
-.customer-dashboard .customer-home-copy h1{margin:0;color:#17204f;font-size:clamp(19px,5vw,25px);line-height:1.15;font-weight:800;letter-spacing:-.5px;white-space:normal;overflow-wrap:anywhere}
+.customer-dashboard.is-signed-in .customer-home-top{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.customer-dashboard.is-signed-in .customer-home-actions{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-end;gap:15px}
+.customer-dashboard.is-signed-in .customer-home-shortcut{position:relative;width:42px;height:42px;flex:0 0 42px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;background:transparent;color:#15234f;font-size:29px;line-height:1;cursor:pointer}
+.customer-dashboard.is-signed-in .customer-home-shortcut:active{transform:scale(.94)}
+.customer-dashboard.is-signed-in .customer-home-menu{all:unset;box-sizing:border-box;width:52px;height:52px;min-width:52px;flex:0 0 52px;margin:0 0 0 2px;padding:0;border:0;border-radius:17px;background:#ffbd00;box-shadow:0 3px 7px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.customer-dashboard.is-signed-in .customer-home-menu span{display:block;width:22px;height:3px;border-radius:2px;background:#11152d}
+.customer-dashboard.is-signed-in .customer-home-identity{display:flex;align-items:center;gap:14px;min-width:0;align-self:flex-start;margin-top:3px}
+.customer-dashboard.is-signed-in .customer-home-avatar{width:68px;height:68px;flex:0 0 68px;border:2px solid #d4d0d0;border-radius:50%;object-fit:cover;background:#fff}
+.customer-dashboard.is-signed-in .customer-home-copy{min-width:0;margin:0;padding:0;flex:1 1 auto}
+.customer-dashboard.is-signed-in .customer-home-copy h1{margin:0;color:#17204f;font-size:clamp(19px,5vw,25px);line-height:1.15;font-weight:800;letter-spacing:-.5px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:380px){
- .customer-dashboard .customer-home-header{padding-left:14px;padding-right:14px}
- .customer-dashboard .customer-home-actions{gap:9px}
- .customer-dashboard .customer-home-shortcut{width:37px;height:40px;flex-basis:37px;font-size:26px}
- .customer-dashboard .customer-home-avatar{width:62px;height:62px;flex-basis:62px}
+ .customer-dashboard.is-signed-in .customer-home-header{padding-left:14px;padding-right:14px}
+ .customer-dashboard.is-signed-in .customer-home-actions{gap:9px}
+ .customer-dashboard.is-signed-in .customer-home-shortcut{width:37px;height:40px;flex-basis:37px;font-size:26px}
+ .customer-dashboard.is-signed-in .customer-home-avatar{width:62px;height:62px;flex-basis:62px}
 }

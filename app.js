@@ -2623,8 +2623,34 @@ if ("MutationObserver" in window) {
     input.focus();
   });
  }
- function open(){overlay.hidden=false;render(input.value);setTimeout(()=>input.focus(),80);}
- function close(){overlay.hidden=true;}
+ const faqChatPanel=document.getElementById('sbai-chat-panel');
+ const faqChatLauncher=document.getElementById('sbai-chat-launcher');
+ function setFaqChatVisible(visible){
+  [faqChatPanel,faqChatLauncher].forEach(el=>{
+   if(!el)return;
+   if(visible){
+    el.hidden=false;
+    el.style.removeProperty('display');
+    el.style.removeProperty('visibility');
+    el.style.removeProperty('pointer-events');
+   }else{
+    el.hidden=true;
+    el.style.setProperty('display','none','important');
+    el.style.setProperty('visibility','hidden','important');
+    el.style.setProperty('pointer-events','none','important');
+   }
+  });
+ }
+ function open(){
+  setFaqChatVisible(false);
+  overlay.hidden=false;
+  render(input.value);
+  setTimeout(()=>input.focus(),80);
+ }
+ function close(){
+  overlay.hidden=true;
+  setFaqChatVisible(true);
+ }
  window.openAiSearchOverlay = open;
  document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');

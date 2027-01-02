@@ -1313,7 +1313,8 @@ async function getMerchantDirectoryRecord(user) {
   let query = customerSupabase.from("merchants").select("id,name").eq("auth_user_id", user.id).limit(1);
   let result = await query.maybeSingle();
   if (!result.data && user.email) {
-    result = await customerSupabase.from("merchants").select("id,name").ilike("email", user.email).limit(1).maybeSingle();
+    result = await customerSupabase.from("merchants").select("id,name")
+      .ilike("email", user.email).is("auth_user_id", null).limit(1).maybeSingle();
   }
   if (result.error) throw result.error;
   if (!result.data?.id) throw new Error("Your merchant profile is not linked to the directory yet. Save your merchant profile first.");
@@ -1400,11 +1401,16 @@ async function updateMerchantGalleryCaption(galleryId, currentCaption) {
   if (newCaption === null) return;
   try {
     await ensureMerchantSupabaseSession();
+    const { data: authData, error: authError } = await customerSupabase.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user;
+    if (!user?.id) throw new Error("Please sign in again.");
+    const merchant = await getMerchantDirectoryRecord(user);
     const caption = newCaption.trim();
     if (caption.length > 160) throw new Error("Caption must be 160 characters or fewer.");
     const { error } = await customerSupabase.from("merchant_gallery")
       .update({ caption })
-      .eq("id", galleryId);
+      .eq("id", galleryId).eq("merchant_id", merchant.id);
     if (error) throw error;
     showToast("Caption updated");
     await loadMerchantAiGallery();
@@ -1424,11 +1430,16 @@ async function moveMerchantGalleryItem(galleryId, direction, publicRows) {
   const newOrderTarget = currentItem.sort_order ?? index;
   try {
     await ensureMerchantSupabaseSession();
+    const { data: authData, error: authError } = await customerSupabase.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user;
+    if (!user?.id) throw new Error("Please sign in again.");
+    const merchant = await getMerchantDirectoryRecord(user);
     const { error: firstUpdateError } = await customerSupabase.from("merchant_gallery")
-      .update({ sort_order: newOrderCurrent }).eq("id", currentItem.id);
+      .update({ sort_order: newOrderCurrent }).eq("id", currentItem.id).eq("merchant_id", merchant.id);
     if (firstUpdateError) throw firstUpdateError;
     const { error: secondUpdateError } = await customerSupabase.from("merchant_gallery")
-      .update({ sort_order: newOrderTarget }).eq("id", targetItem.id);
+      .update({ sort_order: newOrderTarget }).eq("id", targetItem.id).eq("merchant_id", merchant.id);
     if (secondUpdateError) throw secondUpdateError;
     showToast("Gallery reordered");
     await loadMerchantAiGallery();

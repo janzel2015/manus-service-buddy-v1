@@ -2400,3 +2400,8 @@ html[data-theme]:not([data-theme="original"]) .customer-profile-card:has(.custom
 html[data-theme]:not([data-theme="original"]) .customer-profile-card:has(.customer-theme-settings) .customer-profile-details small{color:var(--muted)}
 html[data-theme]:not([data-theme="original"]) .customer-profile-card:has(.customer-theme-settings) .customer-profile-identity{border-color:var(--border)}
 html[data-theme]:not([data-theme="original"]) .customer-profile-card:has(.customer-theme-settings) .customer-profile-actions button{background:var(--cta-bg);color:var(--accent-text)}
+
+/* Customer-only theme dropdown; replaces the radio list without changing surrounding layout. */
+.customer-theme-dropdown-wrap{display:flex;align-items:center;gap:10px}
+.customer-theme-dropdown{display:block;width:100%;min-width:0;min-height:46px;padding:10px 38px 10px 12px;border:1px solid #d8c58a;border-radius:11px;background:#fff;color:#253047;font:700 13px inherit;cursor:pointer}
+.customer-theme-dropdown:focus{outline:2px solid #a9851d;outline-offset:2px}

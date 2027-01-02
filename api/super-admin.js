@@ -1,3 +1,4 @@
+import { signMerchantGalleryRows } from "../lib/merchant-gallery-storage.js";
 const noStore = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 function send(res, status, data) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...noStore }); res.end(JSON.stringify(data)); }
 function config() {
@@ -102,7 +103,8 @@ export default async function handler(req, res) {
       if (section === "gallery") {
         if (String(admin.role || "").toLowerCase() !== "super_admin") return send(res, 403, { error: "Only a Super Admin can review gallery images." });
         const result = await rest(cfg, "merchant_gallery?select=id,merchant_id,image_url,caption,sort_order,is_approved,moderation_note,reviewed_at,created_at,merchant:merchants(name,city,province)&order=created_at.desc&limit=300");
-        return send(res, 200, { admin, items: result.data || [] });
+        const items = await signMerchantGalleryRows(cfg, result.data || []);
+        return send(res, 200, { admin, items });
       }
       if (section === "merchants") {
         if (!hasAreaPermission(admin, "merchants")) return send(res, 403, { error: "Your administrator role does not have permission to view merchant records." });

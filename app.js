@@ -345,7 +345,7 @@ function renderCustomerProfile() {
     (avatar ? '<img class="customer-profile-avatar" src="' + escapeDirectoryText(avatar) + '" alt="Your Google profile photo">' : '<div class="customer-profile-avatar customer-profile-initials" aria-hidden="true">' + escapeDirectoryText(initials) + '</div>') +
     '<div class="customer-profile-details"><strong>' + escapeDirectoryText(name) + '</strong><span>' + escapeDirectoryText(email) + '</span><small><span class="customer-profile-google-mark">G</span> Signed in with Google</small></div></div>' +
     '<section class="customer-theme-settings" aria-labelledby="customerThemeTitle"><h3 id="customerThemeTitle">Dashboard Theme</h3><p>Choose a color style. Your selection stays saved on this device.</p><div class="customer-theme-list" role="radiogroup" aria-label="Customer dashboard theme">' +
-    [['original','Original (Default)','original'],['purple-orange','Light Purple & Orange','purple-orange'],['teal-green','Teal & Green','teal-green'],['alternate','Alternate','alternate'],['green-white','Light Green & White','green-white']].map(([value,label,dot]) => '<label class="customer-theme-option"><input type="radio" name="customerTheme" value="' + value + '"' + (getCustomerTheme() === value ? ' checked' : '') + '><span class="customer-theme-dot ' + dot + '" aria-hidden="true"></span><span>' + label + '</span><span class="customer-theme-check" aria-hidden="true">✓</span></label>').join('') +
+    [['original','Original (Default)','original'],['navy-gold','Premium Navy & Gold','navy-gold'],['royal-purple-gold','Royal Purple & Gold','royal-purple-gold'],['emerald-luxury','Emerald Luxury','emerald-luxury'],['midnight-gold','Midnight Black & Gold','midnight-gold'],['burgundy-rose-gold','Burgundy & Rose Gold','burgundy-rose-gold'],['sapphire-silver','Sapphire & Silver','sapphire-silver'],['teal-premium','Teal Premium','teal-premium']].map(([value,label,dot]) => '<label class="customer-theme-option"><input type="radio" name="customerTheme" value="' + value + '"' + (getCustomerTheme() === value ? ' checked' : '') + '><span class="customer-theme-dot ' + dot + '" aria-hidden="true"></span><span>' + label + '</span><span class="customer-theme-check" aria-hidden="true">✓</span></label>').join('') +
     '</div></section>' +
     '<div class="customer-profile-actions"><button type="button" data-action="go-home">Browse services</button><button type="button" class="customer-profile-signout" data-action="customer-signout">Sign out</button></div></section>' +
     (!isMerchantDashboard() ? getMerchantRecruitCardHtml() : "");
@@ -738,7 +738,7 @@ function continueCustomerAction(action) {
     window.location.href = action.href;
   }
 }
-const CUSTOMER_THEMES = ["original","purple-orange","teal-green","alternate","green-white"];
+const CUSTOMER_THEMES = ["original","navy-gold","royal-purple-gold","emerald-luxury","midnight-gold","burgundy-rose-gold","sapphire-silver","teal-premium"];
 function getCustomerTheme() {
   try {
     const saved = localStorage.getItem("sb-theme");

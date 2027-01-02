@@ -963,10 +963,18 @@
 
   <div class="phone-shell">
     <main class="dashboard">
-      <section class="welcome-card" aria-label="Service Buddy AI">
+      <section class="welcome-card customer-home-header" aria-label="Customer dashboard">
         <div class="welcome-top">
-          <img class="welcome-brand-logo" src="/assets/service-buddy-ai-logo.svg" alt="Service Buddy AI">
-          <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div class="customer-home-actions" aria-label="Quick navigation">
+            <button type="button" class="customer-home-shortcut" data-home-shortcut="Bookings" aria-label="Notifications" title="Notifications"><span aria-hidden="true">🔔</span></button>
+            <button type="button" class="customer-home-shortcut" data-home-shortcut="Inbox" aria-label="Messages" title="Messages"><span aria-hidden="true">✉️</span></button>
+            <button type="button" class="customer-home-shortcut" data-home-shortcut="Profile" aria-label="Settings and profile" title="Settings"><span aria-hidden="true">⚙️</span></button>
+            <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+          </div>
+          <div class="customer-home-identity">
+            <img id="customerHomeAvatar" class="customer-home-avatar" src="/assets/logo.png" alt="Customer profile">
+            <div class="welcome-copy"><h1 id="customerHomeName">Welcome, Guest</h1></div>
+          </div>
         </div>
       </section>
       <section class="home-hero" aria-label="Find a service professional">

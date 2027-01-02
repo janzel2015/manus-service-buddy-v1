@@ -150,5 +150,11 @@ Migrations:
 ### Merchant gallery storage privacy hardening (2027-01-02)
 - The `merchant-public-gallery` storage bucket is changed to private by migration `supabase/migrations/20270102000200_private_merchant_gallery_storage.sql`.
 - Customer directory and Super Admin moderation APIs now generate short-lived signed image URLs; merchant dashboard previews use owner-scoped signed URLs.
-- Run the new migration in the Supabase SQL Editor before relying on private-bucket image delivery. Existing gallery database rows and object paths are preserved.
+- **Database migration status:** The project owner confirmed this migration was applied in Supabase on 2027-01-02. Existing gallery database rows and object paths are preserved.
 - After applying the migration, verify approved images load for customers, pending/rejected images remain hidden from customers, merchants can preview their own pending items, and Super Admin can preview and moderate all gallery items.
+
+
+### Merchant API request-size hardening (2027-01-02)
+- Merchant profile and private messaging JSON request bodies are limited to 16 KiB, including requests already parsed by the hosting runtime.
+- Oversized requests receive HTTP 413; malformed JSON receives HTTP 400 instead of being silently treated as an empty request.
+- This is an API input limit only; image uploads continue through Supabase Storage with the bucket-specific MIME and file-size restrictions documented above.

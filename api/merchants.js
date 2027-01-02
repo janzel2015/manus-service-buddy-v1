@@ -1,4 +1,5 @@
 import { handleFavorites } from "../lib/favorites.js";
+import { signMerchantGalleryRows } from "../lib/merchant-gallery-storage.js";
 const MAX_LIMIT = 100;
 const MAX_MESSAGE_LENGTH = 4000;
 
@@ -105,8 +106,9 @@ export default async function handler(req, res) {
         });
         if (galleryResponse.ok) {
           const galleryRows = await galleryResponse.json();
+          const signedGalleryRows = await signMerchantGalleryRows(config, galleryRows);
           const galleriesByMerchant = new Map();
-          for (const row of galleryRows) {
+          for (const row of signedGalleryRows) {
             if (!galleriesByMerchant.has(row.merchant_id)) galleriesByMerchant.set(row.merchant_id, []);
             galleriesByMerchant.get(row.merchant_id).push(row);
           }

@@ -2280,9 +2280,10 @@ html, body { background:#080e29; }
 /* Customer dashboard themes — namespaced variables prevent changes to other app areas. */
 :root{
   --sb-customer-bg:#080e29;
-  --sb-customer-card:#0c1835;
+  --sb-customer-card:linear-gradient(145deg,#14264d,#0c1835);
   --sb-customer-header-bg:#f1e5e0;
-  --sb-customer-hero-bg:#142b75;
+  --sb-customer-header-right:#11183b;
+  --sb-customer-hero-bg:linear-gradient(112deg,#142b75 0%,#08164b 70%,#101a4d 100%);
   --sb-customer-primary:#ff7818;
   --sb-customer-accent:#ffbd36;
   --sb-customer-text:#ffffff;
@@ -2296,7 +2297,7 @@ html, body { background:#080e29; }
   --sb-customer-nav-text:#c2c9ec;
 }
 [data-theme="purple-orange"]{
-  --sb-customer-bg:#f2edff;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e9e0ff;
+  --sb-customer-bg:#f2edff;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e9e0ff;--sb-customer-header-right:#49318e;
   --sb-customer-hero-bg:linear-gradient(115deg,#7652c9,#49318e);--sb-customer-primary:#ff7818;
   --sb-customer-accent:#ff9a35;--sb-customer-text:#33264f;--sb-customer-muted:#776a91;
   --sb-customer-border:#d8c9f4;--sb-customer-nav-bg:#ffffff;--sb-customer-icon-bg:#f0eaff;
@@ -2304,7 +2305,7 @@ html, body { background:#080e29; }
   --sb-customer-nav-text:#75658f;
 }
 [data-theme="teal-green"]{
-  --sb-customer-bg:#eff8f6;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e2f2ee;
+  --sb-customer-bg:#eff8f6;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e2f2ee;--sb-customer-header-right:#123b43;
   --sb-customer-hero-bg:linear-gradient(115deg,#0c5358,#123b43);--sb-customer-primary:#078f83;
   --sb-customer-accent:#62bd82;--sb-customer-text:#173d3b;--sb-customer-muted:#678985;
   --sb-customer-border:#b7dcd2;--sb-customer-nav-bg:#0e4f52;--sb-customer-icon-bg:#e5f5ef;
@@ -2312,7 +2313,7 @@ html, body { background:#080e29; }
   --sb-customer-nav-text:#d5eee7;
 }
 [data-theme="alternate"]{
-  --sb-customer-bg:#f1f4f8;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e5ebf3;
+  --sb-customer-bg:#f1f4f8;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e5ebf3;--sb-customer-header-right:#25364d;
   --sb-customer-hero-bg:linear-gradient(115deg,#344b68,#25364d);--sb-customer-primary:#4267a9;
   --sb-customer-accent:#e6a23c;--sb-customer-text:#26364a;--sb-customer-muted:#68798e;
   --sb-customer-border:#cbd6e3;--sb-customer-nav-bg:#263b55;--sb-customer-icon-bg:#eaf0f7;
@@ -2320,7 +2321,7 @@ html, body { background:#080e29; }
   --sb-customer-nav-text:#d8e2ee;
 }
 [data-theme="green-white"]{
-  --sb-customer-bg:#eff8ef;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e1f1e2;
+  --sb-customer-bg:#eff8ef;--sb-customer-card:#ffffff;--sb-customer-header-bg:#e1f1e2;--sb-customer-header-right:#205b3c;
   --sb-customer-hero-bg:linear-gradient(115deg,#2c784d,#205b3c);--sb-customer-primary:#32965b;
   --sb-customer-accent:#f08b35;--sb-customer-text:#234b32;--sb-customer-muted:#6b8973;
   --sb-customer-border:#c3dfc7;--sb-customer-nav-bg:#236c45;--sb-customer-icon-bg:#e6f4e7;
@@ -2335,7 +2336,7 @@ html, body { background:#080e29; }
 }
 .phone-shell:has(.customer-dashboard.is-signed-in){background:var(--sb-customer-bg)}
 .customer-dashboard.is-signed-in .customer-home-header{
-  background:linear-gradient(115deg,var(--sb-customer-header-bg) 0%,var(--sb-customer-header-bg) 68%,var(--sb-customer-hero-bg) 68%,var(--sb-customer-hero-bg) 100%);
+  background:linear-gradient(115deg,var(--sb-customer-header-bg) 0%,var(--sb-customer-header-bg) 68%,var(--sb-customer-header-right) 68%,var(--sb-customer-header-right) 100%);
 }
 .customer-dashboard.is-signed-in .customer-home-copy h1,
 .customer-dashboard.is-signed-in .customer-home-shortcut{color:var(--sb-customer-header-text)}

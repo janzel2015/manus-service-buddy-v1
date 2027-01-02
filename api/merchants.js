@@ -22,6 +22,21 @@ function getConfig() {
 
 export default async function handler(req, res) {
   const routeParams = new URL(req.url || "/", "http://localhost").searchParams;
+  if (routeParams.get("resource") === "health") {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.setHeader("Allow", "GET, HEAD");
+      return sendJson(res, 405, { status: "error", error: "Method not allowed" });
+    }
+    const configured = Boolean(
+      process.env.SUPABASE_URL &&
+      (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)
+    );
+    return sendJson(res, configured ? 200 : 503, {
+      status: configured ? "ok" : "degraded",
+      service: "service-buddy-api",
+      checks: { supabaseServerConfig: configured }
+    });
+  }
   if (routeParams.get("resource") === "messages") return handleMessages(req, res);
   if (routeParams.get("resource") === "profile") return handleMerchantProfile(req, res);
   if (routeParams.get("resource") === "favorites") return handleFavorites(req, res);

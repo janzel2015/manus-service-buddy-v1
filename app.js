@@ -2652,10 +2652,6 @@ if ("MutationObserver" in window) {
   setFaqChatVisible(true);
  }
  window.openAiSearchOverlay = open;
- document.addEventListener('click',e=>{
-  const t=e.target.closest('button,a');
-  if(t&&/start ai search/i.test(t.textContent||'')){e.preventDefault();e.stopPropagation();open();}
- },true);
  overlay.querySelector('#aiSearchClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!overlay.hidden)go();});

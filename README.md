@@ -132,3 +132,9 @@ Migrations:
 - Push completed code to `main`, then verify the matching Vercel production deployment reaches `READY`.
 - Apply each new Supabase migration in the Supabase SQL Editor before relying on database-dependent features.
 - Preserve the approved customer UI. Do not redesign existing pages or alter merchant card styling unless explicitly requested.
+
+### Merchant gallery ownership hardening (2027-01-02)
+- Merchant gallery caption edits and sort-order changes now resolve the signed-in merchant and include both the gallery row ID and that merchant's directory ID in every update filter.
+- Email-based fallback lookup for a merchant directory record is limited to unclaimed rows (auth_user_id IS NULL), matching the server-side profile-linking rule and preventing the client helper from selecting another account's already-linked record.
+- These client-side ownership filters are defense in depth; Supabase RLS remains required for direct Data API protection.
+- Production deployment and public/unauthenticated API checks are recorded separately; authenticated merchant gallery actions still require a real merchant session for end-to-end verification.

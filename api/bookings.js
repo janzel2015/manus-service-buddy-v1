@@ -60,8 +60,23 @@ export default async function handler(req, res) {
       },
       signal: AbortSignal.timeout(10000)
     });
-    const linkedMerchantRows = merchantCheckResponse.ok ? await merchantCheckResponse.json() : [];
+    if (!merchantCheckResponse.ok) {
+      console.error("Merchant account lookup failed:", merchantCheckResponse.status);
+      return sendJson(res, 502, { error: "Could not verify your account permissions. Please try again." });
+    }
+    const linkedMerchantRows = await merchantCheckResponse.json();
     const isMerchant = linkedMerchantRows.length > 0;
+    const accountRole = String(
+      authenticatedUser?.user_metadata?.account_type ||
+      authenticatedUser?.user_metadata?.role ||
+      authenticatedUser?.app_metadata?.role ||
+      ""
+    ).toLowerCase();
+    const merchantAccount = isMerchant || accountRole === "merchant";
+
+    if (merchantAccount && !isMerchant) {
+      return sendJson(res, 403, { error: "Your merchant profile is not linked yet. Save your merchant profile before managing bookings." });
+    }
 
     if (req.method === "GET") {
       if (isMerchant) return listMerchantBookings(req, res, config, linkedMerchantRows[0].id);

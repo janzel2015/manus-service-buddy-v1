@@ -9,6 +9,8 @@ const dist = path.join(root, "dist");
 const publicItems = [
   "index.html", "app.js", "merchant-secure.js", "styles.css", "logo-top.js", "manifest.json",
   "manus-routes.json", "sw.js", "assets", "icons", "chatbot", "data-deletion", "privacy-policy",
+  "empty-states.js", "empty-states.css", "ai-chat-card.js", "ai-chat-card.css",
+  "ai-search-narrow.js", "notifications.js", "analytics.js", "onboarding-photos.js", "onboarding-text-fix.js",
   "merchant-galler", "profile", "public", "subscription", "super-admin"
 ];
 
